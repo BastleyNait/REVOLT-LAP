@@ -212,7 +212,7 @@ export function ProductForm({
           <Checkbox name="isFeatured" checked={formValues.isFeatured ?? false} onChange={handleChange} /> Destacado
         </label>
         <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold">
-          <Checkbox name="inTransit" checked={formValues.inTransit ?? false} onChange={handleChange} /> En camino ({IN_TRANSIT_ETA.toLowerCase()})
+          <Checkbox name="inTransit" checked={formValues.inTransit ?? false} onChange={handleChange} /> Preventa ({IN_TRANSIT_ETA.toLowerCase()})
         </label>
       </div>
 

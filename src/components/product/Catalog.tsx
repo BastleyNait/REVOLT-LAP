@@ -4,6 +4,7 @@ import { availability } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "./ProductGrid";
+import { CustomOrderCta } from "./CustomOrderCta";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -43,13 +44,14 @@ export function Catalog({
           products.length ? (
             <p className="text-sm font-semibold text-on-surface-variant">
               {inStock} {inStock === 1 ? "equipo" : "equipos"} en stock
-              {incoming ? ` · ${incoming} en camino` : ""}
+              {incoming ? ` · ${incoming} en preventa` : ""}
               {soldOut ? ` · ${soldOut} agotadas` : ""}
             </p>
           ) : null
         }
       />
       <ProductGrid products={products} filterable />
+      <CustomOrderCta source={`${id}_a_pedido`} />
       {children}
     </section>
   );

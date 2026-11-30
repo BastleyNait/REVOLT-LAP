@@ -100,7 +100,7 @@ export function ReservationCheck({
               Tu precio con cupón: <strong className="font-bold text-deal">{final}</strong>. Lo confirmamos por WhatsApp.
             </>
           ) : (
-            "Solo para laptops en camino: aparta la tuya antes de que llegue y el cupón se descuenta de tu compra."
+            "Solo para laptops en preventa: resérvala antes de que llegue y el cupón se descuenta de tu compra."
           )}
         </span>
       </span>
@@ -216,6 +216,8 @@ export function ReservationWhatsappLink({
 function ToastCard({
   id,
   storageKey,
+  amount,
+  eyebrow,
   title,
   body,
   action,
@@ -224,6 +226,9 @@ function ToastCard({
 }: {
   id: string;
   storageKey: string;
+  /** Coupon amount shown big on the stub, e.g. "S/ 30". */
+  amount: string;
+  eyebrow: string;
   title: string;
   body: string;
   action: ReactNode;
@@ -240,32 +245,41 @@ function ToastCard({
           __html: `try{if(sessionStorage.getItem(${JSON.stringify(storageKey)})==="1")document.getElementById(${JSON.stringify(id)}).setAttribute("data-seen","")}catch(e){}`,
         }}
       />
-      <div className="relative overflow-hidden rounded-2xl border border-deal/60 bg-[#1a0f04] p-4 pr-11 shadow-[0_18px_50px_-12px_rgb(234_88_12/0.55)]">
-        <div className="flex items-start gap-3">
-          <span aria-hidden className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-deal-strong text-xl text-on-deal">
-            <Icon name="deal" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-base font-extrabold leading-snug text-white">{title}</p>
-            <p className="mt-1 text-sm leading-snug text-on-surface-variant">{body}</p>
+      {/* Ticket: talón naranja con el monto, línea de corte y el mensaje. El
+          drop-shadow va en el contenedor porque la máscara de las muescas
+          recortaría un box-shadow. */}
+      <div className="drop-shadow-[0_18px_28px_rgb(234_88_12/0.35)]">
+        <div className="toast-ticket relative flex overflow-hidden rounded-[1.4rem] [background:linear-gradient(120deg,rgb(234_88_12/0.2),transparent_55%),rgb(20_11_4)]">
+          <div className="flex w-[5.75rem] shrink-0 flex-col items-center justify-center gap-1 bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] px-2 py-4 text-white">
+            <Icon name="deal" className="text-lg opacity-90" />
+            <span className="text-[0.625rem] font-bold uppercase tracking-[0.22em] opacity-90">Cupón</span>
+            <span className="whitespace-nowrap font-display text-[1.65rem] font-extrabold leading-none tracking-tight">{amount}</span>
+          </div>
+          <span aria-hidden className="my-3 w-0 shrink-0 border-l-2 border-dashed border-deal/45" />
+          <div className="min-w-0 flex-1 py-4 pl-4 pr-11">
+            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-deal">{eyebrow}</p>
+            <p className="mt-1 text-base font-extrabold leading-snug text-white">{title}</p>
+            <p className="mt-1 text-sm leading-snug text-white/70">{body}</p>
             {action}
           </div>
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label="Cerrar aviso"
+            className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <Icon name="close" className="text-lg" />
+          </button>
+          {/* Tiempo restante antes de que se cierre solo (12 s). */}
+          <span aria-hidden className="toast-timer absolute inset-x-0 bottom-0 h-[3px] origin-left bg-deal-strong" />
         </div>
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label="Cerrar aviso"
-          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <Icon name="close" className="text-lg" />
-        </button>
       </div>
     </div>
   );
 }
 
 const TOAST_ACTION =
-  "mt-3 inline-flex min-h-10 items-center rounded-full bg-deal-strong px-4 text-sm font-bold text-on-deal transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]";
+  "mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-deal-strong px-4 text-sm font-bold text-white transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]";
 
 /**
  * Abierto desde el primer render: el aviso va en el HTML del servidor para que
@@ -316,8 +330,10 @@ export function ReservationToast({ productSlug }: { productSlug: string }) {
       storageKey={storageKey}
       // En móvil queda sobre la barra de compra fija; en escritorio, abajo a la derecha.
       className="inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:inset-x-auto md:bottom-8 md:right-8 md:w-[24rem]"
-      title={`Reserva esta laptop y llévate ${coupon} de cupón`}
-      body="Está en camino (todavía no está en stock). Aparta la tuya ahora y el cupón se descuenta de tu compra."
+      amount={coupon}
+      eyebrow="Cupón de preventa"
+      title="Esta laptop está en preventa"
+      body="Llega en 10 a 15 días hábiles. Resérvala ahora y el cupón se descuenta de tu compra."
       onDismiss={dismiss}
       action={
         <button
@@ -328,7 +344,7 @@ export function ReservationToast({ productSlug }: { productSlug: string }) {
           }}
           className={TOAST_ACTION}
         >
-          Activar mi cupón
+          Activar mi cupón <Icon name="arrow" />
         </button>
       }
     />
@@ -351,16 +367,18 @@ export function ReservationHomeToast({ inTransitCount, couponPen }: { inTransitC
       id="reserva-toast"
       storageKey={storageKey}
       className="inset-x-4 bottom-4 md:inset-x-auto md:bottom-8 md:right-8 md:w-[24rem]"
-      title={`Reserva tu laptop en camino y llévate ${coupon} de cupón`}
+      amount={coupon}
+      eyebrow="Cupón de preventa"
+      title="Laptops en preventa"
       body={
         inTransitCount === 1
-          ? "Hay una laptop en camino (todavía no está en stock). Aparta la tuya ahora y activa tu cupón."
-          : `Hay ${inTransitCount} laptops en camino (todavía no están en stock). Aparta la tuya ahora y activa tu cupón.`
+          ? "Hay una laptop en preventa: resérvala antes de que llegue y activa tu cupón."
+          : `Hay ${inTransitCount} laptops en preventa: reserva la tuya antes de que llegue y activa tu cupón.`
       }
       onDismiss={dismiss}
       action={
         <a href="#laptops" onClick={dismiss} className={TOAST_ACTION}>
-          Ver las laptops
+          Ver las laptops <Icon name="arrow" />
         </a>
       }
     />

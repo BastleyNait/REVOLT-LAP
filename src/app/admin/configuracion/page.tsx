@@ -21,7 +21,7 @@ export default async function AdminSettingsPage() {
         <div>
           <h2 className="text-xl font-bold">Cupón de reserva</h2>
           <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
-            Descuento para quien reserva una laptop <strong className="text-on-background">en camino</strong>. Se muestra en las tarjetas, en
+            Descuento para quien reserva una laptop <strong className="text-on-background">en preventa</strong>. Se muestra en las tarjetas, en
             la ficha, en el aviso de la página de inicio y en el mensaje de WhatsApp. Los cambios se ven en la tienda en segundos.
           </p>
         </div>

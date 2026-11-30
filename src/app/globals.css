@@ -437,6 +437,27 @@
   border-left: 2px dashed rgb(255 255 255 / 0.55);
 }
 
+/* Aviso del cupón: muescas arriba y abajo en la línea de corte del talón (5.75rem). */
+.toast-ticket {
+  --notch: 9px;
+  --cut: calc(5.75rem + 1px);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+.toast-timer {
+  display: none;
+}
+
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
 /* Ya descartado en esta visita: lo marca un script en línea antes del primer pintado. */
 #reserva-toast[data-seen] {
   display: none;
@@ -455,6 +476,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .animate-toast {
     animation: toast-in 450ms var(--ease-out) 150ms both;
+  }
+
+  .toast-timer {
+    display: block;
+    animation: toast-timer 12s linear forwards;
   }
 
   /* Un destello que cruza el cupón, para llamar la atención sin gritar. */

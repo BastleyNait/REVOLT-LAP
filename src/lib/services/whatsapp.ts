@@ -34,7 +34,7 @@ export function buildWhatsappUrl(
   const couponPen = options.couponPen ?? RESERVATION_COUPON_PEN;
   const lines = options.reserve
     ? [
-        `Hola REVOLT, quiero RESERVAR esta laptop que está en camino y aplicar mi cupón de ${formatPrice(couponPen, "PEN")}:`,
+        `Hola REVOLT, quiero RESERVAR esta laptop en preventa y aplicar mi cupón de ${formatPrice(couponPen, "PEN")}:`,
         `*${product.name}* — ${priceLabel}`,
         // El cupón es en soles: solo se muestra el precio final si el producto también lo está.
         ...(product.currency === "PEN"

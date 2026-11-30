@@ -230,7 +230,7 @@ export const siteConfig = {
         label: "Filtrar por disponibilidad",
         all: "Todas",
         "in-stock": "En stock",
-        incoming: "En camino",
+        incoming: "Preventa",
         "sold-out": "Agotadas",
         emptyFilter: "No hay laptops en este estado por ahora.",
       },

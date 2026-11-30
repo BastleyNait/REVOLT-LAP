@@ -36,7 +36,7 @@ export default async function HomePage() {
   return (
     <main className="relative flex-1">
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
-      <Hero minPrice={minPrice} featured={featured} />
+      <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} />
       <ReservationHomeToast inTransitCount={products.filter(isInTransit).length} couponPen={couponPen} />
 
       {/*
