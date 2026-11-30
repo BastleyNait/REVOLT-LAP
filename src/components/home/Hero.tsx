@@ -15,6 +15,7 @@ import { FeaturedShowcase } from "./FeaturedShowcase";
 import { HeroBackground } from "./HeroBackground";
 import { FreeShippingCard } from "./FreeShippingCard";
 import { RealShipmentsSlider } from "./RealShipmentsSlider";
+import { Stars } from "@/components/reviews/Stars";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -24,8 +25,21 @@ const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
  * React Bits: ElectricLogo on the mark, ShinyText on the title, ClickSpark on
  * the CTAs. Entrance is a CSS stagger; reduced motion skips every effect.
  */
-export function Hero({ minPrice, featured }: { minPrice: number | null; featured: Product[] }) {
+export function Hero({
+  minPrice,
+  featured,
+  rating,
+}: {
+  minPrice: number | null;
+  featured: Product[];
+  /** Average of the published reviews; replaces the second proof item when there are any. */
+  rating?: { average: number; count: number } | null;
+}) {
   const { hero } = siteConfig.home;
+  type ProofView = { value: string; label: string; rating: { average: number; count: number } | null };
+  const proof: ProofView[] = rating
+    ? [{ ...hero.proof[0], rating: null }, { value: rating.average.toFixed(1), label: `de 5 en ${rating.count} ${rating.count === 1 ? "opinión" : "opiniones"}`, rating }]
+    : hero.proof.map((item) => ({ ...item, rating: null }));
 
   return (
     <section
@@ -57,7 +71,7 @@ export function Hero({ minPrice, featured }: { minPrice: number | null; featured
            * on phones the caption sits under the number, from sm up beside it.
            */}
           <dl className="animate-enter mt-8 short:mt-5 grid w-full max-w-xl grid-cols-2 wide:max-w-[44rem] gap-x-4 gap-y-6 sm:gap-x-8" style={delay(125)}>
-            {hero.proof.map((item, i) => (
+            {proof.map((item, i) => (
               <div
                 key={item.label}
                 className={cn(
@@ -69,7 +83,14 @@ export function Hero({ minPrice, featured }: { minPrice: number | null; featured
                   <span aria-hidden className="order-first hidden h-12 w-px shrink-0 bg-gradient-to-b from-transparent via-primary/70 to-transparent sm:block" />
                 ) : null}
                 <dt className="text-xs font-bold uppercase leading-snug tracking-[0.14em] text-white/80 sm:max-w-[9rem] sm:text-sm sm:tracking-[0.18em]">
-                  {item.label}
+                  {item.rating ? (
+                    <Link href="/opiniones" className="group block transition-colors duration-150 hover:text-white">
+                      <span className="mb-1.5 block"><Stars value={item.rating.average} size="sm" /></span>
+                      <span className="underline decoration-primary/50 underline-offset-4 group-hover:decoration-primary">{item.label}</span>
+                    </Link>
+                  ) : (
+                    item.label
+                  )}
                 </dt>
                 <dd className="order-first whitespace-nowrap font-display text-5xl font-extrabold leading-none tracking-tight text-primary drop-shadow-[0_0_28px_rgb(var(--c-primary)/0.5)] md:text-6xl short:text-5xl wide:text-7xl">
                   {item.value}

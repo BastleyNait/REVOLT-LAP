@@ -4,6 +4,7 @@ import { getProducts } from "@/lib/repositories/products";
 import { landingPath, landings } from "@/lib/seo/landings";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { siteConfig } from "@/lib/config/site";
+import { CustomOrderCta } from "@/components/product/CustomOrderCta";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
@@ -66,6 +67,7 @@ export default async function LaptopsPage() {
             Todas las laptops disponibles <span className="text-on-surface-variant">({products.length})</span>
           </h2>
           <ProductGrid products={products} />
+          <CustomOrderCta source="laptops_a_pedido" className="mt-8" />
         </section>
       </div>
     </main>

@@ -4,6 +4,7 @@ import { availability } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "./ProductGrid";
+import { CustomOrderCta } from "./CustomOrderCta";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -50,6 +51,7 @@ export function Catalog({
         }
       />
       <ProductGrid products={products} filterable />
+      <CustomOrderCta source={`${id}_a_pedido`} />
       {children}
     </section>
   );
