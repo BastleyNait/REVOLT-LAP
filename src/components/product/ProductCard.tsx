@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import type { Product } from "@/lib/types/product";
 import { isInTransit, productCover } from "@/lib/types/product";
-import { getCouponPen } from "@/lib/repositories/settings";
+import { getCardStyle, getCouponPen } from "@/lib/repositories/settings";
 import { CouponTag } from "./CouponTag";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { discountPercent, formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
@@ -23,7 +23,7 @@ import { ShareButton } from "./ShareButton";
  * Hover is a near-imperceptible lift (seen tens of times per visit).
  */
 export async function ProductCard({ product }: { product: Product }) {
-  const [usdRate, couponPen] = await Promise.all([getUsdRate(), getCouponPen()]);
+  const [usdRate, couponPen, style] = await Promise.all([getUsdRate(), getCouponPen(), getCardStyle()]);
   const href = productPath(product.slug);
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -41,6 +41,19 @@ export async function ProductCard({ product }: { product: Product }) {
   const couponChip = isInTransit(product) && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
 
   const cover = productCover(product);
+
+  if (style === "compact") {
+    return (
+      <CompactCard
+        product={product}
+        href={href}
+        cover={cover}
+        discount={discount}
+        usd={usd}
+        couponChip={couponChip}
+      />
+    );
+  }
 
   return (
     <SpotlightCard
@@ -133,6 +146,86 @@ export async function ProductCard({ product }: { product: Product }) {
               <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact pill />
               <ShareButton href={href} label={product.name} className="-mr-2" />
             </div>
+          </div>
+        </div>
+      </article>
+    </SpotlightCard>
+  );
+}
+
+const CARD_SHELL =
+  "group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60";
+
+/**
+ * Compact version (chosen in /admin/configuracion): the promo image already
+ * shows the specs, so it is shown whole (square, no fade over its edges) and
+ * the card keeps only name, price, coupon and availability, as in the hero.
+ */
+function CompactCard({
+  product,
+  href,
+  cover,
+  discount,
+  usd,
+  couponChip,
+}: {
+  product: Product;
+  href: string;
+  cover: string;
+  discount: number | null;
+  usd: string | null;
+  couponChip: string | null;
+}) {
+  return (
+    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={CARD_SHELL}>
+      <article className="relative flex h-full flex-col">
+        <div className="relative aspect-square overflow-hidden rounded-t-[2rem] bg-black/40">
+          <SafeImage
+            src={cover}
+            alt={`${product.name} reacondicionada`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+            className="object-cover transition-transform duration-500 ease-out-strong group-hover:scale-[1.03]"
+          />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
+        </div>
+
+        <div className="-mt-2 flex flex-1 flex-col gap-4 px-5 pb-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
+                {product.brand}
+                <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
+              </p>
+              <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2" />
+            </div>
+            <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary">
+              <Link
+                href={href}
+                className="outline-none after:absolute after:inset-0 after:rounded-[2rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+              >
+                {product.name}
+              </Link>
+            </h3>
+          </div>
+
+          <div className="mt-auto space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
+                  {formatPrice(product.price, product.currency)}
+                </p>
+                {product.originalPrice && discount ? (
+                  <p className="mt-1.5 flex items-center gap-2 text-sm text-on-surface-variant">
+                    <s>{formatPrice(product.originalPrice, product.currency)}</s>
+                    <span className="rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal">-{discount}%</span>
+                  </p>
+                ) : null}
+                {usd ? <p className="mt-1 text-sm text-on-surface-variant">o {usd}</p> : null}
+              </div>
+              {couponChip ? <CouponTag amount={couponChip} /> : null}
+            </div>
+            <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact />
           </div>
         </div>
       </article>

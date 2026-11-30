@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import { CarouselTrack } from "./CarouselTrack";
 import { getCouponPen } from "@/lib/repositories/settings";
+import { CouponTag } from "@/components/product/CouponTag";
 
 function view(product: Product, usdRate: number, couponPen: number) {
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -42,14 +43,6 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
           className="object-cover brightness-[0.95] contrast-[1.06] saturate-[1.08] transition-transform duration-700 ease-out-strong group-hover:scale-[1.03]"
         />
         <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgb(2_12_8/0.7))]" />
-        {coupon ? (
-          <span
-            aria-label={`Cupón de ${coupon} al reservar`}
-            className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#ea580c,#f97316)] px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_4px_14px_rgb(234_88_12/0.5)]"
-          >
-            <Icon name="deal" className="text-sm" /> -{coupon} al reservar
-          </span>
-        ) : null}
       </div>
 
       <div className="px-1 pt-4 short:pt-3">
@@ -70,9 +63,13 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
               {usd ? <span className="font-normal text-white/45">· o {usd}</span> : null}
             </p>
           </div>
-          <span className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-4 text-sm font-bold text-white transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary">
-            Ver laptop <Icon name="arrow" />
-          </span>
+          {coupon ? (
+            <CouponTag amount={coupon} className="mb-1.5 mr-1.5" />
+          ) : (
+            <span className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.08] px-4 text-sm font-bold text-white transition-colors duration-200 group-hover:bg-primary group-hover:text-on-primary">
+              Ver laptop <Icon name="arrow" />
+            </span>
+          )}
         </div>
       </div>
     </Link>
