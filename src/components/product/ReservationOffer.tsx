@@ -100,7 +100,7 @@ export function ReservationCheck({
               Tu precio con cupón: <strong className="font-bold text-deal">{final}</strong>. Lo confirmamos por WhatsApp.
             </>
           ) : (
-            "Solo para laptops en camino: aparta la tuya antes de que llegue y el cupón se descuenta de tu compra."
+            "Solo para laptops en preventa: resérvala antes de que llegue y el cupón se descuenta de tu compra."
           )}
         </span>
       </span>
@@ -331,9 +331,9 @@ export function ReservationToast({ productSlug }: { productSlug: string }) {
       // En móvil queda sobre la barra de compra fija; en escritorio, abajo a la derecha.
       className="inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:inset-x-auto md:bottom-8 md:right-8 md:w-[24rem]"
       amount={coupon}
-      eyebrow="Cupón de reserva"
-      title="Aparta esta laptop antes de que llegue"
-      body="Está en camino (todavía no está en stock). Resérvala ahora y el cupón se descuenta de tu compra."
+      eyebrow="Cupón de preventa"
+      title="Esta laptop está en preventa"
+      body="Llega en 10 a 15 días hábiles. Resérvala ahora y el cupón se descuenta de tu compra."
       onDismiss={dismiss}
       action={
         <button
@@ -368,12 +368,12 @@ export function ReservationHomeToast({ inTransitCount, couponPen }: { inTransitC
       storageKey={storageKey}
       className="inset-x-4 bottom-4 md:inset-x-auto md:bottom-8 md:right-8 md:w-[24rem]"
       amount={coupon}
-      eyebrow="Cupón de reserva"
-      title="Reserva tu laptop en camino"
+      eyebrow="Cupón de preventa"
+      title="Laptops en preventa"
       body={
         inTransitCount === 1
-          ? "Hay una laptop en camino (todavía no está en stock). Aparta la tuya ahora y activa tu cupón."
-          : `Hay ${inTransitCount} laptops en camino (todavía no están en stock). Aparta la tuya ahora y activa tu cupón.`
+          ? "Hay una laptop en preventa: resérvala antes de que llegue y activa tu cupón."
+          : `Hay ${inTransitCount} laptops en preventa: reserva la tuya antes de que llegue y activa tu cupón.`
       }
       onDismiss={dismiss}
       action={

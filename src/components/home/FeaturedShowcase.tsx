@@ -21,7 +21,7 @@ function view(product: Product, usdRate: number, couponPen: number) {
     product.storage && withCapacityUnit(product.storage),
   ].filter(Boolean) as string[];
   const status = inTransit
-    ? { label: "En camino · 10 a 15 días", dot: "bg-deal", text: "text-deal" }
+    ? { label: "Preventa · llega en 10 a 15 días", dot: "bg-deal", text: "text-deal" }
     : product.stock <= 2
       ? { label: product.stock === 1 ? "Unidad única" : "Últimas unidades", dot: "bg-deal", text: "text-deal" }
       : { label: "En stock", dot: "bg-primary", text: "text-primary" };

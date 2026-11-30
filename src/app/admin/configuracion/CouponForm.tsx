@@ -34,7 +34,7 @@ export function CouponForm({ current, min, max }: { current: number; min: number
 
       {Number.isFinite(n) && n >= min && n <= max ? (
         <p className="text-sm text-on-surface-variant">
-          Ejemplo: una laptop en camino de S/ {example.toLocaleString("en-US")} se verá a{" "}
+          Ejemplo: una laptop en preventa de S/ {example.toLocaleString("en-US")} se verá a{" "}
           <strong className="text-on-background">S/ {(example - n).toLocaleString("en-US")}</strong> con el cupón.
         </p>
       ) : null}

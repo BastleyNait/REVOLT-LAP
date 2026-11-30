@@ -35,7 +35,7 @@ export function ProductTable({ products }: { products: Product[] }) {
               <h3 className="text-lg font-extrabold tracking-tight">{product.name}</h3>
               {!product.isActive ? <Badge color="dark">OCULTO</Badge> : null}
               {product.isFeatured ? <Badge color="orange">DESTACADO</Badge> : null}
-              {isInTransit(product) ? <Badge color="orange">EN CAMINO</Badge> : null}
+              {isInTransit(product) ? <Badge color="orange">PREVENTA</Badge> : null}
             </div>
             <p className="mt-1 text-sm text-on-surface-variant">
               {product.brand} · /{product.slug} · stock {product.stock}

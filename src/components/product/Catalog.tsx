@@ -44,7 +44,7 @@ export function Catalog({
           products.length ? (
             <p className="text-sm font-semibold text-on-surface-variant">
               {inStock} {inStock === 1 ? "equipo" : "equipos"} en stock
-              {incoming ? ` · ${incoming} en camino` : ""}
+              {incoming ? ` · ${incoming} en preventa` : ""}
               {soldOut ? ` · ${soldOut} agotadas` : ""}
             </p>
           ) : null

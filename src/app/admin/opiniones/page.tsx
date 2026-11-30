@@ -32,7 +32,7 @@ export default async function AdminReviewsPage() {
       }),
   );
   // Sold-out first (they are the ones just sold), then the rest; newest first inside each group.
-  const label = { "sold-out": "agotada", "in-stock": "en stock", incoming: "en camino" } as const;
+  const label = { "sold-out": "agotada", "in-stock": "en stock", incoming: "en preventa" } as const;
   const laptops: LaptopOption[] = [...products]
     .sort((a, b) => Number(availability(b) === "sold-out") - Number(availability(a) === "sold-out"))
     .map((p) => ({ id: p.id, name: p.name, soldOut: availability(p) === "sold-out", detail: `${formatPrice(p.price, p.currency)} · ${label[availability(p)]}` }));

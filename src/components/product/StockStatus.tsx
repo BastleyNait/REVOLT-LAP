@@ -15,7 +15,7 @@ export function StockStatus({
 }) {
   // "En camino" wins over the stock count: the unit exists but is not in Peru yet.
   const state = inTransit
-    ? { label: `En camino · ${IN_TRANSIT_ETA.charAt(0).toLowerCase()}${IN_TRANSIT_ETA.slice(1)}`, dot: "bg-deal", text: "text-deal" }
+    ? { label: `Preventa · ${IN_TRANSIT_ETA.charAt(0).toLowerCase()}${IN_TRANSIT_ETA.slice(1)}`, dot: "bg-deal", text: "text-deal" }
     : stock <= 0
       ? { label: "Agotada · consulta por pedido", dot: "bg-on-surface-variant", text: "text-on-surface-variant" }
       : stock <= 2
