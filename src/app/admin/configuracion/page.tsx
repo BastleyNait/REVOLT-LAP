@@ -1,5 +1,6 @@
-import { COUPON_MAX, COUPON_MIN, DEFAULT_COUPON_PEN, getCouponSetting } from "@/lib/repositories/settings";
+import { COUPON_MAX, COUPON_MIN, DEFAULT_COUPON_PEN, getCardStyleSetting, getCouponSetting } from "@/lib/repositories/settings";
 import { CouponForm } from "./CouponForm";
+import { CardStyleForm } from "./CardStyleForm";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ const date = (iso: string) =>
 
 /** Store settings: the reservation coupon for laptops "en camino". */
 export default async function AdminSettingsPage() {
-  const coupon = await getCouponSetting();
+  const [coupon, cardStyle] = await Promise.all([getCouponSetting(), getCardStyleSetting()]);
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -39,6 +40,16 @@ export default async function AdminSettingsPage() {
         </p>
 
         <CouponForm current={coupon.value} min={COUPON_MIN} max={COUPON_MAX} />
+      </section>
+
+      <section className="glass space-y-5 rounded-3xl p-6 md:p-8">
+        <div>
+          <h2 className="text-xl font-bold">Tarjetas del catálogo</h2>
+          <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
+            Cómo se ven las laptops en el inicio, en /laptops y en las páginas por tipo. Puedes cambiarlo cuando quieras.
+          </p>
+        </div>
+        <CardStyleForm current={cardStyle.value} />
       </section>
     </div>
   );

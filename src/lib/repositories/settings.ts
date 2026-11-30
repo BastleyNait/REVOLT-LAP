@@ -48,3 +48,41 @@ export async function saveCouponPen(value: number): Promise<void> {
     .upsert({ key: COUPON_KEY, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
   if (error) throw error;
 }
+
+/* ------------------------- Catalogue card style -------------------------- */
+
+/**
+ * "full": photo + spec list (for plain photos). "compact": the whole promo
+ * image (which already shows the specs) and no spec list, so the card is
+ * shorter. Chosen in /admin/configuracion.
+ */
+export type CardStyle = "full" | "compact";
+const CARD_STYLE_KEY = "catalog_card_style";
+export const DEFAULT_CARD_STYLE: CardStyle = "compact";
+
+const isCardStyle = (v: unknown): v is CardStyle => v === "full" || v === "compact";
+
+async function readCardStyle(): Promise<{ value: CardStyle; source: "db" | "default" }> {
+  if (!isSupabaseAdminConfigured) return { value: DEFAULT_CARD_STYLE, source: "default" };
+  try {
+    const { data, error } = await getAdminClient().from("settings").select("value").eq("key", CARD_STYLE_KEY).maybeSingle();
+    if (error || !data || !isCardStyle(data.value)) return { value: DEFAULT_CARD_STYLE, source: "default" };
+    return { value: data.value, source: "db" };
+  } catch {
+    return { value: DEFAULT_CARD_STYLE, source: "default" };
+  }
+}
+
+export const getCardStyle = unstable_cache(async () => (await readCardStyle()).value, ["catalog-card-style"], {
+  tags: [SETTINGS_TAG],
+  revalidate: 86400,
+});
+
+export const getCardStyleSetting = readCardStyle;
+
+export async function saveCardStyle(value: CardStyle): Promise<void> {
+  const { error } = await getAdminClient()
+    .from("settings")
+    .upsert({ key: CARD_STYLE_KEY, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  if (error) throw error;
+}

@@ -2,7 +2,9 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isAuthed } from "@/lib/auth/admin";
-import { COUPON_MAX, COUPON_MIN, SETTINGS_TAG, saveCouponPen } from "@/lib/repositories/settings";
+import { COUPON_MAX, COUPON_MIN, SETTINGS_TAG, saveCardStyle, saveCouponPen, type CardStyle } from "@/lib/repositories/settings";
+
+const isCardStyle = (v: string): v is CardStyle => v === "full" || v === "compact";
 
 export interface CouponFormState {
   status: "idle" | "ok" | "error";
@@ -25,4 +27,19 @@ export async function saveCouponAction(_prev: CouponFormState, formData: FormDat
   revalidateTag(SETTINGS_TAG, "max");
   revalidatePath("/", "layout");
   return { status: "ok", message: `Listo: el cupón ahora es de S/ ${value}.` };
+}
+
+export async function saveCardStyleAction(_prev: CouponFormState, formData: FormData): Promise<CouponFormState> {
+  if (!(await isAuthed())) return { status: "error", message: "No autorizado" };
+  const value = String(formData.get("cardStyle") ?? "");
+  if (!isCardStyle(value)) return { status: "error", message: "Elige un diseño." };
+  try {
+    await saveCardStyle(value);
+  } catch (error) {
+    console.error("save card style", error);
+    return { status: "error", message: "No se pudo guardar. ¿Ejecutaste supabase/settings.sql en Supabase?" };
+  }
+  revalidateTag(SETTINGS_TAG, "max");
+  revalidatePath("/", "layout");
+  return { status: "ok", message: value === "compact" ? "Listo: el catálogo usa la tarjeta compacta." : "Listo: el catálogo usa la tarjeta completa." };
 }
