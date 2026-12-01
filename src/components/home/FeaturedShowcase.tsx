@@ -34,15 +34,31 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
   return (
     <Link href={productPath(product.slug)} className="group block rounded-[1.6rem] outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[1.4rem] bg-black/40 short:aspect-[16/10]">
+        {/* The whole image is shown (promo images are square and carry the
+            specs): contain, with a blurred copy filling the sides (only on
+            devices with rich effects: lite mode turns every blur off). */}
+        <SafeImage
+          src={productCover(product)}
+          alt=""
+          aria-hidden
+          fill
+          sizes="32px"
+          className="fx-rich-only scale-125 object-cover opacity-60 blur-2xl brightness-[0.45] saturate-150"
+        />
+        {/* Lite effects (no blur): a plain glow instead of the blurred copy. */}
+        <span
+          aria-hidden
+          className="fx-lite-only absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_50%_50%,rgb(18_180_128/0.22),rgb(2_12_8/0.9)_75%)]"
+        />
         <SafeImage
           src={productCover(product)}
           alt={`${product.name} reacondicionada`}
           fill
           loading={eager ? "eager" : "lazy"}
           sizes="(min-width: 1600px) 30vw, (min-width: 1024px) 27rem, 90vw"
-          className="object-cover brightness-[0.95] contrast-[1.06] saturate-[1.08] transition-transform duration-700 ease-out-strong group-hover:scale-[1.03]"
+          className="object-contain transition-transform duration-700 ease-out-strong group-hover:scale-[1.03]"
         />
-        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgb(2_12_8/0.7))]" />
+        
       </div>
 
       <div className="px-1 pt-4 short:pt-3">
