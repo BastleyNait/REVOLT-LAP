@@ -188,6 +188,18 @@
   }
 
   /*
+   * Laptops 16:10 / pantallas bajas desde 1280 px de ancho (p. ej. 1440×900
+   * o Full HD al 125–150 %): todo al 80 %, igual que alejar el zoom del
+   * navegador. Casi todo el diseño está en rem, así que basta con la fuente
+   * base. Va de la mano con las pantallas `short` y `wide` de tailwind.config.
+   */
+  @media (min-width: 1280px) and (max-height: 860px) {
+    html {
+      font-size: 12.8px;
+    }
+  }
+
+  /*
    * Large screens (2K / 1440p and up): scale the whole rem-based layout with
    * the viewport from 1920px, so 2560px looks like Full HD — just bigger —
    * instead of a small column in an empty screen. Capped at 22px (≈ 4K).
