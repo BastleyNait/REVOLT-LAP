@@ -25,9 +25,18 @@ const config: Config = {
         // Laptops with a short viewport (1366×768, Full HD at 125–150 % zoom):
         // the hero compacts so it fits on one screen. Declared after the
         // default breakpoints, so it overrides `lg:` utilities.
-        short: { raw: "(min-width: 1024px) and (max-height: 860px)" },
-        // Big screens (2K and up): the hero and the navbar use most of the width.
-        wide: "1600px",
+        //
+        // From 1280 px wide, short screens are scaled to 80 % (html font-size
+        // in globals.css, like zooming the browser out to 80 %): they then
+        // behave as a screen 1.25× bigger, so they take the "wide" layout and
+        // only stay "short" if even the scaled height is short (≤ 688 px real
+        // = 860 px scaled).
+        short: {
+          raw: "(min-width: 1024px) and (max-width: 1279px) and (max-height: 860px), (min-width: 1280px) and (max-height: 688px)",
+        },
+        // Big screens (2K and up), and the scaled laptops above: the hero and
+        // the navbar use most of the width and the catalogue has 4 columns.
+        wide: { raw: "(min-width: 1600px), (min-width: 1280px) and (max-height: 860px)" },
       },
       colors: {
         // Core surfaces
