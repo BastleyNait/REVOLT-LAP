@@ -21,10 +21,10 @@ export function HowToBuy() {
     <section id="como-comprar" aria-labelledby="como-comprar-title" className="glass scroll-mt-28 rounded-[2rem] p-6 md:p-10">
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl space-y-2">
-          <h2 id="como-comprar-title" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
+          <h2 id="como-comprar-title" className="text-[1.75rem] font-extrabold leading-[1.1] md:text-[2.6rem]">
             {howToBuy.title}
           </h2>
-          <p className="text-lg leading-relaxed text-on-surface-variant">{howToBuy.subtitle}</p>
+          <p className="leading-relaxed text-on-surface-variant md:text-lg">{howToBuy.subtitle}</p>
         </div>
         <WhatsappLink
           href={generalWhatsappUrl()}
@@ -35,8 +35,8 @@ export function HowToBuy() {
         </WhatsappLink>
       </div>
 
-      <PurchaseSteps className="mt-10" />
-      <PurchaseGuarantees className="mt-10 border-t border-white/10 pt-8" />
+      <PurchaseSteps className="mt-8 md:mt-10" />
+      <PurchaseGuarantees className="mt-8 border-t border-white/10 pt-6 md:mt-10 md:pt-8" />
 
       <Link
         href={siteConfig.home.purchasePage.path}
@@ -77,15 +77,15 @@ export function HowToBuy() {
 export function PurchaseSteps({ className }: { className?: string }) {
   const { steps } = siteConfig.home;
   return (
-      <ol className={cn("grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10", className)}>
+      <ol className={cn("grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10", className)}>
         {steps.map((step, index) => (
           <li key={step.title} className="lg:px-6 lg:first:pl-0 lg:last:pr-0">
             <span className="flex items-center gap-2.5">
               <span className="font-display text-sm font-bold tabular-nums text-primary">0{index + 1}</span>
               <Icon name={step.icon} className="text-xl text-primary" />
             </span>
-            <h3 className="mt-2 text-xl font-bold">{step.title}</h3>
-            <p className="mt-2 leading-relaxed text-on-surface-variant">{step.body}</p>
+            <h3 className="mt-2 text-lg font-bold md:text-xl">{step.title}</h3>
+            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-on-surface-variant md:mt-2 md:text-base">{step.body}</p>
           </li>
         ))}
       </ol>
@@ -98,13 +98,13 @@ export function PurchaseGuarantees({ className }: { className?: string }) {
   const { ruc, accountHolder } = siteConfig.business;
   return (
     <div className={className}>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {guarantees.map((item) => (
-          <li key={item.title} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <li key={item.title} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:flex-row sm:gap-3 sm:p-4">
             <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
             <div>
               <p className="font-bold">{item.title}</p>
-              <p className="mt-1 text-[0.9375rem] leading-relaxed text-on-surface-variant">{item.body}</p>
+              <p className="mt-1 text-sm leading-relaxed text-on-surface-variant sm:text-[0.9375rem]">{item.body}</p>
             </div>
           </li>
         ))}
