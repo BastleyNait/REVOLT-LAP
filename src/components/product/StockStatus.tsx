@@ -7,14 +7,11 @@ export function StockStatus({
   inTransit = false,
   compact = false,
   pill = false,
-  dense = false,
 }: {
   stock: number;
   inTransit?: boolean;
   compact?: boolean;
   pill?: boolean;
-  /** Two-per-row compact card: smaller text on phones. */
-  dense?: boolean;
 }) {
   // "En camino" wins over the stock count: the unit exists but is not in Peru yet.
   const state = inTransit
@@ -26,8 +23,8 @@ export function StockStatus({
         : { label: "Disponible · en stock", dot: "bg-primary", text: "text-primary" };
 
   return (
-    <p className={cn("flex items-center gap-2 font-semibold", dense ? "items-start text-xs leading-snug sm:items-center sm:text-sm" : compact ? "text-sm" : "text-base", pill && "w-fit rounded-full border border-white/10 bg-black/30 px-3.5 py-1.5", state.text)}>
-      <span className={cn("h-2 w-2 shrink-0 rounded-full", dense && "mt-1 sm:mt-0", state.dot, (stock > 0 || inTransit) && "animate-pulse motion-reduce:animate-none")} />
+    <p className={cn("flex items-center gap-2 font-semibold", compact ? "text-sm" : "text-base", pill && "w-fit rounded-full border border-white/10 bg-black/30 px-3.5 py-1.5", state.text)}>
+      <span className={cn("h-2 w-2 rounded-full", state.dot, (stock > 0 || inTransit) && "animate-pulse motion-reduce:animate-none")} />
       {state.label}
     </p>
   );

@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 import { getPublicReviews } from "@/lib/repositories/reviews";
-import { getCardStyle } from "@/lib/repositories/settings";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
 import { Stars } from "@/components/reviews/Stars";
 import type { Metadata } from "next";
@@ -109,13 +108,11 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews, cardStyle] = await Promise.all([
-    // Four so phones and tablets (two per row) get two full rows; desktop shows three.
-    getRelatedProducts(product, 4),
+  const [related, usdRate, couponPen, reviews] = await Promise.all([
+    getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
-    getCardStyle(),
   ]);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
@@ -337,15 +334,9 @@ export default async function ProductPage({ params }: PageParams) {
             <h2 id="relacionadas" className="text-2xl font-extrabold md:text-3xl">
               Otras laptops que te pueden interesar
             </h2>
-            <ul
-              className={
-                cardStyle === "compact"
-                  ? "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3"
-                  : "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
-              }
-            >
-              {related.map((item, index) => (
-                <li key={item.id} className={index === 3 ? "h-full lg:hidden" : "h-full"}>
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <li key={item.id} className="h-full">
                   <ProductCard product={item} />
                 </li>
               ))}

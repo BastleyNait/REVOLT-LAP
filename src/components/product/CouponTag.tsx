@@ -7,8 +7,7 @@ import { cn } from "@/lib/utils/cn";
  * formatted coupon (e.g. "S/ 100"). Tilts back to straight when an ancestor
  * has the `group` class and is hovered.
  */
-/** `small`: narrower on phones, for the two-per-row compact card. */
-export function CouponTag({ amount, small = false, className }: { amount: string; small?: boolean; className?: string }) {
+export function CouponTag({ amount, className }: { amount: string; className?: string }) {
   return (
     <div
       aria-label={`Cupón de ${amount} al reservar`}
@@ -17,14 +16,14 @@ export function CouponTag({ amount, small = false, className }: { amount: string
         className,
       )}
     >
-      <span className={cn("flex flex-col items-center justify-center gap-0.5 bg-black/20 text-[0.6rem] font-extrabold uppercase tracking-[0.18em]", small ? "px-1.5 sm:px-2" : "px-2")}>
+      <span className="flex flex-col items-center justify-center gap-0.5 bg-black/20 px-2 text-[0.6rem] font-extrabold uppercase tracking-[0.18em]">
         <Icon name="deal" className="text-base" />
-        <span className={small ? "hidden sm:inline" : undefined}>Cupón</span>
+        Cupón
       </span>
       <span className="coupon-tag__tear" aria-hidden />
-      <span className={cn("flex flex-col justify-center whitespace-nowrap py-1.5 leading-none", small ? "px-2 sm:px-3" : "px-3")}>
-        <span className={cn("font-display font-extrabold tracking-tight", small ? "text-[1.2rem] sm:text-[1.6rem]" : "text-[1.6rem]")}>-{amount}</span>
-        <span className={cn("mt-1 text-[0.65rem] font-bold uppercase text-white/85", small ? "tracking-normal sm:tracking-wider" : "tracking-wider")}>al reservar</span>
+      <span className="flex flex-col justify-center px-3 py-1.5 leading-none">
+        <span className="font-display text-[1.6rem] font-extrabold tracking-tight">-{amount}</span>
+        <span className="mt-1 text-[0.65rem] font-bold uppercase tracking-wider text-white/85">al reservar</span>
       </span>
     </div>
   );

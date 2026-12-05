@@ -4,9 +4,11 @@ import { useState, type ReactNode } from "react";
 import type { Availability } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
-import { gridClass } from "./grid-class";
 
 type Filter = "all" | Availability;
+
+/** Cards per "page" on phones. */
+const PAGE = 4;
 
 export interface CatalogItem {
   id: string;
@@ -22,8 +24,11 @@ const ORDER: Filter[] = ["all", "in-stock", "incoming", "sold-out"];
  * Agotadas). The cards stay server-rendered; this only decides which ones are
  * shown. A filter with no products is disabled so it never leads to a blank grid.
  */
-export function CatalogFilter({ items, dense = false }: { items: CatalogItem[]; dense?: boolean }) {
+export function CatalogFilter({ items }: { items: CatalogItem[] }) {
   const [filter, setFilter] = useState<Filter>("all");
+  // Teléfonos: el catálogo se muestra de a PAGE tarjetas con "Ver más" para no
+  // alargar la página; desde `sm` se ven todas. Las ocultas siguen en el HTML.
+  const [shown, setShown] = useState(PAGE);
   const copy = siteConfig.home.inventory.filters;
 
   const counts: Record<Filter, number> = { all: items.length, "in-stock": 0, incoming: 0, "sold-out": 0 };
@@ -47,7 +52,10 @@ export function CatalogFilter({ items, dense = false }: { items: CatalogItem[]; 
               type="button"
               aria-pressed={active}
               disabled={disabled}
-              onClick={() => setFilter(key)}
+              onClick={() => {
+                setFilter(key);
+                setShown(PAGE);
+              }}
               className={cn(
                 "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none disabled:opacity-40",
                 active
@@ -70,9 +78,9 @@ export function CatalogFilter({ items, dense = false }: { items: CatalogItem[]; 
       </div>
 
       {visible.length ? (
-        <ul className={gridClass(dense)}>
-          {visible.map((item) => (
-            <li key={item.id} className="h-full">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+          {visible.map((item, index) => (
+            <li key={item.id} className={index < shown ? "h-full" : "hidden h-full sm:block"}>
               {item.card}
             </li>
           ))}
@@ -82,6 +90,17 @@ export function CatalogFilter({ items, dense = false }: { items: CatalogItem[]; 
           <p className="text-lg font-semibold text-on-surface-variant">{copy.emptyFilter}</p>
         </div>
       )}
+
+      {visible.length > shown ? (
+        <button
+          type="button"
+          onClick={() => setShown((count) => count + PAGE)}
+          className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 font-bold text-primary transition-[transform,background-color] duration-150 ease-out-strong hover:bg-primary/15 active:scale-[0.98] sm:hidden"
+        >
+          Ver más laptops
+          <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs tabular-nums">+{visible.length - shown}</span>
+        </button>
+      ) : null}
 
       <p role="status" aria-live="polite" className="sr-only">
         {visible.length} {visible.length === 1 ? "laptop" : "laptops"}
