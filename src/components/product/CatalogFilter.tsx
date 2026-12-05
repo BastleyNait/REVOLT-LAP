@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import type { Availability } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
+import { gridClass } from "./grid-class";
 
 type Filter = "all" | Availability;
 
@@ -21,7 +22,7 @@ const ORDER: Filter[] = ["all", "in-stock", "incoming", "sold-out"];
  * Agotadas). The cards stay server-rendered; this only decides which ones are
  * shown. A filter with no products is disabled so it never leads to a blank grid.
  */
-export function CatalogFilter({ items }: { items: CatalogItem[] }) {
+export function CatalogFilter({ items, dense = false }: { items: CatalogItem[]; dense?: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const copy = siteConfig.home.inventory.filters;
 
@@ -69,7 +70,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       </div>
 
       {visible.length ? (
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+        <ul className={gridClass(dense)}>
           {visible.map((item) => (
             <li key={item.id} className="h-full">
               {item.card}

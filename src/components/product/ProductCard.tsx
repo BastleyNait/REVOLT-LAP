@@ -184,22 +184,24 @@ function CompactCard({
             src={cover}
             alt={`${product.name} reacondicionada`}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+            sizes="(max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
             className="object-cover transition-transform duration-500 ease-out-strong group-hover:scale-[1.03]"
           />
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 sm:h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
         </div>
 
-        <div className="-mt-2 flex flex-1 flex-col gap-4 px-5 pb-5">
+        <div className="-mt-1 flex flex-1 flex-col gap-3 px-3 pb-3.5 sm:-mt-2 sm:gap-4 sm:px-5 sm:pb-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
+              <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-primary sm:text-xs sm:tracking-[0.3em]">
                 {product.brand}
-                <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
+                <span className="hidden font-normal normal-case tracking-normal text-on-surface-variant sm:inline"> · {conditionLabel(product.conditionGrade)}</span>
               </p>
-              <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2" />
+              <span className="hidden sm:block">
+                <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2" />
+              </span>
             </div>
-            <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary">
+            <h3 className="mt-1 line-clamp-2 text-[0.9375rem] font-bold leading-snug sm:mt-1.5 sm:text-lg transition-colors duration-200 group-hover:text-primary">
               <Link
                 href={href}
                 className="outline-none after:absolute after:inset-0 after:rounded-[2rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
@@ -209,23 +211,23 @@ function CompactCard({
             </h3>
           </div>
 
-          <div className="mt-auto space-y-3">
-            <div className="flex items-center justify-between gap-3">
+          <div className="mt-auto space-y-2.5 sm:space-y-3">
+            <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div className="min-w-0">
-                <p className="font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
+                <p className="font-display text-[1.4rem] font-extrabold sm:text-[1.9rem] leading-none tracking-tight text-[#c8ffe9]">
                   {formatPrice(product.price, product.currency)}
                 </p>
                 {product.originalPrice && discount ? (
-                  <p className="mt-1.5 flex items-center gap-2 text-sm text-on-surface-variant">
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-on-surface-variant sm:gap-2 sm:text-sm">
                     <s>{formatPrice(product.originalPrice, product.currency)}</s>
                     <span className="rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal">-{discount}%</span>
                   </p>
                 ) : null}
-                {usd ? <p className="mt-1 text-sm text-on-surface-variant">o {usd}</p> : null}
+                {usd ? <p className="mt-1 text-xs text-on-surface-variant sm:text-sm">o {usd}</p> : null}
               </div>
-              {couponChip ? <CouponTag amount={couponChip} /> : null}
+              {couponChip ? <CouponTag amount={couponChip} small /> : null}
             </div>
-            <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact />
+            <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact dense />
           </div>
         </div>
       </article>
