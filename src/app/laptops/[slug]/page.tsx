@@ -1,4 +1,7 @@
 import { Fragment, type ReactNode } from "react";
+import { getPublicReviews } from "@/lib/repositories/reviews";
+import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
+import { Stars } from "@/components/reviews/Stars";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -105,7 +108,12 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen] = await Promise.all([getRelatedProducts(product), getUsdRate(), getCouponPen()]);
+  const [related, usdRate, couponPen, reviews] = await Promise.all([
+    getRelatedProducts(product),
+    getUsdRate(),
+    getCouponPen(),
+    getPublicReviews(3),
+  ]);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -184,6 +192,18 @@ export default async function ProductPage({ params }: PageParams) {
               </p>
 
               <h1 className="mt-3 text-[1.75rem] font-extrabold leading-tight md:text-[2.1rem]">{product.name}</h1>
+              {reviews.count ? (
+                <a
+                  href="#opiniones-clientes"
+                  className="mt-2 inline-flex items-center gap-2 text-sm text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
+                >
+                  <Stars value={reviews.average} size="sm" />
+                  <span>
+                    <strong className="font-semibold text-on-surface">{reviews.average.toFixed(1)}</strong> · {reviews.count}{" "}
+                    {reviews.count === 1 ? "opinión verificada" : "opiniones verificadas"} de clientes
+                  </span>
+                </a>
+              ) : null}
 
               {inTransit ? (
                 <ReservationPrice price={product.price} originalPrice={product.originalPrice} currency={product.currency} usdRate={usdRate} />
@@ -287,6 +307,27 @@ export default async function ProductPage({ params }: PageParams) {
             ) : null}
           </div>
         </div>
+
+        {reviews.count ? (
+          <section id="opiniones-clientes" aria-labelledby="opiniones-clientes-title" className="mt-16 scroll-mt-28 space-y-6 md:mt-20">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="space-y-1.5">
+                <h2 id="opiniones-clientes-title" className="text-2xl font-extrabold md:text-3xl">
+                  Lo que dicen nuestros clientes
+                </h2>
+                <p className="text-on-surface-variant">Opiniones de compras verificadas en {siteConfig.name}.</p>
+              </div>
+              <ReviewsSummary summary={reviews} />
+            </div>
+            <ReviewCards summary={reviews} carousel fourUp={false} />
+            <Link
+              href="/opiniones"
+              className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
+            >
+              Ver {reviews.count === 1 ? "la opinión" : `las ${reviews.count} opiniones`} <Icon name="arrow" />
+            </Link>
+          </section>
+        ) : null}
 
         {related.length ? (
           <section aria-labelledby="relacionadas" className="mt-20 space-y-8">

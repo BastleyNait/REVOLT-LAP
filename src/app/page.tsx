@@ -7,7 +7,7 @@ import { AboutTeaser } from "@/components/home/AboutTeaser";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Catalog } from "@/components/product/Catalog";
-import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { ReviewsSection, ReviewsTeaser } from "@/components/reviews/ReviewsSection";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { getCouponPen } from "@/lib/repositories/settings";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -48,13 +48,20 @@ export default async function HomePage() {
         <div className="absolute left-1/2 top-0 h-36 w-[70vw] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgb(0_106_78/0.28)_0%,rgb(0_60_44/0.12)_50%,transparent_75%)]" />
       </div>
 
-      <div className="relative z-[3] mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-24 px-4 pb-20 pt-6 md:space-y-32 md:px-8 md:pb-28">
+      {/* Teléfonos: la opinión más reciente justo bajo el hero (en desktop la sección completa ya queda cerca). */}
+      {reviews.count ? (
+        <div className="relative z-[3] px-4 pt-6 md:hidden">
+          <ReviewsTeaser summary={reviews} />
+        </div>
+      ) : null}
+
+      <div className="relative z-[3] mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-16 px-4 pb-16 pt-6 md:space-y-32 md:px-8 md:pb-28">
         <Catalog products={products}>
           <nav aria-labelledby="busca-por-tipo" className="space-y-3 pt-2">
             <h3 id="busca-por-tipo" className="text-sm font-semibold text-on-surface-variant">Busca por tipo</h3>
-            <ul className="flex flex-wrap gap-2.5">
+            <ul className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
               {landings.map((landing) => (
-                <li key={landing.slug}>
+                <li key={landing.slug} className="shrink-0">
                   <Link
                     href={landingPath(landing.slug)}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary"
@@ -67,8 +74,8 @@ export default async function HomePage() {
           </nav>
         </Catalog>
 
-        <HowToBuy />
         <ReviewsSection summary={reviews} />
+        <HowToBuy />
         <AboutTeaser />
         <Faq />
         <FinalCta />

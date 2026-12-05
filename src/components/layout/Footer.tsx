@@ -15,7 +15,7 @@ export function Footer() {
   return (
     <footer className="mt-auto w-full px-4 pb-6 md:px-8">
       <div className="glass mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] rounded-[2rem] px-6 py-10 md:px-10">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <Link href="/" aria-label={`${siteConfig.name}, ir al inicio`} className="inline-block">
               <Image src="/logo-revolt.png" alt={siteConfig.name} width={960} height={244} sizes="160px" className="h-8 w-auto" />
@@ -27,7 +27,7 @@ export function Footer() {
 
           <nav aria-label="Pie de página" className="space-y-3">
             <h2 className="text-sm font-semibold text-on-surface">Navegación</h2>
-            <ul>
+            <ul className="grid grid-cols-2 gap-x-4 md:grid-cols-1">
               {[{ label: "Inicio", href: "/" }, ...siteConfig.nav, { label: "Opiniones", href: "/opiniones" }].map((item) => (
                 <li key={item.href}>
                   <Link
@@ -43,7 +43,7 @@ export function Footer() {
 
           <nav aria-label="Categorías" className="space-y-3">
             <h2 className="text-sm font-semibold text-on-surface">Categorías</h2>
-            <ul>
+            <ul className="grid grid-cols-2 gap-x-4 md:grid-cols-1">
               <li>
                 <Link href="/laptops" className="inline-flex min-h-10 items-center text-on-surface-variant transition-colors duration-150 hover:text-on-surface">
                   Todas las laptops
