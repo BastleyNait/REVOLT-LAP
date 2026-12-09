@@ -1,6 +1,4 @@
 import { Fragment, type ReactNode } from "react";
-import { getGiftPromo } from "@/lib/repositories/settings";
-import { GiftPromoCard } from "@/components/product/GiftPromo";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
 import { Stars } from "@/components/reviews/Stars";
@@ -110,12 +108,11 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews, gift] = await Promise.all([
+  const [related, usdRate, couponPen, reviews] = await Promise.all([
     getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
-    getGiftPromo(),
   ]);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
@@ -246,8 +243,6 @@ export default async function ProductPage({ params }: PageParams) {
                   <ReservationCheck price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
                 </div>
               ) : null}
-
-              {gift ? <GiftPromoCard className="mt-6" /> : null}
 
               <div className="mt-6">
                 <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} />

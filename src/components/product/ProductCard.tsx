@@ -2,8 +2,7 @@ import Link from "next/link";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import type { Product } from "@/lib/types/product";
 import { isInTransit, productCover } from "@/lib/types/product";
-import { getCardStyle, getCouponPen, getGiftPromo } from "@/lib/repositories/settings";
-import { GiftRibbon } from "./GiftPromo";
+import { getCardStyle, getCouponPen } from "@/lib/repositories/settings";
 import { CouponTag } from "./CouponTag";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { discountPercent, formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
@@ -24,7 +23,7 @@ import { ShareButton } from "./ShareButton";
  * Hover is a near-imperceptible lift (seen tens of times per visit).
  */
 export async function ProductCard({ product }: { product: Product }) {
-  const [usdRate, couponPen, style, gift] = await Promise.all([getUsdRate(), getCouponPen(), getCardStyle(), getGiftPromo()]);
+  const [usdRate, couponPen, style] = await Promise.all([getUsdRate(), getCouponPen(), getCardStyle()]);
   const href = productPath(product.slug);
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -52,7 +51,6 @@ export async function ProductCard({ product }: { product: Product }) {
         discount={discount}
         usd={usd}
         couponChip={couponChip}
-        gift={gift}
       />
     );
   }
@@ -148,7 +146,6 @@ export async function ProductCard({ product }: { product: Product }) {
               <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact pill />
               <ShareButton href={href} label={product.name} className="-mr-2" />
             </div>
-            {gift ? <GiftRibbon /> : null}
           </div>
         </div>
       </article>
@@ -171,7 +168,6 @@ function CompactCard({
   discount,
   usd,
   couponChip,
-  gift,
 }: {
   product: Product;
   href: string;
@@ -179,7 +175,6 @@ function CompactCard({
   discount: number | null;
   usd: string | null;
   couponChip: string | null;
-  gift: boolean;
 }) {
   return (
     <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={CARD_SHELL}>
@@ -231,7 +226,6 @@ function CompactCard({
               {couponChip ? <CouponTag amount={couponChip} /> : null}
             </div>
             <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact />
-            {gift ? <GiftRibbon /> : null}
           </div>
         </div>
       </article>
