@@ -70,6 +70,26 @@ export function availability(product: Pick<Product, "stock" | "badges">): Availa
   return product.stock > 0 ? "in-stock" : "sold-out";
 }
 
+const AVAILABILITY_RANK: Record<Availability, number> = { "in-stock": 0, incoming: 1, "sold-out": 2 };
+
+/**
+ * Storefront order: what can ship today comes first, then pre-sale, then sold
+ * out. "Destacado" only reorders within each group, so a featured pre-sale
+ * laptop never jumps above one that is in stock. Stable: keeps the incoming
+ * order (newest first) for ties.
+ */
+export function sortForStorefront<T extends Pick<Product, "stock" | "badges" | "isFeatured">>(products: T[]): T[] {
+  return products
+    .map((product, index) => ({ product, index }))
+    .sort(
+      (a, b) =>
+        AVAILABILITY_RANK[availability(a.product)] - AVAILABILITY_RANK[availability(b.product)] ||
+        Number(b.product.isFeatured) - Number(a.product.isFeatured) ||
+        a.index - b.index,
+    )
+    .map(({ product }) => product);
+}
+
 /** Badges without the reserved in-transit one (it is shown as availability, not as a chip). */
 export function visibleBadges(product: Pick<Product, "badges">): string[] {
   return product.badges.filter((badge) => badge.trim().toUpperCase() !== IN_TRANSIT_BADGE);
