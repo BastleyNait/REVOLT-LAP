@@ -119,6 +119,18 @@ export function GiftNotification({ until = null }: { until?: string | null }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, close]);
 
+  const [overHero, setOverHero] = useState(false);
+  useEffect(() => {
+    if (!onHome || phase !== "docked" || !window.matchMedia("(max-width: 767px)").matches) {
+      setOverHero(false);
+      return;
+    }
+    const check = () => setOverHero(window.scrollY < window.innerHeight * 0.6);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [onHome, phase]);
+
   /* ---------------------------- swipe to dismiss --------------------------- */
   const cardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -157,6 +169,9 @@ export function GiftNotification({ until = null }: { until?: string | null }) {
   };
 
   if (hidden || phase === "idle") return null;
+  // Home on a phone: the round button would sit on the hero's "envíos reales"
+  // slider, so it only shows once the hero is scrolled past.
+  if (phase === "docked" && overHero) return null;
 
   if (phase === "docked") {
     return (
