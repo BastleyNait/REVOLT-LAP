@@ -174,7 +174,7 @@ export const siteConfig = {
       ? `+51 ${whatsappPhone.slice(2).replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3")}`
       : `+${whatsappPhone}`,
     defaultMessage: "Hola REVOLT, me interesa este equipo:",
-    generalMessage: "Hola REVOLT, quiero información sobre sus laptops reacondicionadas.\n\nSoy de: \nLa necesito para: \nPresupuesto aproximado: ",
+    generalMessage: "Hola REVOLT, quiero información sobre sus laptops reacondicionadas.",
   },
   nav: [
     { label: "Laptops", href: "/#laptops" },
@@ -379,7 +379,7 @@ export const siteConfig = {
   },
   about: {
     title: "Sobre nosotros",
-    metaTitle: "Sobre nosotros: laptops reacondicionadas en Perú",
+    metaTitle: "Sobre nosotros: laptops reacondicionadas profesionalmente en Perú",
     metaDescription:
       "REVOLT es una tienda online peruana que reacondiciona laptops empresariales con diagnóstico, limpieza y pruebas. Todo funcional y envíos a todo el Perú.",
     intro:
@@ -387,30 +387,18 @@ export const siteConfig = {
     process: [
       {
         title: "Selección",
-        icon: "verified",
-        /** Foto real del proceso (ruta en /public, p. ej. "/proceso/diagnostico.jpg"). Vacío = ícono. */
-        photo: "",
         body: "Elegimos modelos empresariales con buen rendimiento, construcción resistente y repuestos disponibles.",
       },
       {
         title: "Diagnóstico",
-        icon: "cpu",
-        /** Foto real del proceso (ruta en /public, p. ej. "/proceso/diagnostico.jpg"). Vacío = ícono. */
-        photo: "",
         body: "Revisamos procesador, memoria, almacenamiento, batería, pantalla, teclado, puertos, cámara, audio y conectividad.",
       },
       {
         title: "Limpieza y mantenimiento",
-        icon: "wrench",
-        /** Foto real del proceso (ruta en /public, p. ej. "/proceso/diagnostico.jpg"). Vacío = ícono. */
-        photo: "",
         body: "Limpieza interna y externa, y mantenimiento del sistema de ventilación para un funcionamiento fresco y silencioso.",
       },
       {
         title: "Pruebas finales",
-        icon: "check",
-        /** Foto real del proceso (ruta en /public, p. ej. "/proceso/diagnostico.jpg"). Vacío = ícono. */
-        photo: "",
         body: "Ponemos el equipo a trabajar y verificamos que todo funcione antes de publicarlo con fotos reales.",
       },
     ],

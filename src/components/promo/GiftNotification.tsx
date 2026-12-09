@@ -4,7 +4,6 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronDown, Gift, MapPin, PackageCheck, Sparkles, X } from "lucide-react";
-import { GIFT_NAME, formatGiftDay, todayInLima } from "@/lib/promo/gift";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -21,6 +20,7 @@ import { cn } from "@/lib/utils/cn";
  * /admin/configuracion; fuera de la tienda (admin, envíos) no aparece.
  */
 
+const GIFT_NAME = "Xiaomi Tag";
 const GIFT_IMAGE = "/promo/xiaomi-tag.webp";
 const STORAGE_KEY = "regalo-navidad:2026";
 const SHOW_AFTER_MS = 2500;
@@ -28,11 +28,9 @@ const AUTO_HIDE_MS = 10000;
 
 type Phase = "idle" | "open" | "closing" | "docked";
 
-export function GiftNotification({ until = null }: { until?: string | null }) {
+export function GiftNotification() {
   const pathname = usePathname() ?? "/";
-  // The page may be cached past the end date: check it again in the browser.
-  const expired = Boolean(until && typeof window !== "undefined" && todayInLima() > until);
-  const hidden = expired || /^\/(admin|envios)(\/|$)/.test(pathname);
+  const hidden = /^\/(admin|envios)(\/|$)/.test(pathname);
   const onProduct = /^\/laptops\/[^/]+/.test(pathname);
   const onHome = pathname === "/";
 
@@ -75,25 +73,9 @@ export function GiftNotification({ until = null }: { until?: string | null }) {
       setPhase("docked");
       return;
     }
-    const show = () => setPhase((current) => (current === "idle" ? "open" : current));
-    // Home on a phone: the notification would cover the hero logo and title,
-    // so it waits until the visitor scrolls past them.
-    if (onHome && window.matchMedia("(max-width: 767px)").matches) {
-      let timer = 0;
-      const onScroll = () => {
-        if (window.scrollY < window.innerHeight * 0.6) return;
-        window.removeEventListener("scroll", onScroll);
-        timer = window.setTimeout(show, 600);
-      };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.clearTimeout(timer);
-      };
-    }
-    const timer = window.setTimeout(show, SHOW_AFTER_MS);
+    const timer = window.setTimeout(() => setPhase((current) => (current === "idle" ? "open" : current)), SHOW_AFTER_MS);
     return () => window.clearTimeout(timer);
-  }, [hidden, onHome]);
+  }, [hidden]);
 
   // "closing" plays the exit animation, then the gift button pops in.
   useEffect(() => {
@@ -118,18 +100,6 @@ export function GiftNotification({ until = null }: { until?: string | null }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, close]);
-
-  const [overHero, setOverHero] = useState(false);
-  useEffect(() => {
-    if (!onHome || phase !== "docked" || !window.matchMedia("(max-width: 767px)").matches) {
-      setOverHero(false);
-      return;
-    }
-    const check = () => setOverHero(window.scrollY < window.innerHeight * 0.6);
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
-  }, [onHome, phase]);
 
   /* ---------------------------- swipe to dismiss --------------------------- */
   const cardRef = useRef<HTMLDivElement>(null);
@@ -169,9 +139,6 @@ export function GiftNotification({ until = null }: { until?: string | null }) {
   };
 
   if (hidden || phase === "idle") return null;
-  // Home on a phone: the round button would sit on the hero's "envíos reales"
-  // slider, so it only shows once the hero is scrolled past.
-  if (phase === "docked" && overHero) return null;
 
   if (phase === "docked") {
     return (
@@ -254,7 +221,6 @@ export function GiftNotification({ until = null }: { until?: string | null }) {
             <p className="mt-1 text-[0.8125rem] leading-snug text-white/70 sm:text-sm">
               Un rastreador para encontrar tu laptop, mochila o llaves desde el celular.<span className="hidden sm:inline"> Gratis con cada compra.</span>
             </p>
-            {until ? <p className="mt-1 text-xs font-semibold text-[#ff8a9a]">Válida hasta el {formatGiftDay(until)}</p> : null}
 
             <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3">
               {!onProduct ? (

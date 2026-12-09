@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { siteConfig } from "@/lib/config/site";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
 import { Icon, WhatsappIcon } from "@/components/ui/Icon";
@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils/cn";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const whatsappHref = generalWhatsappUrl();
 
@@ -21,12 +20,7 @@ export function Navbar() {
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      // The menu becomes inert: give focus back to the button that opened it.
-      menuButton.current?.focus();
-    };
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -91,7 +85,6 @@ export function Navbar() {
             <WhatsappIcon className="text-lg" /> WhatsApp
           </WhatsappLink>
           <button
-            ref={menuButton}
             type="button"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}

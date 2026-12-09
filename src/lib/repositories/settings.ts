@@ -91,46 +91,29 @@ export async function saveCardStyle(value: CardStyle): Promise<void> {
 // Promo navideña: cada laptop incluye un rastreador Xiaomi Tag. Se activa o
 // desactiva desde /admin/configuracion (sin SQL: es una fila más en settings).
 
-import type { GiftPromo } from "@/lib/promo/gift";
-export type { GiftPromo };
-
 const GIFT_PROMO_KEY = "gift_promo_xiaomi_tag";
-
 /** Encendida por defecto mientras no se guarde nada (campaña de Navidad 2026). */
-export const DEFAULT_GIFT_PROMO: GiftPromo = { enabled: true, until: null };
+export const DEFAULT_GIFT_PROMO = true;
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Acepta el formato viejo (solo true/false) y el nuevo ({ enabled, until }). */
-function parseGiftPromo(value: unknown): GiftPromo | null {
-  if (typeof value === "boolean") return { enabled: value, until: null };
-  if (value && typeof value === "object" && typeof (value as GiftPromo).enabled === "boolean") {
-    const until = (value as GiftPromo).until;
-    return { enabled: (value as GiftPromo).enabled, until: typeof until === "string" && ISO_DAY.test(until) ? until : null };
-  }
-  return null;
-}
-
-async function readGiftPromo(): Promise<{ value: GiftPromo; source: "db" | "default" }> {
+async function readGiftPromo(): Promise<{ value: boolean; source: "db" | "default" }> {
   if (!isSupabaseAdminConfigured) return { value: DEFAULT_GIFT_PROMO, source: "default" };
   try {
     const { data, error } = await getAdminClient().from("settings").select("value").eq("key", GIFT_PROMO_KEY).maybeSingle();
-    const parsed = error || !data ? null : parseGiftPromo(data.value);
-    if (!parsed) return { value: DEFAULT_GIFT_PROMO, source: "default" };
-    return { value: parsed, source: "db" };
+    if (error || !data || typeof data.value !== "boolean") return { value: DEFAULT_GIFT_PROMO, source: "default" };
+    return { value: data.value, source: "db" };
   } catch {
     return { value: DEFAULT_GIFT_PROMO, source: "default" };
   }
 }
 
-export const getGiftPromo = unstable_cache(async () => (await readGiftPromo()).value, ["gift-promo-xiaomi-tag-v2"], {
+export const getGiftPromo = unstable_cache(async () => (await readGiftPromo()).value, ["gift-promo-xiaomi-tag"], {
   tags: [SETTINGS_TAG],
   revalidate: 86400,
 });
 
 export const getGiftPromoSetting = readGiftPromo;
 
-export async function saveGiftPromo(value: GiftPromo): Promise<void> {
+export async function saveGiftPromo(value: boolean): Promise<void> {
   const { error } = await getAdminClient()
     .from("settings")
     .upsert({ key: GIFT_PROMO_KEY, value, updated_at: new Date().toISOString() }, { onConflict: "key" });

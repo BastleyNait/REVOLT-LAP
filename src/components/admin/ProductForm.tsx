@@ -186,7 +186,7 @@ export function ProductForm({
         <Field label="Marca" htmlFor="brand" required error={errors["brand"]}>
           <Input id="brand" name="brand" value={formValues.brand ?? ""} onChange={handleChange} required />
         </Field>
-        <Field label="Estado del equipo" htmlFor="conditionGrade" hint="Excelente estado o Buen estado (lo que explica la sección Preguntas). «Grado A» se muestra como «Excelente estado»." error={errors["conditionGrade"]}>
+        <Field label="Estado del equipo" htmlFor="conditionGrade" hint="Ej.: Excelente estado, Buen estado, Grado A" error={errors["conditionGrade"]}>
           <Input id="conditionGrade" name="conditionGrade" value={formValues.conditionGrade ?? ""} onChange={handleChange} />
         </Field>
         <Field label="Precio (en soles)" htmlFor="price" hint="Precio de venta en S/. El equivalente en dólares se calcula solo." required error={errors["price"]}>

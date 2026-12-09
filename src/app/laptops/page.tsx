@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pageSocial } from "@/lib/seo/open-graph";
 import Link from "next/link";
 import { getProducts } from "@/lib/repositories/products";
 import { landingPath, landings } from "@/lib/seo/landings";
@@ -15,7 +14,7 @@ import { Icon } from "@/components/ui/Icon";
 // every visited page rewrite its cache every minute (Vercel "ISR Writes").
 export const revalidate = 86400;
 
-const title = "Laptops Baratas y Reacondicionadas en Perú | REVOLT";
+const title = "Laptops en Perú: Baratas, Reacondicionadas y Seminuevas | REVOLT";
 const description =
   "Catálogo de laptops en Perú: baratas, económicas, reacondicionadas y seminuevas. Lenovo ThinkPad, Dell y HP con todo funcional y envíos a todo el Perú.";
 
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/laptops" },
-  ...pageSocial({ path: "/laptops", title, description }),
+  openGraph: { type: "website", locale: siteConfig.ogLocale, siteName: siteConfig.name, url: "/laptops", title, description },
 };
 
 export default async function LaptopsPage() {

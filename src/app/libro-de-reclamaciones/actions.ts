@@ -36,8 +36,6 @@ const schema = z
   .refine((d) => !d.amount || (Number(d.amount.replace(",", ".")) >= 0 && Number.isFinite(Number(d.amount.replace(",", ".")))), { message: "El monto debe ser un número", path: ["amount"] });
 
 export async function submitComplaintAction(_prev: ComplaintFormState, formData: FormData): Promise<ComplaintFormState> {
-  // Campo trampa (bots): no se guarda nada.
-  if (String(formData.get("website") ?? "")) return { status: "error", message: "No se pudo registrar. Escríbenos por WhatsApp." };
   const raw = Object.fromEntries([...formData.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
   const parsed = schema.safeParse({ ...raw, is_minor: formData.get("is_minor") === "on", accept: formData.get("accept") === "on" });
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Revisa los datos", fields: raw };
