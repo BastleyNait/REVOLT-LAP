@@ -132,7 +132,7 @@ export function GiftNotification() {
           setManual(true);
           setPhase("open");
         }}
-        aria-label={`Ver regalo de Navidad: ${GIFT_NAME}`}
+        aria-label={`Ver promoción por Navidad: ${GIFT_NAME} de regalo`}
         className={cn(
           "gift-dock group fixed left-4 z-40 grid h-12 w-12 place-items-center rounded-full md:h-14 md:w-14 border border-white/15 bg-[#120a0c] shadow-[0_12px_30px_rgb(0_0_0/0.55)] transition-transform duration-200 ease-out-strong hover:scale-105 active:scale-95 md:left-8 md:bottom-8",
           onProduct ? "bottom-[calc(6.25rem+env(safe-area-inset-bottom,0px))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]",
@@ -196,7 +196,7 @@ export function GiftNotification() {
 
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-[#ff8a9a]">
-              <Gift className="h-3.5 w-3.5" aria-hidden /> Regalo de Navidad
+              <Gift className="h-3.5 w-3.5" aria-hidden /> Promoción por Navidad
               <span className="ml-auto hidden font-medium normal-case tracking-normal text-white/40 sm:inline">REVOLT</span>
             </p>
             <p id="regalo-titulo" className="mt-1 text-base font-extrabold leading-snug text-white sm:mt-1.5 sm:text-[1.05rem]">
