@@ -236,7 +236,7 @@ function ToastCard({
   className: string;
 }) {
   return (
-    <div id={id} suppressHydrationWarning role="status" aria-live="polite" className={cn("animate-toast fixed z-50", className)}>
+    <div id={id} suppressHydrationWarning role="region" aria-label={eyebrow} className={cn("toast-host animate-toast fixed z-50", className)}>
       {/* El aviso viene en el HTML del servidor y se pinta antes de que cargue
           el JS. Si ya se cerró en esta visita, este script lo oculta en el
           mismo instante (data-seen), sin esperar la hidratación. */}
@@ -250,7 +250,7 @@ function ToastCard({
           recortaría un box-shadow. */}
       <div className="drop-shadow-[0_18px_28px_rgb(234_88_12/0.35)]">
         <div className="toast-ticket relative flex overflow-hidden rounded-[1.4rem] [background:linear-gradient(120deg,rgb(234_88_12/0.2),transparent_55%),rgb(20_11_4)]">
-          <div className="flex w-[5.75rem] shrink-0 flex-col items-center justify-center gap-1 bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] px-2 py-4 text-white">
+          <div className="flex w-[5.75rem] shrink-0 flex-col items-center justify-center gap-1 bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] px-2 py-4 text-[#1a0a00]">
             <Icon name="deal" className="text-lg opacity-90" />
             <span className="text-[0.625rem] font-bold uppercase tracking-[0.22em] opacity-90">Cupón</span>
             <span className="whitespace-nowrap font-display text-[1.65rem] font-extrabold leading-none tracking-tight">{amount}</span>
@@ -270,8 +270,10 @@ function ToastCard({
           >
             <Icon name="close" className="text-lg" />
           </button>
-          {/* Tiempo restante antes de que se cierre solo (12 s). */}
-          <span aria-hidden className="toast-timer absolute inset-x-0 bottom-0 h-[3px] origin-left bg-deal-strong" />
+          {/* Tiempo restante antes de que se cierre solo (12 s). Se pausa con
+              el mouse encima o el foco dentro (WCAG 2.2.1); con movimiento
+              reducido no corre y el aviso espera a que lo cierren. */}
+          <span aria-hidden onAnimationEnd={onDismiss} className="toast-timer absolute inset-x-0 bottom-0 h-[3px] origin-left bg-deal-strong" />
         </div>
       </div>
     </div>
@@ -279,12 +281,13 @@ function ToastCard({
 }
 
 const TOAST_ACTION =
-  "mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-deal-strong px-4 text-sm font-bold text-white transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]";
+  "mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-deal-strong px-4 text-sm font-bold text-on-deal transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]";
 
 /**
  * Abierto desde el primer render: el aviso va en el HTML del servidor para que
  * se vea en cuanto pinta la página, sin esperar al JS. Al hidratar solo se
- * cierra si ya se descartó en esta visita; se cierra solo a los 12 s (debe
+ * cierra si ya se descartó en esta visita; se cierra solo a los 12 s con la
+ * barra de tiempo (ToastCard), que se pausa con hover o foco (debe
  * llamar la atención, no tapar la página).
  */
 function useToastState(storageKey: string) {
@@ -306,12 +309,6 @@ function useToastState(storageKey: string) {
       // se muestra igual
     }
   }, [storageKey]);
-
-  useEffect(() => {
-    if (!open) return;
-    const timer = window.setTimeout(dismiss, 12000);
-    return () => window.clearTimeout(timer);
-  }, [open, dismiss]);
 
   return { open, dismiss };
 }

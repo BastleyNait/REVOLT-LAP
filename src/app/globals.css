@@ -187,6 +187,13 @@
     }
   }
 
+  /* The product page's fixed buy bar (phones) must not hide the focused element (WCAG 2.4.11). */
+  @media (max-width: 767px) {
+    html:has([data-sticky-cta]) {
+      scroll-padding-bottom: 7rem;
+    }
+  }
+
   /*
    * Laptops 16:10 / pantallas bajas desde 1280 px de ancho (p. ej. 1440×900
    * o Full HD al 125–150 %): todo al 80 %, igual que alejar el zoom del
@@ -468,6 +475,11 @@
 @keyframes toast-timer {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
+}
+
+.toast-host:hover .toast-timer,
+.toast-host:focus-within .toast-timer {
+  animation-play-state: paused;
 }
 
 /* Ya descartado en esta visita: lo marca un script en línea antes del primer pintado. */

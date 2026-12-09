@@ -42,9 +42,11 @@ export function ReviewCards({
   const items = limit ? summary.items.slice(0, limit) : summary.items;
   return (
     <ul
+      // Scrollable on phones: give the focusable list a name (WCAG 4.1.2).
+      {...(carousel ? { tabIndex: 0, "aria-label": "Opiniones de clientes" } : {})}
       className={cn(
         carousel
-          ? "scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+          ? "scrollbar-none -mx-4 flex snap-x rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
           : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
         fourUp && "wide:grid-cols-4",
       )}

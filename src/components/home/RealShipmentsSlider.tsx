@@ -19,7 +19,7 @@ const THRESHOLD = 0.9; // fraction of the track that counts as "arrived"
 export function RealShipmentsSlider({ href, label, hint, className }: { href: string; label: string; hint: string; className?: string }) {
   const router = useRouter();
   const trackRef = useRef<HTMLDivElement>(null);
-  const start = useRef<{ pointer: number; from: number } | null>(null);
+  const start = useRef<{ pointer: number; from: number; moved: number } | null>(null);
   const [x, setX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [arrived, setArrived] = useState(false);
@@ -39,18 +39,21 @@ export function RealShipmentsSlider({ href, label, hint, className }: { href: st
   const onDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (arrived) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    start.current = { pointer: e.clientX, from: x };
+    start.current = { pointer: e.clientX, from: x, moved: 0 };
     setDragging(true);
   };
   const onMove = (e: PointerEvent<HTMLButtonElement>) => {
     if (!start.current) return;
+    start.current.moved = Math.max(start.current.moved, Math.abs(e.clientX - start.current.pointer));
     setX(Math.min(maxX(), Math.max(0, start.current.from + e.clientX - start.current.pointer)));
   };
   const onUp = () => {
     if (!start.current) return;
+    // A plain tap (no drag) also goes: dragging must not be the only way (WCAG 2.5.7).
+    const tapped = start.current.moved < 5;
     start.current = null;
     setDragging(false);
-    if (x >= maxX() * THRESHOLD && maxX() > 0) arrive();
+    if (tapped || (x >= maxX() * THRESHOLD && maxX() > 0)) arrive();
     else setX(0);
   };
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -120,7 +123,6 @@ export function RealShipmentsSlider({ href, label, hint, className }: { href: st
         {/* the plane */}
         <button
           type="button"
-          role="button"
           aria-label={`${label}: desliza hacia la derecha o presiona Enter`}
           data-drag={dragging}
           onPointerDown={onDown}

@@ -38,6 +38,8 @@ import {
   Wallet,
   Wrench,
   X,
+  Pause,
+  Play,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -57,6 +59,8 @@ const icons = {
   "chevron-left": ChevronLeft,
   "chevron-right": ChevronRight,
   close: X,
+  pause: Pause,
+  play: Play,
   "cloud-off": CloudOff,
   "cloud-upload": CloudUpload,
   cpu: Cpu,
