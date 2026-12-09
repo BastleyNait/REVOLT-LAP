@@ -267,9 +267,12 @@ export default async function ProductPage({ params }: PageParams) {
               <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-6">
                 {gift ? (
                   <li className="flex items-center gap-3 text-[0.9375rem] font-semibold text-[#ff8a9a]">
-                    <Icon name="gift" className="text-xl" /> {GIFT_NAME} de regalo
-                    <span className="font-medium text-on-surface-variant">
-                      · Promoción por Navidad{giftPromo.until ? `, hasta el ${formatGiftDay(giftPromo.until)}` : ""}
+                    <Icon name="gift" className="text-xl" />
+                    <span>
+                      {GIFT_NAME} de regalo{" "}
+                      <span className="font-medium text-on-surface-variant">
+                        · Promoción por Navidad{giftPromo.until ? `, hasta el ${formatGiftDay(giftPromo.until)}` : ""}
+                      </span>
                     </span>
                   </li>
                 ) : null}
