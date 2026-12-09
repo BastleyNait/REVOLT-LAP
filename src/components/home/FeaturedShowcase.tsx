@@ -41,6 +41,7 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
           alt={`${product.name} reacondicionada`}
           fill
           loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
           sizes="(min-width: 1600px) 30vw, (min-width: 1024px) 27rem, 90vw"
           className="object-cover brightness-[0.95] contrast-[1.06] saturate-[1.08] transition-transform duration-700 ease-out-strong group-hover:scale-[1.03]"
         />
@@ -49,9 +50,9 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
 
       <div className="px-1 pt-4 short:pt-3">
         <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.3em] text-primary">{product.brand}</p>
-        <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-white transition-colors duration-200 group-hover:text-primary short:text-base wide:text-xl">
+        <p className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-white transition-colors duration-200 group-hover:text-primary short:text-base wide:text-xl">
           {product.name}
-        </h3>
+        </p>
         {specs.length ? <p className="mt-1.5 line-clamp-1 text-sm text-white/70">{specs.join(" · ")}</p> : null}
 
         <div className="mt-4 flex items-end justify-between gap-3 short:mt-3">

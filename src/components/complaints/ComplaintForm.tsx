@@ -40,6 +40,8 @@ export function ComplaintForm() {
 
   return (
     <form action={action} className="space-y-6">
+      {/* Campo trampa: invisible para personas, los bots lo llenan. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <Section n={1} title="Identificación del consumidor reclamante">
         <div className="grid gap-4 sm:grid-cols-2">
           <F label="Nombre completo" className="sm:col-span-2">

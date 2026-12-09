@@ -18,14 +18,17 @@ export function WhatsappOrderButton({
   usdRate,
   couponPen,
   compact = false,
+  gift = false,
 }: {
   product: Product;
   productUrl: string;
   usdRate: number;
   couponPen: number;
   compact?: boolean;
+  /** Promoción por Navidad activa (se menciona en el mensaje). */
+  gift?: boolean;
 }) {
-  const href = buildWhatsappUrl(product, { productUrl, usdRate });
+  const href = buildWhatsappUrl(product, { productUrl, usdRate, gift });
   const source = compact ? "producto_barra_movil" : "producto";
   const className = buttonClasses({
     variant: "primary",
@@ -39,7 +42,7 @@ export function WhatsappOrderButton({
       {isInTransit(product) ? (
         <ReservationWhatsappLink
           href={href}
-          reserveHref={buildWhatsappUrl(product, { productUrl, reserve: true, usdRate, couponPen })}
+          reserveHref={buildWhatsappUrl(product, { productUrl, reserve: true, usdRate, couponPen, gift })}
           label={siteConfig.product.ctaLabel}
           reserveLabel={compact ? "Reservar con cupón" : "Reservar con mi cupón"}
           source={source}

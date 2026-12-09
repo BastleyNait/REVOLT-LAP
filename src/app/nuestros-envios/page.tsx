@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageSocial } from "@/lib/seo/open-graph";
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
@@ -22,18 +23,14 @@ export const revalidate = 86400;
 
 const PATH = "/nuestros-envios";
 
+const description =
+  "Fotos reales de nuestros envíos desde Arequipa a todo el Perú y entregas en Arequipa, con la opinión de cada cliente. Embalaje seguro y envío por Shalom.";
+
 export const metadata: Metadata = {
   title: "Envíos reales de laptops a todo el Perú",
-  description:
-    "Fotos reales de nuestros envíos desde Arequipa a otras ciudades del Perú y de nuestras entregas en Arequipa, con la opinión de quien recibió su laptop. Embalaje seguro y envío por Shalom.",
+  description,
   alternates: { canonical: PATH },
-  openGraph: {
-    type: "website",
-    locale: siteConfig.ogLocale,
-    siteName: siteConfig.name,
-    url: PATH,
-    title: `Envíos reales de laptops a todo el Perú | ${siteConfig.name}`,
-  },
+  ...pageSocial({ path: PATH, title: `Envíos reales de laptops a todo el Perú | ${siteConfig.name}`, description }),
 };
 
 const monthYear = (iso: string) =>
@@ -131,7 +128,7 @@ export default async function RealShipmentsPage() {
               const local = isLocalDelivery(s);
               const [cover, ...rest] = s.photos;
               return (
-                <li key={s.id} className="glass overflow-hidden rounded-[2rem]">
+                <li key={s.id} id={s.id} className="glass scroll-mt-28 overflow-hidden rounded-[2rem]">
                   <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
                     {/* photos */}
                     <div className="grid grid-cols-6 gap-1.5 bg-black/30 p-1.5">

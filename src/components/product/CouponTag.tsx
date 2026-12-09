@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/cn";
  * formatted coupon (e.g. "S/ 100"). Tilts back to straight when an ancestor
  * has the `group` class and is hovered.
  */
-export function CouponTag({ amount, className }: { amount: string; className?: string }) {
+export function CouponTag({ amount, className, small = false }: { amount: string; className?: string; small?: boolean }) {
   return (
     <div
       aria-label={`Cupón de ${amount} al reservar`}
@@ -21,8 +21,8 @@ export function CouponTag({ amount, className }: { amount: string; className?: s
         Cupón
       </span>
       <span className="coupon-tag__tear" aria-hidden />
-      <span className="flex flex-col justify-center px-3 py-1.5 leading-none">
-        <span className="font-display text-[1.6rem] font-extrabold tracking-tight">-{amount}</span>
+      <span className={cn("flex flex-col justify-center py-1.5 leading-none", small ? "px-2 sm:px-3" : "px-3")}>
+        <span className={cn("font-display font-extrabold tracking-tight", small ? "text-[1.05rem] sm:text-[1.6rem]" : "text-[1.6rem]")}>-{amount}</span>
         <span className="mt-1 text-[0.65rem] font-bold uppercase tracking-wider text-white/85">al reservar</span>
       </span>
     </div>

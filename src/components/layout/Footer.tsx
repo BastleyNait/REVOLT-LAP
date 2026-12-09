@@ -15,7 +15,7 @@ export function Footer() {
   return (
     <footer className="mt-auto w-full px-4 pb-6 md:px-8">
       <div className="glass mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] rounded-[2rem] px-6 py-10 md:px-10">
-        <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+        <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-[1.1fr_0.8fr_1.7fr_1fr]">
           <div className="space-y-4">
             <Link href="/" aria-label={`${siteConfig.name}, ir al inicio`} className="inline-block">
               <Image src="/logo-revolt.png" alt={siteConfig.name} width={960} height={244} sizes="160px" className="h-8 w-auto" />
@@ -43,9 +43,9 @@ export function Footer() {
 
           <nav aria-label="Categorías" className="space-y-3">
             <h2 className="text-sm font-semibold text-on-surface">Categorías</h2>
-            <ul className="grid grid-cols-2 gap-x-4 md:grid-cols-1">
+            <ul className="flex flex-wrap gap-2">
               <li>
-                <Link href="/laptops" className="inline-flex min-h-10 items-center text-on-surface-variant transition-colors duration-150 hover:text-on-surface">
+                <Link href="/laptops" className={CHIP}>
                   Todas las laptops
                 </Link>
               </li>
@@ -53,7 +53,7 @@ export function Footer() {
                 <li key={landing.slug}>
                   <Link
                     href={landingPath(landing.slug)}
-                    className="inline-flex min-h-10 items-center text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
+                    className={CHIP}
                   >
                     {landing.label}
                   </Link>
@@ -133,3 +133,7 @@ export function Footer() {
     </footer>
   );
 }
+
+/** Categories as chips: 13 links in a single column made the footer very tall. */
+const CHIP =
+  "inline-flex min-h-10 items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-sm text-on-surface-variant transition-colors duration-150 hover:border-primary/40 hover:text-on-surface";

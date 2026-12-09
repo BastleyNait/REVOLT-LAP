@@ -34,6 +34,10 @@ export function CarouselTrack({
   const hovered = useRef(false);
   const visible = useRef(true);
   const lastTouch = useRef(0);
+  /** Pause button (WCAG 2.2.2): autoplay stays off until the visitor resumes it. */
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const [autoplay, setAutoplay] = useState(false);
   const count = slides.length;
 
   const goTo = useCallback((next: number, behavior: ScrollBehavior = "smooth") => {
@@ -52,6 +56,7 @@ export function CarouselTrack({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const next = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+        if (next === indexRef.current) return;
         indexRef.current = next;
         setIndex(next);
       });
@@ -66,12 +71,13 @@ export function CarouselTrack({
   // Autoplay.
   useEffect(() => {
     if (count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setAutoplay(true);
     const root = rootRef.current;
     const observer = root ? new IntersectionObserver(([entry]) => (visible.current = entry.isIntersecting)) : null;
     if (root) observer?.observe(root);
 
     const timer = setInterval(() => {
-      if (hovered.current || !visible.current || document.hidden) return;
+      if (pausedRef.current || hovered.current || !visible.current || document.hidden) return;
       if (Date.now() - lastTouch.current < IDLE_MS) return;
       goTo((indexRef.current + 1) % count);
     }, AUTOPLAY_MS);
@@ -114,6 +120,20 @@ export function CarouselTrack({
         {heading}
         {count > 1 ? (
           <div className="flex items-center gap-1">
+            {autoplay ? (
+              <button
+                type="button"
+                aria-label={paused ? "Reanudar el carrusel" : "Pausar el carrusel"}
+                aria-pressed={paused}
+                onClick={() => {
+                  pausedRef.current = !paused;
+                  setPaused(!paused);
+                }}
+                className="grid size-9 cursor-pointer place-items-center rounded-full text-white/70 transition-[transform,background-color] duration-150 ease-out-strong hover:bg-white/[0.08] hover:text-white active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              >
+                <Icon name={paused ? "play" : "pause"} className="text-sm" />
+              </button>
+            ) : null}
             <button
               type="button"
               aria-label="Anterior"
@@ -164,12 +184,12 @@ export function CarouselTrack({
                 markTouched();
                 goTo(i);
               }}
-              className="group grid h-6 w-6 cursor-pointer place-items-center focus-visible:outline-none"
+              className="grid h-6 w-6 cursor-pointer place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
             >
               <span
                 className={cn(
-                  "h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out-strong group-focus-visible:ring-2 group-focus-visible:ring-primary/60",
-                  i === index ? "w-5 bg-primary" : "w-1.5 bg-white/30 group-hover:bg-white/50",
+                  "h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out-strong",
+                  i === index ? "w-5 bg-primary" : "w-1.5 bg-white/50 hover:bg-white/70",
                 )}
               />
             </button>

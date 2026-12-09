@@ -187,6 +187,13 @@
     }
   }
 
+  /* The product page's fixed buy bar (phones) must not hide the focused element (WCAG 2.4.11). */
+  @media (max-width: 767px) {
+    html:has([data-sticky-cta]) {
+      scroll-padding-bottom: 7rem;
+    }
+  }
+
   /*
    * Laptops 16:10 / pantallas bajas desde 1280 px de ancho (p. ej. 1440×900
    * o Full HD al 125–150 %): todo al 80 %, igual que alejar el zoom del
@@ -302,7 +309,10 @@
    * `backdrop-filter` y `filter` a partir de estas variables, así que vaciarlas
    * en todos los elementos lo apaga sin tocar cada componente.
    */
-  html:not([data-fx="rich"]) * {
+  /* Only elements that can carry a blur (Tailwind's backdrop-* / blur-*
+     classes): a bare `*` gave every DOM node its own custom properties and
+     made each style recalculation slower. */
+  html:not([data-fx="rich"]) :is([class*="backdrop-"], [class*="blur"]) {
     --tw-backdrop-blur: ;
     --tw-backdrop-saturate: ;
     --tw-backdrop-brightness: ;
@@ -470,6 +480,11 @@
   to { transform: scaleX(0); }
 }
 
+.toast-host:hover .toast-timer,
+.toast-host:focus-within .toast-timer {
+  animation-play-state: paused;
+}
+
 /* Ya descartado en esta visita: lo marca un script en línea antes del primer pintado. */
 #reserva-toast[data-seen] {
   display: none;
@@ -512,7 +527,9 @@
   }
 
   .shiny-text:not(.shiny-text--off) {
-    animation: var(--shine-name) var(--shine-duration, 2s) linear infinite;
+    /* A few passes, then it rests: an endless background-position animation
+       repainted the hero title (the LCP element) on every frame. */
+    animation: var(--shine-name) var(--shine-duration, 2s) linear 4 forwards;
   }
 }
 
