@@ -40,6 +40,17 @@ export function GiftNotification() {
   // true when the visitor opened it from the dock: then it does not auto-hide.
   const [manual, setManual] = useState(false);
 
+  // Si se cerró con un botón (teclado o clic), el foco pasa al botón-regalo
+  // en vez de perderse en el <body> cuando la notificación desaparece.
+  const focusDock = useRef(false);
+  const dockRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (phase === "docked" && focusDock.current) {
+      focusDock.current = false;
+      dockRef.current?.focus();
+    }
+  }, [phase]);
+
   const close = useCallback(() => {
     setPhase((current) => (current === "open" ? "closing" : current));
     try {
@@ -80,7 +91,12 @@ export function GiftNotification() {
   // Esc closes it.
   useEffect(() => {
     if (phase !== "open") return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // Solo devolvemos el foco si estaba dentro de la notificación.
+      focusDock.current = Boolean(cardRef.current?.contains(document.activeElement));
+      close();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, close]);
@@ -127,6 +143,7 @@ export function GiftNotification() {
   if (phase === "docked") {
     return (
       <button
+        ref={dockRef}
         type="button"
         onClick={() => {
           setManual(true);
@@ -169,8 +186,7 @@ export function GiftNotification() {
     >
       <div
         ref={cardRef}
-        role="dialog"
-        aria-modal="false"
+        role="region"
         aria-labelledby="regalo-titulo"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -233,6 +249,7 @@ export function GiftNotification() {
         {/* Detalles: se despliegan con una transición de altura (grid 0fr → 1fr). */}
         <div
           id="regalo-detalles"
+          aria-hidden={!details}
           className={cn("grid transition-[grid-template-rows] duration-300 ease-out-strong", details ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
         >
           <div className="overflow-hidden">
@@ -255,8 +272,11 @@ export function GiftNotification() {
 
         <button
           type="button"
-          onClick={close}
-          aria-label="Ocultar aviso del regalo"
+          onClick={() => {
+            focusDock.current = true;
+            close();
+          }}
+          aria-label="Ocultar aviso de la promoción"
           className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
         >
           <X className="h-4 w-4" />
