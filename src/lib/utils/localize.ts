@@ -91,5 +91,18 @@ export function sentenceCase(value: string): string {
 
 /** Condition/grade as shown on the storefront: Spanish and sentence case. */
 export function conditionLabel(grade: string): string {
-  return sentenceCase(localizeLabel(grade));
+  const key = grade.trim().toUpperCase().replace(/\s*·.*$/, "").replace(/^GRADO\b/, "GRADE");
+  return CONDITION[key] ?? sentenceCase(localizeLabel(grade));
 }
+
+/**
+ * One vocabulary for the condition, the one the FAQ and /nosotros explain
+ * («Excelente estado», «Buen estado»): grades typed in the admin or imported
+ * ("Grado A", "GRADE A MINT") are shown with those words.
+ */
+const CONDITION: Record<string, string> = {
+  "GRADE A+": "Excelente estado",
+  "GRADE A MINT": "Excelente estado",
+  "GRADE A": "Excelente estado",
+  "GRADE B": "Buen estado",
+};

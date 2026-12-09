@@ -174,7 +174,7 @@ export const siteConfig = {
       ? `+51 ${whatsappPhone.slice(2).replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3")}`
       : `+${whatsappPhone}`,
     defaultMessage: "Hola REVOLT, me interesa este equipo:",
-    generalMessage: "Hola REVOLT, quiero información sobre sus laptops reacondicionadas.",
+    generalMessage: "Hola REVOLT, quiero información sobre sus laptops reacondicionadas.\n\nSoy de: \nLa necesito para: \nPresupuesto aproximado: ",
   },
   nav: [
     { label: "Laptops", href: "/#laptops" },

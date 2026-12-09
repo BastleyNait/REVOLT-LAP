@@ -4,6 +4,8 @@ import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection
 import { Stars } from "@/components/reviews/Stars";
 import type { Metadata } from "next";
 import { INDEXABLE_ROBOTS } from "@/lib/seo/open-graph";
+import { getCouponPen, getGiftPromo } from "@/lib/repositories/settings";
+import { GIFT_NAME, formatGiftDay, isGiftPromoActive } from "@/lib/promo/gift";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllSlugs, getProductBySlug, getRelatedProducts } from "@/lib/repositories/products";
@@ -35,7 +37,6 @@ import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isAllowedImageHost } from "@/lib/config/image-hosts";
 import { getUsdRate } from "@/lib/services/exchange-rate";
-import { getCouponPen } from "@/lib/repositories/settings";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
@@ -111,12 +112,15 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews] = await Promise.all([
+  const [related, usdRate, couponPen, reviews, giftPromo] = await Promise.all([
     getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
+    getGiftPromo(),
   ]);
+  // Sold-out laptops can't be bought, so they don't promise the gift.
+  const gift = isGiftPromoActive(giftPromo) && product.stock > 0;
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -248,7 +252,7 @@ export default async function ProductPage({ params }: PageParams) {
               ) : null}
 
               <div className="mt-6">
-                <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} />
+                <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} gift={gift} />
                 <p className="mt-3 text-center text-sm leading-relaxed text-on-surface-variant">
                   {siteConfig.product.safeNote}{" "}
                   <Link
@@ -261,6 +265,14 @@ export default async function ProductPage({ params }: PageParams) {
               </div>
 
               <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-6">
+                {gift ? (
+                  <li className="flex items-center gap-3 text-[0.9375rem] font-semibold text-[#ff8a9a]">
+                    <Icon name="gift" className="text-xl" /> {GIFT_NAME} de regalo
+                    <span className="font-medium text-on-surface-variant">
+                      · Promoción por Navidad{giftPromo.until ? `, hasta el ${formatGiftDay(giftPromo.until)}` : ""}
+                    </span>
+                  </li>
+                ) : null}
                 {siteConfig.product.trustBadges.map((badge) => (
                   <li key={badge.label} className="flex items-center gap-3 text-[0.9375rem] font-medium text-on-surface">
                     <Icon name={badge.icon} className="text-xl text-primary" /> {badge.label}
@@ -363,7 +375,7 @@ export default async function ProductPage({ params }: PageParams) {
             {usd ? <p className="mt-1 text-xs text-on-surface-variant">o {usd}</p> : null}
           </div>
           )}
-          <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} compact />
+          <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} gift={gift} compact />
         </div>
       </div>
       </Scope>
