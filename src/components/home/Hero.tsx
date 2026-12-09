@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { siteConfig } from "@/lib/config/site";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
-import { formatPrice } from "@/lib/utils/format";
 import { buttonClasses } from "@/components/ui/Button";
 import { Icon, WhatsappIcon } from "@/components/ui/Icon";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
@@ -25,11 +24,9 @@ const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
  * the CTAs. Entrance is a CSS stagger; reduced motion skips every effect.
  */
 export function Hero({
-  minPrice,
   featured,
   rating,
 }: {
-  minPrice: number | null;
   featured: Product[];
   /** Average of the published reviews; replaces the second proof item when there are any. */
   rating?: { average: number; count: number } | null;
@@ -98,16 +95,8 @@ export function Hero({
             ))}
           </dl>
 
-          {/* Entry price: the number that makes people keep reading. */}
-          {minPrice ? (
-            <p className="animate-enter mt-8 flex items-baseline gap-2.5 short:mt-5" style={delay(175)}>
-              <span className="text-sm font-bold uppercase tracking-[0.2em] text-white/70">Laptops desde</span>
-              <span className="font-display text-4xl font-extrabold leading-none tracking-tight text-white md:text-5xl">{formatPrice(minPrice)}</span>
-            </p>
-          ) : null}
-
           {/* One primary action, one secondary. Everything else is a quiet line below. */}
-          <div className="animate-enter mt-5 flex flex-wrap items-center gap-3 sm:gap-4 short:mt-4" style={delay(200)}>
+          <div className="animate-enter mt-9 flex flex-wrap items-center gap-3 sm:gap-4 short:mt-5" style={delay(200)}>
             <ClickSpark sparkColor="#12B480" sparkSize={12} sparkRadius={24} sparkCount={10} duration={450}>
               <Link
                 href="/#laptops"
