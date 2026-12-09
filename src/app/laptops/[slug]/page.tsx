@@ -3,6 +3,7 @@ import { getPublicReviews } from "@/lib/repositories/reviews";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
 import { Stars } from "@/components/reviews/Stars";
 import type { Metadata } from "next";
+import { INDEXABLE_ROBOTS } from "@/lib/seo/open-graph";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllSlugs, getProductBySlug, getRelatedProducts } from "@/lib/repositories/products";
@@ -69,7 +70,9 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   if (!product) return { title: "Laptop no encontrada", robots: { index: false, follow: true } };
 
   const path = productPath(product.slug);
-  const title = `${product.name} · ${formatPrice(product.price, product.currency)}`;
+  // "Reacondicionada" is what people search for; added unless the name has it.
+  const name = /reacondicionad/i.test(product.name) ? product.name : `${product.name} Reacondicionada`;
+  const title = `${name} · ${formatPrice(product.price, product.currency)}`;
   const description = productSummary(product);
   // Link previews (WhatsApp, Messenger, Facebook…) use ONE image: the cover
   // (first photo), resized by the site's image optimizer. Original phone
@@ -84,7 +87,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
     title,
     description,
     alternates: { canonical: path },
-    robots: product.isActive ? undefined : { index: false, follow: true },
+    robots: product.isActive ? INDEXABLE_ROBOTS : { index: false, follow: true },
     openGraph: {
       type: "website",
       locale: siteConfig.ogLocale,

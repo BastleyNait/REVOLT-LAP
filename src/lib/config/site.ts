@@ -379,7 +379,7 @@ export const siteConfig = {
   },
   about: {
     title: "Sobre nosotros",
-    metaTitle: "Sobre nosotros: laptops reacondicionadas profesionalmente en Perú",
+    metaTitle: "Sobre nosotros: laptops reacondicionadas en Perú",
     metaDescription:
       "REVOLT es una tienda online peruana que reacondiciona laptops empresariales con diagnóstico, limpieza y pruebas. Todo funcional y envíos a todo el Perú.",
     intro:

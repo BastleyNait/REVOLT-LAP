@@ -186,6 +186,13 @@ export function productJsonLd(product: Product) {
         "@type": "WarrantyPromise",
         durationOfWarranty: { "@type": "QuantitativeValue", value: siteConfig.warranty.months, unitCode: "MON" },
       },
+      // Matches /como-comprar: no returns once the purchase is complete (before
+      // shipping the deposit is refunded); faults are handled by the warranty.
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: siteConfig.business.country,
+        returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+      },
       seller: { "@id": storeId },
       areaServed: { "@type": "Country", name: siteConfig.business.countryName },
     },
