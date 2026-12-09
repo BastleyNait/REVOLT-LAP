@@ -450,8 +450,6 @@ export const siteConfig = {
       { icon: "check", label: "Todo funcional, salvo que se indique" },
       { icon: "truck", label: "Envío por Shalom a todo el Perú (Lima: 2 a 3 días hábiles)" },
     ],
-    /** Under the WhatsApp button: the one line that answers "¿y si pierdo mi plata?". */
-    safeNote: "Separas con un pequeño adelanto y pagas el saldo cuando veas tu laptop empaquetada y la guía de envío.",
   },
 } as const;
 
