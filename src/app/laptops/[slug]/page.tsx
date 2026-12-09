@@ -253,16 +253,6 @@ export default async function ProductPage({ params }: PageParams) {
 
               <div className="mt-6">
                 <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} gift={gift} />
-                <p className="mt-3 text-center text-sm leading-relaxed text-on-surface-variant">
-                  {siteConfig.product.safeNote}
-                  <br className="hidden sm:block" /> {siteConfig.product.deliveryNote}{" "}
-                  <Link
-                    href={siteConfig.home.purchasePage.path}
-                    className="whitespace-nowrap font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
-                  >
-                    ¿Cómo pago sin riesgo?
-                  </Link>
-                </p>
               </div>
 
               <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-6">
