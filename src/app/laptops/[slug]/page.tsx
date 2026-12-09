@@ -264,6 +264,7 @@ export default async function ProductPage({ params }: PageParams) {
                   </li>
                 ))}
               </ul>
+              <p className="mt-3 text-xs leading-relaxed text-on-surface-variant/80">* {siteConfig.warranty.priceNote}</p>
 
               <p className="mt-6 flex gap-3 border-t border-white/10 pt-6 text-[0.9375rem] leading-relaxed text-on-surface-variant">
                 <Icon name="verified" className="mt-0.5 text-xl text-primary" />

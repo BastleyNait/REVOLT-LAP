@@ -144,6 +144,12 @@ export const siteConfig = {
   /** Garantía, comprobante y envío: se repiten en el hero, la ficha, el FAQ y los datos para Google. */
   warranty: {
     months: WARRANTY_MONTHS,
+    /**
+     * Aclaración de precio: la garantía completa va con el precio publicado
+     * (el cupón de preventa no la afecta). Con un descuento negociado aparte,
+     * la garantía baja a 30 días.
+     */
+    priceNote: `La garantía de ${WARRANTY_MONTHS} meses aplica al precio publicado (incluido el cupón de preventa). Si se acuerda un descuento adicional, la garantía es de 30 días.`,
   },
   shipping: {
     carrier: "Shalom",
@@ -318,7 +324,7 @@ export const siteConfig = {
       {
         question: "¿Las laptops tienen garantía?",
         answer:
-          `Sí, todas tienen ${WARRANTY_MONTHS} meses de garantía. Cubre fallas de funcionamiento del equipo (placa, pantalla, teclado, puertos, memoria, almacenamiento). No cubre golpes, caídas, líquidos ni daños por mal uso. Si algo falla, nos escribes por WhatsApp y lo revisamos.`,
+          `Sí, todas tienen ${WARRANTY_MONTHS} meses de garantía. Cubre fallas de funcionamiento del equipo (placa, pantalla, teclado, puertos, memoria, almacenamiento). No cubre golpes, caídas, líquidos ni daños por mal uso. Si algo falla, nos escribes por WhatsApp y lo revisamos. La garantía de ${WARRANTY_MONTHS} meses aplica a compras al precio publicado (el cupón de preventa no la afecta); si se acuerda un descuento adicional, la garantía es de 30 días.`,
       },
       {
         question: "¿Emiten boleta o factura?",
@@ -427,7 +433,7 @@ export const siteConfig = {
   product: {
     ctaLabel: "Pedir por WhatsApp",
     trustBadges: [
-      { icon: "shield", label: `${WARRANTY_MONTHS} meses de garantía` },
+      { icon: "shield", label: `${WARRANTY_MONTHS} meses de garantía*` },
       { icon: "receipt", label: "Boleta electrónica" },
       { icon: "check", label: "Todo funcional, salvo que se indique" },
       { icon: "truck", label: "Envío por Shalom a todo el Perú (Lima: 2 a 3 días hábiles)" },

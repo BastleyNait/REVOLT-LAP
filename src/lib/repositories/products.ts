@@ -1,4 +1,4 @@
-import { IN_TRANSIT_BADGE } from "@/lib/types/product";
+import { IN_TRANSIT_BADGE, sortForStorefront } from "@/lib/types/product";
 import { cache } from "react";
 import type { Product } from "@/lib/types/product";
 import type { ProductInsert, ProductRow } from "@/lib/types/database";
@@ -80,17 +80,16 @@ function inputToInsert(input: ProductInput): ProductInsert {
 /** Active products for the storefront, featured first (deduped per request). */
 export const getProducts = cache(async (): Promise<Product[]> => {
   const supabase = getPublicClient();
-  if (!supabase) return fallbackProducts.filter((p) => p.isActive);
+  if (!supabase) return sortForStorefront(fallbackProducts.filter((p) => p.isActive));
 
   const { data, error } = await supabase
     .from(TABLE)
     .select("*")
     .eq("is_active", true)
-    .order("is_featured", { ascending: false })
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(`No se pudieron cargar los productos: ${error.message}`);
-  return (data ?? []).map(rowToProduct);
+  return sortForStorefront((data ?? []).map(rowToProduct));
 });
 
 export async function getFeaturedProducts(limit = 3): Promise<Product[]> {

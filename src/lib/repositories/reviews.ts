@@ -148,20 +148,33 @@ export async function submitOpenReview(review: {
 /** Published reviews for the storefront, newest first, plus the average. */
 export async function getPublicReviews(limit = 50): Promise<ReviewSummary> {
   if (!reviewsEnabled) return EMPTY;
-  try {
-    const { data, error } = await getAdminClient()
-      .from("reviews")
-      .select("*")
-      .not("submitted_at", "is", null)
-      .eq("is_visible", true)
-      .order("submitted_at", { ascending: false });
-    if (error || !data) return EMPTY;
-    const count = data.length;
-    const average = count ? data.reduce((sum, row) => sum + (row.rating ?? 0), 0) / count : 0;
-    return { count, average, items: data.slice(0, limit).map(toPublic) };
-  } catch {
-    return EMPTY;
+  // Las páginas públicas son ISR (se guardan hasta 24 h). Antes, un fallo
+  // pasajero de Supabase devolvía "0 opiniones" y esa versión sin opiniones
+  // quedaba publicada todo el día. Ahora se reintenta y, si sigue fallando, se
+  // lanza el error como con los productos: Next conserva la última versión buena.
+  let lastError = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+    try {
+      const { data, error } = await getAdminClient()
+        .from("reviews")
+        .select("*")
+        .not("submitted_at", "is", null)
+        .eq("is_visible", true)
+        .order("submitted_at", { ascending: false });
+      if (error || !data) {
+        lastError = error?.message ?? "sin datos";
+        continue;
+      }
+      const count = data.length;
+      const average = count ? data.reduce((sum, row) => sum + (row.rating ?? 0), 0) / count : 0;
+      return { count, average, items: data.slice(0, limit).map(toPublic) };
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : String(e);
+    }
   }
+  console.error(`[reviews] No se pudieron cargar las opiniones: ${lastError}`);
+  throw new Error(`No se pudieron cargar las opiniones: ${lastError}`);
 }
 
 /** Every invite and review, for the admin. */
