@@ -16,6 +16,8 @@ export interface ActionState {
   error?: string;
   fieldErrors?: Record<string, string>;
   values?: Record<string, any>;
+  /** Set when "Guardar" kept the editor open; changes on every save. */
+  savedAt?: number;
 }
 
 function zodToFieldErrors(error: ZodError): Record<string, string> {
@@ -132,6 +134,8 @@ export async function updateProductAction(
   }
 
   revalidateStorefront(parsed.data.slug);
+  // "Guardar" (intent=stay) deja el editor abierto; "Guardar y volver" va a la lista.
+  if (formData.get("intent") === "stay") return { ok: true, savedAt: Date.now() };
   redirect("/admin?status=updated");
 }
 

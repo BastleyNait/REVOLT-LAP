@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import { DEFAULT_CONDITION, IN_TRANSIT_ETA, isInTransit, visibleBadges, type Product } from "@/lib/types/product";
 import type { ActionState } from "@/app/admin/actions";
 import { Field, Input, Textarea, Checkbox } from "@/components/ui/form";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import dynamic from "next/dynamic";
 import { ImageUploader } from "./ImageUploader";
 
@@ -51,12 +51,47 @@ function getInitialValues(product?: Product): FormValues {
   };
 }
 
-function SubmitButton({ label }: { label: string }) {
+function SaveButtons({ label, canStay, stayRef }: { label: string; canStay: boolean; stayRef: React.Ref<HTMLButtonElement> }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="primary" size="lg" disabled={pending}>
-      {pending ? "Guardando…" : label}
-    </Button>
+    <>
+      {canStay ? (
+        <Button ref={stayRef} type="submit" name="intent" value="stay" variant="primary" size="md" disabled={pending} className="flex-1 sm:flex-none">
+          {pending ? "Guardando…" : "Guardar"}
+        </Button>
+      ) : null}
+      <Button
+        ref={canStay ? undefined : stayRef}
+        type="submit"
+        name="intent"
+        value="back"
+        variant={canStay ? "outline" : "primary"}
+        size="md"
+        disabled={pending}
+        className="flex-1 sm:flex-none"
+      >
+        {pending && !canStay ? "Guardando…" : canStay ? "Guardar y volver" : label}
+      </Button>
+    </>
+  );
+}
+
+function SaveStatus({ dirty, savedAt, hasError }: { dirty: boolean; savedAt?: number; hasError: boolean }) {
+  const { pending } = useFormStatus();
+  const [text, tone] = pending
+    ? ["Guardando…", "text-on-surface-variant"]
+    : hasError
+      ? ["No se guardó: revisa el aviso de arriba", "text-error"]
+      : dirty
+        ? ["Cambios sin guardar", "text-secondary"]
+        : savedAt
+          ? ["✓ Cambios guardados", "text-primary"]
+          : ["Sin cambios", "text-on-surface-variant"];
+  return (
+    <p role="status" aria-live="polite" className={`basis-full text-xs font-semibold sm:mr-auto sm:basis-auto sm:text-sm ${tone}`}>
+      {text}
+      <span className="ml-2 hidden font-normal text-on-surface-variant md:inline">· Ctrl + S para guardar</span>
+    </p>
   );
 }
 
@@ -71,6 +106,8 @@ export function ProductForm({
 }) {
   const [state, formAction] = useActionState(action, initialState);
   const [formValues, setFormValues] = useState<FormValues>(() => getInitialValues(product));
+  const formRef = useRef<HTMLFormElement>(null);
+  const stayRef = useRef<HTMLButtonElement>(null);
   const errors = state.fieldErrors ?? {};
 
   // Image state — separate from formValues so the uploader manages its own list
@@ -90,6 +127,36 @@ export function ProductForm({
     }
   }, [state.values]);
 
+  // Cambios sin guardar: se compara con lo último guardado (o lo cargado).
+  const snapshot = JSON.stringify([formValues, imageUrls]);
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  const dirty = snapshot !== savedSnapshot;
+  useEffect(() => {
+    if (state.savedAt) setSavedSnapshot(JSON.stringify([formValues, imageUrls]));
+    // Solo al terminar un guardado; formValues/imageUrls son los del envío.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.savedAt]);
+
+  // Ctrl/Cmd + S guarda sin salir del editor.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        formRef.current?.requestSubmit(stayRef.current ?? undefined);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Aviso del navegador si sales con cambios sin guardar.
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
   const setField = (name: string) => (value: string) => setFormValues((prev) => ({ ...prev, [name]: value }));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -102,7 +169,7 @@ export function ProductForm({
   };
 
   return (
-    <form action={formAction} className="space-y-8">
+    <form ref={formRef} action={formAction} className="space-y-8">
       {state.error ? (
         <div className="rounded-2xl border border-error/40 bg-error/15 p-4 text-sm font-semibold text-error shadow-neo-sm">
           {state.error}
@@ -216,9 +283,11 @@ export function ProductForm({
         </label>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 border-t border-outline-variant/60 pt-6">
-        <SubmitButton label={submitLabel} />
-        <Link href="/admin" className={buttonClasses({ variant: "outline", size: "lg" })}>
+      {/* Barra fija abajo: se puede guardar desde cualquier parte del formulario. */}
+      <div className="sticky bottom-0 z-30 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/10 bg-[#050807] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_rgb(0_0_0/0.5)] md:-mx-8 md:px-8">
+        <SaveStatus dirty={dirty} savedAt={state.savedAt} hasError={!state.ok} />
+        <SaveButtons label={submitLabel} canStay={Boolean(product)} stayRef={stayRef} />
+        <Link href="/admin" className={"hidden min-h-11 items-center px-3 text-sm font-semibold sm:inline-flex text-on-surface-variant underline-offset-4 hover:text-on-background hover:underline"}>
           Cancelar
         </Link>
       </div>
