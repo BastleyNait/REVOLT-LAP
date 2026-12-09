@@ -450,8 +450,13 @@ export const siteConfig = {
       { icon: "check", label: "Todo funcional, salvo que se indique" },
       { icon: "truck", label: "Envío por Shalom a todo el Perú (Lima: 2 a 3 días hábiles)" },
     ],
-    /** Under the WhatsApp button: the one line that answers "¿y si pierdo mi plata?". */
-    safeNote: "Separas con un pequeño adelanto y pagas el saldo cuando veas tu laptop empaquetada y la guía de envío.",
+    /**
+     * Under the WhatsApp button: lower the barrier to the first message. No
+     * talk of deposits here (that reads like a hurdle on a laptop that is in
+     * stock); how payment works is one tap away in "¿Cómo pago sin riesgo?".
+     */
+    safeNote: "Pregunta sin compromiso: te mandamos más fotos o un video del equipo y resolvemos tus dudas al toque.",
+    deliveryNote: "Entrega en persona en Arequipa o envío gratis a todo el Perú.",
   },
 } as const;
 
