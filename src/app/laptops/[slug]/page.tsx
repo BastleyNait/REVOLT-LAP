@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from "react";
+import { getGiftPromo } from "@/lib/repositories/settings";
+import { GiftPromoCard } from "@/components/product/GiftPromo";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
 import { Stars } from "@/components/reviews/Stars";
@@ -108,11 +110,12 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews] = await Promise.all([
+  const [related, usdRate, couponPen, reviews, gift] = await Promise.all([
     getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
+    getGiftPromo(),
   ]);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
@@ -244,6 +247,8 @@ export default async function ProductPage({ params }: PageParams) {
                 </div>
               ) : null}
 
+              {gift ? <GiftPromoCard className="mt-6" /> : null}
+
               <div className="mt-6">
                 <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} />
                 <p className="mt-3 text-center text-sm leading-relaxed text-on-surface-variant">
@@ -264,6 +269,7 @@ export default async function ProductPage({ params }: PageParams) {
                   </li>
                 ))}
               </ul>
+              <p className="mt-3 text-xs leading-relaxed text-on-surface-variant/80">* {siteConfig.warranty.priceNote}</p>
 
               <p className="mt-6 flex gap-3 border-t border-white/10 pt-6 text-[0.9375rem] leading-relaxed text-on-surface-variant">
                 <Icon name="verified" className="mt-0.5 text-xl text-primary" />

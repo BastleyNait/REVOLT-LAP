@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isAuthed } from "@/lib/auth/admin";
-import { COUPON_MAX, COUPON_MIN, SETTINGS_TAG, saveCardStyle, saveCouponPen, type CardStyle } from "@/lib/repositories/settings";
+import { COUPON_MAX, COUPON_MIN, SETTINGS_TAG, saveCardStyle, saveCouponPen, saveGiftPromo, type CardStyle } from "@/lib/repositories/settings";
 
 const isCardStyle = (v: string): v is CardStyle => v === "full" || v === "compact";
 
@@ -42,4 +42,18 @@ export async function saveCardStyleAction(_prev: CouponFormState, formData: Form
   revalidateTag(SETTINGS_TAG, "max");
   revalidatePath("/", "layout");
   return { status: "ok", message: value === "compact" ? "Listo: el catálogo usa la tarjeta compacta." : "Listo: el catálogo usa la tarjeta completa." };
+}
+
+export async function saveGiftPromoAction(_prev: CouponFormState, formData: FormData): Promise<CouponFormState> {
+  if (!(await isAuthed())) return { status: "error", message: "No autorizado" };
+  const enabled = formData.get("giftPromo") === "on";
+  try {
+    await saveGiftPromo(enabled);
+  } catch (error) {
+    console.error("save gift promo", error);
+    return { status: "error", message: "No se pudo guardar. ¿Ejecutaste supabase/settings.sql en Supabase?" };
+  }
+  revalidateTag(SETTINGS_TAG, "max");
+  revalidatePath("/", "layout");
+  return { status: "ok", message: enabled ? "Promoción activada: ya se muestra en la tienda." : "Promoción desactivada." };
 }

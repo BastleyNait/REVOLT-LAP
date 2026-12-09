@@ -9,7 +9,8 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { Catalog } from "@/components/product/Catalog";
 import { ReviewsSection, ReviewsTeaser } from "@/components/reviews/ReviewsSection";
 import { getPublicReviews } from "@/lib/repositories/reviews";
-import { getCouponPen } from "@/lib/repositories/settings";
+import { getCouponPen, getGiftPromo } from "@/lib/repositories/settings";
+import { GiftPromoBanner } from "@/components/product/GiftPromo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { siteConfig } from "@/lib/config/site";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [products, reviews, couponPen] = await Promise.all([getProducts(), getPublicReviews(6), getCouponPen()]);
+  const [products, reviews, couponPen, gift] = await Promise.all([getProducts(), getPublicReviews(6), getCouponPen(), getGiftPromo()]);
   const minPrice = products.length ? Math.min(...products.map((product) => product.price)) : null;
   // Featured laptops for the hero carousel; sold-out ones are skipped.
   const featured = products.filter((product) => product.isFeatured && availability(product) !== "sold-out").slice(0, 6);
@@ -56,6 +57,7 @@ export default async function HomePage() {
       ) : null}
 
       <div className="relative z-[3] mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-16 px-4 pb-16 pt-6 md:space-y-32 md:px-8 md:pb-28">
+        {gift ? <GiftPromoBanner /> : null}
         <Catalog products={products}>
           <nav aria-labelledby="busca-por-tipo" className="space-y-3 pt-2">
             <h3 id="busca-por-tipo" className="text-sm font-semibold text-on-surface-variant">Busca por tipo</h3>
