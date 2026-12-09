@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
+import { StepTimeline } from "@/components/ui/StepTimeline";
 import { siteConfig } from "@/lib/config/site";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
 import { buttonClasses } from "@/components/ui/Button";
@@ -35,8 +36,8 @@ export function HowToBuy() {
         </WhatsappLink>
       </div>
 
-      <PurchaseSteps className="mt-7 md:mt-10" swipeOnPhones />
-      <PurchaseGuarantees className="mt-6 border-t border-white/10 pt-5 md:mt-10 md:pt-8" chipsOnPhones />
+      <StepTimeline steps={siteConfig.home.steps} horizontal className="mt-8 md:mt-10" />
+      <PurchaseGuarantees className="mt-8 border-t border-white/10 pt-6 md:mt-10 md:pt-8" plain />
 
       <Link
         href={siteConfig.home.purchasePage.path}
@@ -74,28 +75,12 @@ export function HowToBuy() {
 }
 
 /** The four purchase steps (no amounts: those live on /como-comprar and in the FAQ). */
-export function PurchaseSteps({ className, swipeOnPhones = false }: { className?: string; swipeOnPhones?: boolean }) {
+export function PurchaseSteps({ className }: { className?: string }) {
   const { steps } = siteConfig.home;
   return (
-      <ol
-        // On the home page phones get a horizontal timeline (swipe) instead of four stacked steps.
-        {...(swipeOnPhones ? { tabIndex: 0, "aria-label": "Pasos para comprar" } : {})}
-        className={cn(
-          swipeOnPhones
-            ? "scrollbar-none -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 focus-visible:outline-none sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10"
-            : "grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10",
-          className,
-        )}
-      >
+      <ol className={cn("grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10", className)}>
         {steps.map((step, index) => (
-          <li
-            key={step.title}
-            className={cn(
-              "lg:px-6 lg:first:pl-0 lg:last:pr-0",
-              swipeOnPhones &&
-                "w-[78%] shrink-0 snap-start rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:w-auto sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0",
-            )}
-          >
+          <li key={step.title} className="lg:px-6 lg:first:pl-0 lg:last:pr-0">
             <span className="flex items-center gap-2.5">
               <span className="font-display text-sm font-bold tabular-nums text-primary">0{index + 1}</span>
               <Icon name={step.icon} className="text-xl text-primary" />
@@ -109,28 +94,37 @@ export function PurchaseSteps({ className, swipeOnPhones = false }: { className?
 }
 
 /** Warranty, receipt, original parts, shipping — plus RUC and account holder. */
-export function PurchaseGuarantees({ className, chipsOnPhones = false }: { className?: string; chipsOnPhones?: boolean }) {
+export function PurchaseGuarantees({ className, plain = false }: { className?: string; plain?: boolean }) {
   const { guarantees } = siteConfig.home;
   const { ruc, accountHolder } = siteConfig.business;
   return (
     <div className={className}>
-      <ul className={cn(chipsOnPhones ? "grid grid-cols-2 gap-2 sm:grid sm:grid-cols-2 sm:gap-3 lg:grid-cols-4" : "grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4")}>
-        {guarantees.map((item) => (
-          <li
-            key={item.title}
-            className={cn(
-              "flex rounded-2xl border border-white/10 bg-white/[0.03] sm:flex-row sm:gap-3 sm:p-4",
-              chipsOnPhones ? "items-center gap-2 rounded-xl px-2.5 py-2 sm:items-start sm:rounded-2xl" : "flex-col gap-2 p-3.5",
-            )}
-          >
-            <Icon name={item.icon} className={cn("shrink-0 text-primary sm:mt-0.5 sm:text-xl", chipsOnPhones ? "text-base" : "mt-0.5 text-xl")} />
-            <div>
-              <p className={cn("font-bold", chipsOnPhones && "text-[0.8125rem] leading-tight sm:text-base")}>{item.title}</p>
-              <p className={cn("mt-1 text-sm leading-relaxed text-on-surface-variant sm:text-[0.9375rem]", chipsOnPhones && "hidden sm:block")}>{item.body}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {plain ? (
+        // Inside the "Cómo comprar" panel: a plain icon list, not cards inside a card.
+        <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+          {guarantees.map((item) => (
+            <li key={item.title} className="flex gap-3">
+              <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
+              <div>
+                <p className="font-bold leading-snug">{item.title}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-on-surface-variant">{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          {guarantees.map((item) => (
+            <li key={item.title} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:flex-row sm:gap-3 sm:p-4">
+              <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
+              <div>
+                <p className="font-bold">{item.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-on-surface-variant sm:text-[0.9375rem]">{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       {ruc || accountHolder ? (
         <p className="mt-6 flex gap-2.5 text-[0.9375rem] leading-relaxed text-on-surface-variant">
           <Icon name="verified" className="mt-0.5 shrink-0 text-lg text-primary" />
