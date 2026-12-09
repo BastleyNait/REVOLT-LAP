@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
-import { StepTimeline } from "@/components/ui/StepTimeline";
 import { siteConfig } from "@/lib/config/site";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
 import { buttonClasses } from "@/components/ui/Button";
@@ -36,8 +35,8 @@ export function HowToBuy() {
         </WhatsappLink>
       </div>
 
-      <StepTimeline steps={siteConfig.home.steps} horizontal className="mt-8 md:mt-10" />
-      <PurchaseGuarantees className="mt-8 border-t border-white/10 pt-6 md:mt-10 md:pt-8" plain />
+      <PurchaseSteps className="mt-8 md:mt-10" />
+      <PurchaseGuarantees className="mt-8 border-t border-white/10 pt-6 md:mt-10 md:pt-8" />
 
       <Link
         href={siteConfig.home.purchasePage.path}
@@ -94,37 +93,22 @@ export function PurchaseSteps({ className }: { className?: string }) {
 }
 
 /** Warranty, receipt, original parts, shipping — plus RUC and account holder. */
-export function PurchaseGuarantees({ className, plain = false }: { className?: string; plain?: boolean }) {
+export function PurchaseGuarantees({ className }: { className?: string }) {
   const { guarantees } = siteConfig.home;
   const { ruc, accountHolder } = siteConfig.business;
   return (
     <div className={className}>
-      {plain ? (
-        // Inside the "Cómo comprar" panel: a plain icon list, not cards inside a card.
-        <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-          {guarantees.map((item) => (
-            <li key={item.title} className="flex gap-3">
-              <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
-              <div>
-                <p className="font-bold leading-snug">{item.title}</p>
-                <p className="mt-0.5 text-sm leading-relaxed text-on-surface-variant">{item.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          {guarantees.map((item) => (
-            <li key={item.title} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:flex-row sm:gap-3 sm:p-4">
-              <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
-              <div>
-                <p className="font-bold">{item.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-on-surface-variant sm:text-[0.9375rem]">{item.body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        {guarantees.map((item) => (
+          <li key={item.title} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:flex-row sm:gap-3 sm:p-4">
+            <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
+            <div>
+              <p className="font-bold">{item.title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-on-surface-variant sm:text-[0.9375rem]">{item.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
       {ruc || accountHolder ? (
         <p className="mt-6 flex gap-2.5 text-[0.9375rem] leading-relaxed text-on-surface-variant">
           <Icon name="verified" className="mt-0.5 shrink-0 text-lg text-primary" />

@@ -67,13 +67,13 @@ export function ReviewForm({
         <legend className="text-sm font-semibold tracking-wide">Tu calificación</legend>
         <div className="mt-3 flex items-center gap-1" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="cursor-pointer rounded-xl p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary" onMouseEnter={() => setHover(n)}>
+            <label key={n} className="cursor-pointer p-1" onMouseEnter={() => setHover(n)}>
               <input type="radio" name="rating" value={n} className="sr-only" checked={rating === n} onChange={() => setRating(n)} />
               <span className="sr-only">{n} de 5</span>
               <Star
                 className={cn(
                   "h-10 w-10 transition-transform duration-150 md:h-11 md:w-11",
-                  n <= shown ? "scale-105 fill-[#f5b301] text-[#f5b301]" : "text-white/50",
+                  n <= shown ? "scale-105 fill-[#f5b301] text-[#f5b301]" : "text-white/25",
                 )}
                 strokeWidth={1.5}
               />
@@ -92,7 +92,7 @@ export function ReviewForm({
           rows={4}
           maxLength={600}
           placeholder="¿Cómo llegó la laptop? ¿Qué tal la atención y el envío?"
-          className="mt-2 w-full resize-y rounded-2xl border border-white/12 bg-black/35 px-4 py-3 text-base placeholder:text-on-surface-variant focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="mt-2 w-full resize-y rounded-2xl border border-white/12 bg-black/35 px-4 py-3 text-base placeholder:text-on-surface-variant/50 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
         <span className="mt-1 block text-right text-xs text-on-surface-variant">{comment.length}/600</span>
       </label>
@@ -150,7 +150,7 @@ export function ReviewForm({
         </details>
       </div>
 
-      {state.status === "error" ? <p role="alert" className="rounded-2xl border border-error/40 bg-error/10 p-3 text-sm font-semibold text-error">{state.message}</p> : null}
+      {state.status === "error" ? <p className="rounded-2xl border border-error/40 bg-error/10 p-3 text-sm font-semibold text-error">{state.message}</p> : null}
 
       <button
         type="submit"

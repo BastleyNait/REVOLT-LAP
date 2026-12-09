@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pageSocial } from "@/lib/seo/open-graph";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProducts } from "@/lib/repositories/products";
@@ -44,7 +43,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   const { landing: slug } = await params;
   const data = await load(slug);
   if (!data) return {};
-  const { landing, minPrice, matches } = data;
+  const { landing, minPrice } = data;
   const title = landing.title.replace(
     " | Desde {min}",
     minPrice ? ` | Desde ${formatPrice(minPrice)}` : "",
@@ -54,11 +53,15 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
     title: { absolute: title },
     description: landing.description,
     keywords: landing.keywords,
-    // With nothing matching, the page only lists the general catalog: keep it
-    // out of Google until it has its own laptops (thin/duplicate content).
-    ...(matches.length ? {} : { robots: { index: false, follow: true } }),
     alternates: { canonical: landingPath(landing.slug) },
-    ...pageSocial({ path: landingPath(landing.slug), title, description: landing.description }),
+    openGraph: {
+      type: "website",
+      locale: siteConfig.ogLocale,
+      siteName: siteConfig.name,
+      url: landingPath(landing.slug),
+      title,
+      description: landing.description,
+    },
   };
 }
 

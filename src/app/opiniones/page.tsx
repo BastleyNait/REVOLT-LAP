@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pageSocial } from "@/lib/seo/open-graph";
 import Link from "next/link";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { siteConfig } from "@/lib/config/site";
@@ -14,13 +13,10 @@ import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection
 // every visited page rewrite its cache every minute (Vercel "ISR Writes").
 export const revalidate = 86400;
 
-const description = `Opiniones verificadas de clientes de ${siteConfig.name}: solo pueden opinar quienes compraron una laptop, con un código único en su caja.`;
-
 export const metadata: Metadata = {
   title: "Opiniones de clientes",
-  description,
+  description: `Opiniones verificadas de clientes de ${siteConfig.name}: solo pueden opinar quienes compraron una laptop, con un código único en su caja.`,
   alternates: { canonical: "/opiniones" },
-  ...pageSocial({ path: "/opiniones", title: `Opiniones de clientes | ${siteConfig.name}`, description }),
 };
 
 export default async function ReviewsPage() {

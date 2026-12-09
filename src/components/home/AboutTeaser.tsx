@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/lib/config/site";
 import { buttonClasses } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { StepTimeline } from "@/components/ui/StepTimeline";
 
 /** "Sobre nosotros" preview on the home, linking to the full /nosotros page. */
 export function AboutTeaser() {
@@ -24,17 +22,17 @@ export function AboutTeaser() {
         </Link>
       </div>
 
-      {/* Same step pattern as "Cómo comprar". A real photo per step can be set
-          in siteConfig.about.process[].photo. */}
-      <StepTimeline
-        steps={about.process}
-        className="lg:pt-2"
-        renderPhoto={(step) => (
-          <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10">
-            <Image src={step.photo!} alt={step.title} fill sizes="64px" className="object-cover" />
-          </span>
-        )}
-      />
+      <ol className="glass divide-y divide-white/10 rounded-[2rem] px-5 md:px-8">
+        {about.process.map((step, index) => (
+          <li key={step.title} className="flex gap-4 py-4 md:gap-5 md:py-6">
+            <span className="font-display text-sm font-bold tabular-nums text-primary">0{index + 1}</span>
+            <div>
+              <h3 className="font-bold md:text-lg">{step.title}</h3>
+              <p className="mt-1 text-[0.9375rem] leading-relaxed text-on-surface-variant md:text-base">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

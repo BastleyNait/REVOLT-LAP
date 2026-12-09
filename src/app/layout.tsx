@@ -10,7 +10,6 @@ import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { FxMonitor } from "@/components/layout/FxMonitor";
 import { FX_SCRIPT } from "@/lib/utils/fx";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { INDEXABLE_ROBOTS } from "@/lib/seo/open-graph";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
@@ -56,7 +55,17 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
   },
-  robots: INDEXABLE_ROBOTS,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   formatDetection: { telephone: false, address: false, email: false },
   // Optional: paste the Google Search Console / Bing verification tokens here
   // through env vars once the custom domain is live.

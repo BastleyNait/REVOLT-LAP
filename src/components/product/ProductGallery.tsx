@@ -61,7 +61,7 @@ function ZoomableSlide({ image, alt, label, first }: { image: string; alt: strin
           className="object-contain"
         />
         {zoomed ? (
-          <SafeImage src={image} alt="" aria-hidden fill sizes="(max-width: 1024px) 200vw, 1360px" draggable={false} className="object-contain" />
+          <SafeImage src={image} alt="" aria-hidden fill sizes="1600px" draggable={false} className="object-contain" />
         ) : null}
       </div>
     </div>

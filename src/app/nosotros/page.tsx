@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pageSocial } from "@/lib/seo/open-graph";
 import Link from "next/link";
 import { siteConfig } from "@/lib/config/site";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
@@ -16,7 +15,14 @@ export const metadata: Metadata = {
   title: about.metaTitle,
   description: about.metaDescription,
   alternates: { canonical: "/nosotros" },
-  ...pageSocial({ path: "/nosotros", title: `${about.metaTitle} | ${siteConfig.name}`, description: about.metaDescription }),
+  openGraph: {
+    type: "website",
+    locale: siteConfig.ogLocale,
+    siteName: siteConfig.name,
+    url: "/nosotros",
+    title: `${about.metaTitle} | ${siteConfig.name}`,
+    description: about.metaDescription,
+  },
 };
 
 const conditionGuide = [

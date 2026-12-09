@@ -1,7 +1,6 @@
 import { RESERVATION_COUPON_PEN, type Product } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
-import { GIFT_NAME } from "@/lib/promo/gift";
 
 interface WhatsappOptions {
   phone?: string;
@@ -14,16 +13,7 @@ interface WhatsappOptions {
   couponPen?: number;
   /** PEN per USD (live rate) for the dollar price in the message. */
   usdRate?: number;
-  /** Promoción por Navidad activa: el mensaje menciona el regalo. */
-  gift?: boolean;
 }
-
-/**
- * Blanks the customer fills in before sending: the two things the seller
- * always has to ask first (city → shipping or delivery; use → right model).
- */
-const ASK_CITY = "Soy de: ";
-const ASK_USE = "La usaría para: ";
 
 /**
  * Build a `wa.me` deep link prefilled with the product the buyer is interested
@@ -52,9 +42,7 @@ export function buildWhatsappUrl(
           : []),
       ]
     : [message, `*${product.name}* — ${priceLabel}`];
-  if (options.gift) lines.push(`🎁 Vi la promoción por Navidad: ${GIFT_NAME} de regalo`);
   if (options.productUrl) lines.push(options.productUrl);
-  lines.push("", ASK_CITY, ASK_USE);
 
   const endpoint = phone ? `https://wa.me/${phone}` : "https://wa.me/";
   return `${endpoint}?text=${encodeURIComponent(lines.join("\n"))}`;

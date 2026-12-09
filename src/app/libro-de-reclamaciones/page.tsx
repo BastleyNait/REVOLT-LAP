@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pageSocial } from "@/lib/seo/open-graph";
 import { siteConfig } from "@/lib/config/site";
 import { breadcrumbJsonLd } from "@/lib/seo/structured-data";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -11,11 +10,6 @@ export const metadata: Metadata = {
   title: "Libro de Reclamaciones",
   description: `Libro de Reclamaciones virtual de ${siteConfig.legalName}. Registra tu reclamo o queja y recibe respuesta en un plazo no mayor a 15 días hábiles.`,
   alternates: { canonical: "/libro-de-reclamaciones" },
-  ...pageSocial({
-    path: "/libro-de-reclamaciones",
-    title: `Libro de Reclamaciones | ${siteConfig.name}`,
-    description: `Libro de Reclamaciones virtual de ${siteConfig.legalName}. Registra tu reclamo o queja y recibe respuesta en un plazo no mayor a 15 días hábiles.`,
-  }),
 };
 
 /** Virtual Libro de Reclamaciones (Código de Protección y Defensa del Consumidor). */

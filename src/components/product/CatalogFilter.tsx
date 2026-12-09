@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Availability } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 type Filter = "all" | Availability;
 
 /** Cards per "page" on phones. */
-const PAGE = 6;
+const PAGE = 4;
 
 export interface CatalogItem {
   id: string;
@@ -29,13 +29,6 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
   // Teléfonos: el catálogo se muestra de a PAGE tarjetas con "Ver más" para no
   // alargar la página; desde `sm` se ven todas. Las ocultas siguen en el HTML.
   const [shown, setShown] = useState(PAGE);
-  const list = useRef<HTMLUListElement>(null);
-  /** "Ver más": the button may unmount, so move focus to the first new card. */
-  const showMore = () => {
-    const first = shown;
-    setShown((count) => count + PAGE);
-    requestAnimationFrame(() => list.current?.children[first]?.querySelector<HTMLElement>("a, button")?.focus());
-  };
   const copy = siteConfig.home.inventory.filters;
 
   const counts: Record<Filter, number> = { all: items.length, "in-stock": 0, incoming: 0, "sold-out": 0 };
@@ -85,7 +78,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       </div>
 
       {visible.length ? (
-        <ul ref={list} className="grid grid-cols-1 gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
           {visible.map((item, index) => (
             <li key={item.id} className={index < shown ? "h-full" : "hidden h-full sm:block"}>
               {item.card}
@@ -101,7 +94,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       {visible.length > shown ? (
         <button
           type="button"
-          onClick={showMore}
+          onClick={() => setShown((count) => count + PAGE)}
           className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 font-bold text-primary transition-[transform,background-color] duration-150 ease-out-strong hover:bg-primary/15 active:scale-[0.98] sm:hidden"
         >
           Ver más laptops

@@ -65,10 +65,6 @@ const nextConfig = {
     // month on the edge since their URLs change whenever they are replaced.
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2678400,
-    // Default list goes up to 3840 px: every <img> carried a long srcset (38 KB
-    // of HTML on the home) for widths no visitor needs. 1080 must stay: it is
-    // the link-preview image width (OG_IMAGE_WIDTH on the product page).
-    deviceSizes: [640, 750, 828, 1080, 1280, 1920],
   },
   async redirects() {
     return [
