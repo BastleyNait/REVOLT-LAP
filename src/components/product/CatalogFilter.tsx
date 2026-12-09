@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 type Filter = "all" | Availability;
 
 /** Cards per "page" on phones. */
-const PAGE = 4;
+const PAGE = 6;
 
 export interface CatalogItem {
   id: string;
@@ -85,7 +85,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       </div>
 
       {visible.length ? (
-        <ul ref={list} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+        <ul ref={list} className="grid grid-cols-1 gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
           {visible.map((item, index) => (
             <li key={item.id} className={index < shown ? "h-full" : "hidden h-full sm:block"}>
               {item.card}

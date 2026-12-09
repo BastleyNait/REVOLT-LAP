@@ -51,6 +51,7 @@ export async function ProductCard({ product }: { product: Product }) {
         discount={discount}
         usd={usd}
         couponChip={couponChip}
+        specLine={shortSpecs(product)}
       />
     );
   }
@@ -131,12 +132,7 @@ export async function ProductCard({ product }: { product: Product }) {
                 <p className="font-display text-[2rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
                   {formatPrice(product.price, product.currency)}
                 </p>
-                {product.originalPrice && discount ? (
-                  <p className="mt-1.5 text-sm text-on-surface-variant line-through">
-                    {formatPrice(product.originalPrice, product.currency)}
-                  </p>
-                ) : null}
-                {usd ? <p className="mt-1 text-sm text-on-surface-variant">o {usd}</p> : null}
+                <PriceExtras product={product} discount={null} usd={usd} />
               </div>
               {couponChip ? (
                 <CouponTag amount={couponChip} />
@@ -153,13 +149,38 @@ export async function ProductCard({ product }: { product: Product }) {
   );
 }
 
+/**
+ * "i7-1165G7 · 16GB · 512GB": the three specs people compare, short enough
+ * for one line under the name.
+ */
+function shortSpecs(product: Product): string | null {
+  const cpu = product.processor?.match(/\b(i[3579]-?\w*|Ryzen \d \w*|Core Ultra \d \w*|M\d\w*)/i)?.[1] ?? null;
+  const size = (value: string | null | undefined) => (value ? withCapacityUnit(value).match(/\d+(?:\.\d+)?\s?(?:GB|TB)/i)?.[0].replace(/\s/, "") ?? null : null);
+  const parts = [cpu, size(product.ram), size(product.storage)].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+/** Old price, discount and the dollar price on a single line. */
+function PriceExtras({ product, discount, usd }: { product: Product; discount: number | null; usd: string | null }) {
+  const strike = product.originalPrice && discountPercent(product.price, product.originalPrice) ? product.originalPrice : null;
+  if (!strike && !usd) return null;
+  return (
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant">
+      {strike ? <s>{formatPrice(strike, product.currency)}</s> : null}
+      {strike && discount ? <span className="rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal">-{discount}%</span> : null}
+      {usd ? <span>{strike ? "· " : ""}o {usd}</span> : null}
+    </p>
+  );
+}
+
 const CARD_SHELL =
   "group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60";
 
 /**
  * Compact version (chosen in /admin/configuracion): the promo image already
- * shows the specs, so it is shown whole (square, no fade over its edges) and
- * the card keeps only name, price, coupon and availability, as in the hero.
+ * shows the specs, so it is shown whole (square, never cropped). On phones the
+ * card is a row (photo left, details right) so several fit on one screen; from
+ * sm up it is the usual vertical card.
  */
 function CompactCard({
   product,
@@ -168,6 +189,7 @@ function CompactCard({
   discount,
   usd,
   couponChip,
+  specLine,
 }: {
   product: Product;
   href: string;
@@ -175,55 +197,51 @@ function CompactCard({
   discount: number | null;
   usd: string | null;
   couponChip: string | null;
+  specLine: string | null;
 }) {
   return (
-    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={CARD_SHELL}>
-      <article className="relative flex h-full flex-col">
-        <div className="relative aspect-square overflow-hidden rounded-t-[2rem] bg-black/40">
+    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={cn(CARD_SHELL, "rounded-[1.5rem] sm:rounded-[2rem]")}>
+      <article className="relative flex h-full flex-row sm:flex-col">
+        <div className="relative aspect-square w-[40%] shrink-0 self-start overflow-hidden rounded-l-[1.5rem] bg-black/40 sm:w-full sm:rounded-l-none sm:rounded-t-[2rem]">
           <SafeImage
             src={cover}
             alt={`${product.name} reacondicionada`}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+            sizes="(max-width: 640px) 40vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
             className="object-cover transition-transform duration-500 ease-out-strong group-hover:scale-[1.03]"
           />
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 hidden h-16 bg-[linear-gradient(to_bottom,transparent,#050807)] sm:block" />
         </div>
 
-        <div className="-mt-2 flex flex-1 flex-col gap-4 px-5 pb-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 p-3.5 sm:-mt-2 sm:gap-4 sm:px-5 sm:pb-5 sm:pt-0">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
+              <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-primary sm:text-xs sm:tracking-[0.3em]">
                 {product.brand}
                 <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
               </p>
-              <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2" />
+              <ShareButton href={href} label={product.name} className="-my-2 -mr-2 hidden sm:block" />
             </div>
-            <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary">
+            <h3 className="mt-1 line-clamp-2 text-base font-bold leading-snug transition-colors duration-200 group-hover:text-primary sm:mt-1.5 sm:text-lg">
               <Link
                 href={href}
-                className="outline-none after:absolute after:inset-0 after:rounded-[2rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+                className="outline-none after:absolute after:inset-0 after:rounded-[1.5rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary sm:after:rounded-[2rem]"
               >
                 {product.name}
               </Link>
             </h3>
+            {specLine ? <p className="mt-1 truncate text-xs font-medium text-on-surface-variant sm:text-sm">{specLine}</p> : null}
           </div>
 
-          <div className="mt-auto space-y-3">
-            <div className="flex items-center justify-between gap-3">
+          <div className="mt-auto space-y-2 sm:space-y-3">
+            <div className="flex items-end justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
+                <p className="font-display text-[1.45rem] font-extrabold leading-none tracking-tight text-[#c8ffe9] sm:text-[1.9rem]">
                   {formatPrice(product.price, product.currency)}
                 </p>
-                {product.originalPrice && discount ? (
-                  <p className="mt-1.5 flex items-center gap-2 text-sm text-on-surface-variant">
-                    <s>{formatPrice(product.originalPrice, product.currency)}</s>
-                    <span className="rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal">-{discount}%</span>
-                  </p>
-                ) : null}
-                {usd ? <p className="mt-1 text-sm text-on-surface-variant">o {usd}</p> : null}
+                <PriceExtras product={product} discount={discount} usd={usd} />
               </div>
-              {couponChip ? <CouponTag amount={couponChip} /> : null}
+              {couponChip ? <CouponTag amount={couponChip} small /> : null}
             </div>
             <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact />
           </div>

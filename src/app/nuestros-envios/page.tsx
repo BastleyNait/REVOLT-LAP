@@ -128,7 +128,7 @@ export default async function RealShipmentsPage() {
               const local = isLocalDelivery(s);
               const [cover, ...rest] = s.photos;
               return (
-                <li key={s.id} className="glass overflow-hidden rounded-[2rem]">
+                <li key={s.id} id={s.id} className="glass scroll-mt-28 overflow-hidden rounded-[2rem]">
                   <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
                     {/* photos */}
                     <div className="grid grid-cols-6 gap-1.5 bg-black/30 p-1.5">

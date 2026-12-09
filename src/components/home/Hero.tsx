@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils/cn";
 import { HeroLogo } from "./HeroLogo";
 import { FeaturedShowcase } from "./FeaturedShowcase";
 import { HeroBackground } from "./HeroBackground";
-import { FreeShippingCard } from "./FreeShippingCard";
 import { RealShipmentsSlider } from "./RealShipmentsSlider";
 import { Stars } from "@/components/reviews/Stars";
 
@@ -99,7 +98,16 @@ export function Hero({
             ))}
           </dl>
 
-          <div className="animate-enter mt-9 short:mt-5 flex flex-wrap items-center gap-4" style={delay(200)}>
+          {/* Entry price: the number that makes people keep reading. */}
+          {minPrice ? (
+            <p className="animate-enter mt-8 flex items-baseline gap-2.5 short:mt-5" style={delay(175)}>
+              <span className="text-sm font-bold uppercase tracking-[0.2em] text-white/70">Laptops desde</span>
+              <span className="font-display text-4xl font-extrabold leading-none tracking-tight text-white md:text-5xl">{formatPrice(minPrice)}</span>
+            </p>
+          ) : null}
+
+          {/* One primary action, one secondary. Everything else is a quiet line below. */}
+          <div className="animate-enter mt-5 flex flex-wrap items-center gap-3 sm:gap-4 short:mt-4" style={delay(200)}>
             <ClickSpark sparkColor="#12B480" sparkSize={12} sparkRadius={24} sparkCount={10} duration={450}>
               <Link
                 href="/#laptops"
@@ -112,25 +120,29 @@ export function Hero({
               <WhatsappLink
                 href={generalWhatsappUrl()}
                 source="hero"
-                className="inline-flex items-center gap-2 rounded-full bg-[#080d0b] px-8 py-3.5 text-sm font-bold text-white transition-[transform,background-color] duration-150 ease-out-strong hover:bg-[#121a16] active:scale-[0.97]"
+                className="inline-flex min-h-[3.25rem] items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 text-sm font-bold text-white transition-[transform,background-color,border-color] duration-150 ease-out-strong hover:border-white/30 hover:bg-white/[0.08] active:scale-[0.97]"
               >
                 <WhatsappIcon className="text-lg" /> WhatsApp
               </WhatsappLink>
             </ClickSpark>
-            <FreeShippingCard />
           </div>
 
-          <div className="animate-enter mt-6 short:mt-2 flex flex-wrap items-center gap-x-6 gap-y-3" style={delay(250)}>
+          <ul className="animate-enter mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-white/80 short:mt-3" style={delay(225)}>
+            <li className="flex items-center gap-2">
+              <Icon name="truck" className="text-lg text-primary" /> {hero.freeShipping.title} {hero.freeShipping.sub}
+            </li>
+            <li>
+              <Link
+                href={siteConfig.home.purchasePage.path}
+                className="inline-flex min-h-11 items-center gap-2 underline decoration-primary/60 underline-offset-4 transition-colors duration-150 hover:text-primary"
+              >
+                <Icon name="shield" className="text-lg text-primary" /> {hero.safeLink}
+              </Link>
+            </li>
+          </ul>
+
+          <div className="animate-enter mt-3 short:mt-2" style={delay(250)}>
             <RealShipmentsSlider href="/nuestros-envios" label={hero.shipmentsLink} hint={hero.shipmentsHint} />
-            <Link
-              href={siteConfig.home.purchasePage.path}
-              className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold text-white underline decoration-primary/60 underline-offset-4 transition-colors duration-150 hover:text-primary"
-            >
-              <Icon name="shield" className="text-lg text-primary" /> {hero.safeLink}
-            </Link>
-            {minPrice ? (
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/50">Desde {formatPrice(minPrice)}</p>
-            ) : null}
           </div>
         </div>
 
