@@ -1,7 +1,7 @@
 import { getGiftPromo } from "@/lib/repositories/settings";
-import { GiftModal } from "./GiftModal";
+import { GiftNotification } from "./GiftNotification";
 
-/** Server slot for the product page: the Christmas gift modal, only while the promo is on. */
+/** Server slot: renders the Christmas gift notification only while the promo is on. */
 export async function GiftNotice() {
-  return (await getGiftPromo()) ? <GiftModal /> : null;
+  return (await getGiftPromo()) ? <GiftNotification /> : null;
 }

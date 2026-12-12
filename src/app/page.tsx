@@ -17,6 +17,7 @@ import { landingPath, landings } from "@/lib/seo/landings";
 import { Icon } from "@/components/ui/Icon";
 import { ReservationHomeToast } from "@/components/product/ReservationOffer";
 import { availability, isInTransit } from "@/lib/types/product";
+import { GiftModalSlot } from "@/components/promo/GiftModalSlot";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -35,6 +36,7 @@ export default async function HomePage() {
 
   return (
     <main className="relative flex-1">
+      <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
       <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} />
       <ReservationHomeToast inTransitCount={products.filter(isInTransit).length} couponPen={couponPen} />
