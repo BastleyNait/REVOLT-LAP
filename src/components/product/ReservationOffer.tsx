@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/config/site";
 import { Icon } from "@/components/ui/Icon";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
 import { cn } from "@/lib/utils/cn";
+import { SideTab } from "@/components/promo/SideTab";
 
 /**
  * Cupón de reserva para laptops "en camino". Es opt-in, como el de Mercado
@@ -316,38 +317,41 @@ function useToastState(storageKey: string) {
   return { open, dismiss };
 }
 
-/** Aviso que aparece al entrar a una laptop en camino; "Activar mi cupón" marca el check. */
-export function ReservationToast({ productSlug }: { productSlug: string }) {
+/** Pestaña lateral del cupón en una laptop en camino; "Activar mi cupón" marca el check. */
+export function ReservationToast() {
   const { reserved, setReserved, coupon } = useReservation();
-  const storageKey = `reserva-toast:${productSlug}`;
-  const { open, dismiss } = useToastState(storageKey);
-
-  if (!open || reserved) return null;
+  if (reserved) return null;
 
   return (
-    <ToastCard
-      id="reserva-toast"
-      storageKey={storageKey}
-      // En móvil queda sobre la barra de compra fija; en escritorio, abajo a la derecha.
-      className="inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:inset-x-auto md:bottom-8 md:right-8 md:w-[24rem]"
-      amount={coupon}
-      eyebrow="Cupón de preventa"
-      title="Esta laptop está en preventa"
-      body="Llega en 10 a 15 días hábiles. Resérvala ahora y el cupón se descuenta de tu compra."
-      onDismiss={dismiss}
-      action={
-        <button
-          type="button"
-          onClick={() => {
-            setReserved(true);
-            dismiss();
-          }}
-          className={TOAST_ACTION}
-        >
-          Activar mi cupón <Icon name="arrow" />
-        </button>
+    <SideTab
+      id="reserva-cupon"
+      label={`Cupón de ${coupon} al reservar`}
+      tabClassName="border-white/20 bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] text-white"
+      tab={
+        <>
+          <Icon name="deal" className="text-base" />
+          <span className="whitespace-nowrap font-display text-[0.8rem] font-extrabold leading-none tracking-tight">-{coupon.replace(/\s/g, "")}</span>
+        </>
       }
-    />
+    >
+      {(close) => (
+        <>
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-deal">Cupón de preventa</p>
+          <p className="mt-1 text-base font-extrabold leading-snug">Resérvala y ahorra {coupon}</p>
+          <p className="mt-1 text-sm leading-snug text-on-surface-variant">Llega en 10 a 15 días hábiles.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setReserved(true);
+              close();
+            }}
+            className={TOAST_ACTION}
+          >
+            Activar mi cupón <Icon name="arrow" />
+          </button>
+        </>
+      )}
+    </SideTab>
   );
 }
 
