@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { discountPercent, formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
 import { siteConfig } from "@/lib/config/site";
 import { Icon } from "@/components/ui/Icon";
@@ -210,112 +210,8 @@ export function ReservationWhatsappLink({
   );
 }
 
-/**
- * Tarjeta del aviso, común a la ficha y a la landing: lo único que cambia es
- * el texto y la acción (activar el check, o ir a la sección de laptops).
- */
-function ToastCard({
-  id,
-  storageKey,
-  amount,
-  eyebrow,
-  title,
-  body,
-  action,
-  onDismiss,
-  className,
-}: {
-  id: string;
-  storageKey: string;
-  /** Coupon amount shown big on the stub, e.g. "S/ 30". */
-  amount: string;
-  eyebrow: string;
-  title: string;
-  body: string;
-  action: ReactNode;
-  onDismiss: () => void;
-  className: string;
-}) {
-  return (
-    <div id={id} suppressHydrationWarning role="status" aria-live="polite" className={cn("animate-toast fixed z-50", className)}>
-      {/* El aviso viene en el HTML del servidor y se pinta antes de que cargue
-          el JS. Si ya se cerró en esta visita, este script lo oculta en el
-          mismo instante (data-seen), sin esperar la hidratación. */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `try{if(sessionStorage.getItem(${JSON.stringify(storageKey)})==="1")document.getElementById(${JSON.stringify(id)}).setAttribute("data-seen","")}catch(e){}`,
-        }}
-      />
-      {/* Ticket: talón naranja con el monto, línea de corte y el mensaje. El
-          drop-shadow va en el contenedor porque la máscara de las muescas
-          recortaría un box-shadow. */}
-      <div className="drop-shadow-[0_18px_28px_rgb(234_88_12/0.35)]">
-        <div className="toast-ticket relative flex overflow-hidden rounded-[1.4rem] [background:linear-gradient(120deg,rgb(234_88_12/0.2),transparent_55%),rgb(20_11_4)]">
-          <div className="flex w-[5.75rem] shrink-0 flex-col items-center justify-center gap-1 bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] px-2 py-4 text-white">
-            <Icon name="deal" className="text-lg opacity-90" />
-            <span className="text-[0.625rem] font-bold uppercase tracking-[0.22em] opacity-90">Cupón</span>
-            <span className="whitespace-nowrap font-display text-[1.65rem] font-extrabold leading-none tracking-tight">{amount}</span>
-          </div>
-          <span aria-hidden className="my-3 w-0 shrink-0 border-l-2 border-dashed border-deal/45" />
-          <div className="min-w-0 flex-1 py-4 pl-4 pr-11">
-            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-deal">{eyebrow}</p>
-            <p className="mt-1 text-base font-extrabold leading-snug text-white">{title}</p>
-            <p className="mt-1 text-sm leading-snug text-white/70">{body}</p>
-            {action}
-          </div>
-          <button
-            type="button"
-            onClick={onDismiss}
-            aria-label="Cerrar aviso"
-            className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <Icon name="close" className="text-lg" />
-          </button>
-          {/* Tiempo restante antes de que se cierre solo (12 s). */}
-          <span aria-hidden className="toast-timer absolute inset-x-0 bottom-0 h-[3px] origin-left bg-deal-strong" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const TOAST_ACTION =
   "mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-deal-strong px-4 text-sm font-bold text-white transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]";
-
-/**
- * Abierto desde el primer render: el aviso va en el HTML del servidor para que
- * se vea en cuanto pinta la página, sin esperar al JS. Al hidratar solo se
- * cierra si ya se descartó en esta visita; se cierra solo a los 12 s (debe
- * llamar la atención, no tapar la página).
- */
-function useToastState(storageKey: string) {
-  const [open, setOpen] = useState(true);
-
-  const dismiss = useCallback(() => {
-    setOpen(false);
-    try {
-      sessionStorage.setItem(storageKey, "1");
-    } catch {
-      // sin sessionStorage (modo privado, bloqueado): se cierra igual
-    }
-  }, [storageKey]);
-
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(storageKey) === "1") setOpen(false);
-    } catch {
-      // se muestra igual
-    }
-  }, [storageKey]);
-
-  useEffect(() => {
-    if (!open) return;
-    const timer = window.setTimeout(dismiss, 12000);
-    return () => window.clearTimeout(timer);
-  }, [open, dismiss]);
-
-  return { open, dismiss };
-}
 
 /** Pestaña lateral del cupón en una laptop en camino; "Activar mi cupón" marca el check. */
 export function ReservationToast() {
@@ -352,39 +248,5 @@ export function ReservationToast() {
         </>
       )}
     </SideTab>
-  );
-}
-
-/**
- * El mismo aviso en la landing, sin ficha donde activarlo: el botón lleva a la
- * sección de laptops (#laptops). Se muestra solo si hay laptops en camino.
- */
-export function ReservationHomeToast({ inTransitCount, couponPen }: { inTransitCount: number; couponPen: number }) {
-  const coupon = formatPrice(couponPen, "PEN");
-  const storageKey = "reserva-toast:home";
-  const { open, dismiss } = useToastState(storageKey);
-
-  if (inTransitCount === 0 || !open) return null;
-
-  return (
-    <ToastCard
-      id="reserva-toast"
-      storageKey={storageKey}
-      className="inset-x-4 bottom-4 md:inset-x-auto md:bottom-8 md:right-8 md:w-[24rem]"
-      amount={coupon}
-      eyebrow="Cupón de preventa"
-      title="Laptops en preventa"
-      body={
-        inTransitCount === 1
-          ? "Hay una laptop en preventa: resérvala antes de que llegue y activa tu cupón."
-          : `Hay ${inTransitCount} laptops en preventa: reserva la tuya antes de que llegue y activa tu cupón.`
-      }
-      onDismiss={dismiss}
-      action={
-        <a href="#laptops" onClick={dismiss} className={TOAST_ACTION}>
-          Ver las laptops <Icon name="arrow" />
-        </a>
-      }
-    />
   );
 }
