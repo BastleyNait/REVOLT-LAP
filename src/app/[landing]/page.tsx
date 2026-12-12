@@ -34,9 +34,8 @@ async function load(slug: string) {
   const landing = landingBySlug(slug);
   if (!landing) return null;
   const all = await getProducts();
-  const matches = landing.select(all);
   const minPrice = all.length ? Math.min(...all.map((p) => p.price)) : null;
-  return { landing, all, matches, minPrice };
+  return { landing, all, minPrice };
 }
 
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
@@ -69,8 +68,8 @@ export default async function LandingPage({ params }: PageParams) {
   const { landing: slug } = await params;
   const data = await load(slug);
   if (!data) notFound();
-  const { landing, all, matches } = data;
-  const products = matches.length ? matches : [...all].sort((a, b) => a.price - b.price);
+  // Mismas laptops y mismo orden que el catálogo de la portada.
+  const { landing, all: products } = data;
   const related = landing.related.map(landingBySlug).filter((item) => item !== undefined);
   // The landing's own questions first, then the store's trust questions (safe
   // purchase, warranty, receipt, shipping), without repeats.
@@ -114,8 +113,8 @@ export default async function LandingPage({ params }: PageParams) {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
-              Ver laptops <Icon name="arrow" />
+            <Link href="/#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
+              Ver catálogo <Icon name="arrow" />
             </Link>
             <WhatsappLink
               href={generalWhatsappUrl(`Hola REVOLT, estoy buscando ${landing.h1.toLowerCase()}.`)}
@@ -138,8 +137,8 @@ export default async function LandingPage({ params }: PageParams) {
         <Catalog
           products={products}
           className="!mt-12 md:!mt-16"
-          title={`${landing.label} disponibles`}
-          subtitle={!matches.length && landing.emptyNote ? landing.emptyNote : siteConfig.home.inventory.subtitle}
+          title="Laptops disponibles"
+          subtitle={siteConfig.home.inventory.subtitle}
         />
 
         <section aria-labelledby="sobre" className="grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">

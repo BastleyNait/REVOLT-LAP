@@ -36,6 +36,7 @@ import { isAllowedImageHost } from "@/lib/config/image-hosts";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import { getCouponPen } from "@/lib/repositories/settings";
 import { GiftNotice } from "@/components/promo/GiftNotice";
+import { SideTabStack } from "@/components/promo/SideTabStack";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
@@ -157,10 +158,10 @@ export default async function ProductPage({ params }: PageParams) {
       <JsonLd data={[productJsonLd(product), breadcrumbJsonLd(breadcrumbs)]} />
       <Scope>
       {/* Pestañitas de promos pegadas al borde derecho (no tapan la página). */}
-      <div className="pointer-events-none fixed right-0 z-[45] flex flex-col items-end gap-2 bottom-[calc(6.75rem+env(safe-area-inset-bottom,0px))] md:bottom-auto md:top-[42%]">
+      <SideTabStack>
         <GiftNotice />
         {inTransit ? <ReservationToast /> : null}
-      </div>
+      </SideTabStack>
 
       <div className="mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] px-4 pb-16 pt-6 md:px-8 md:pb-24 md:pt-10">
         <nav aria-label="Ruta de navegación" className="mb-6 text-sm text-on-surface-variant">

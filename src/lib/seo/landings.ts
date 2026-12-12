@@ -58,7 +58,7 @@ export const landings: Landing[] = [
       { title: "Desconfía de lo demasiado barato", body: "Pregunta por el estado de la batería y la pantalla. En REVOLT todo funciona, salvo que se indique lo contrario en la ficha." },
     ],
     faq: [
-      { question: "¿Cuál es la laptop más barata que venden?", answer: "El catálogo está ordenado de menor a mayor precio: la primera laptop de esta página es la más económica disponible ahora mismo." },
+      { question: "¿Cuál es la laptop más barata que venden?", answer: "Depende del stock del momento: en el catálogo ves el precio de cada laptop en soles." },
       { question: "¿Por qué son más baratas que una laptop nueva?", answer: "Son equipos empresariales reacondicionados: ya tuvieron un primer uso, pero se revisan, limpian y prueban antes de venderse, así que pagas mucho menos por la misma calidad." },
       { question: "¿Hacen envíos de laptops baratas a todo el Perú?", answer: "Sí, enviamos a Lima, Arequipa y cualquier ciudad del Perú. Coordinamos el envío por WhatsApp." },
     ],
@@ -84,7 +84,7 @@ export const landings: Landing[] = [
       { title: "Precio bajo, calidad empresarial", body: "Las líneas ThinkPad, Latitude y EliteBook se fabrican para uso intensivo y duran más que las laptops de consumo." },
     ],
     faq: [
-      { question: "¿Cuánto cuesta una laptop económica en REVOLT?", answer: "Los precios cambian según el stock; en esta página las verás ordenadas de menor a mayor precio, en soles." },
+      { question: "¿Cuánto cuesta una laptop económica en REVOLT?", answer: "Los precios cambian según el stock; en el catálogo ves el precio de cada laptop en soles." },
       { question: "¿Una laptop económica sirve para estudiar y trabajar?", answer: "Sí. Todas tienen procesadores Intel Core o AMD Ryzen y SSD, suficientes para Office, videollamadas y navegación." },
       { question: "¿Cómo compro una laptop económica?", answer: "Elige el equipo, presiona el botón de WhatsApp y coordinamos el pago y el envío a tu ciudad." },
     ],

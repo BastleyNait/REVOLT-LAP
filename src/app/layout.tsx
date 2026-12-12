@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { PageBackground } from "@/components/layout/PageBackground";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { FxMonitor } from "@/components/layout/FxMonitor";
+import { PromoTabs } from "@/components/promo/PromoTabs";
 import { FX_SCRIPT } from "@/lib/utils/fx";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
@@ -108,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <HideOnAdmin>
           <Footer />
+          <PromoTabs />
         </HideOnAdmin>
         {/* Vercel Web Analytics + Speed Insights (their scripts only exist on Vercel deployments). */}
         {process.env.VERCEL ? (

@@ -8,6 +8,7 @@ import { CustomOrderCta } from "@/components/product/CustomOrderCta";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
+import { buttonClasses } from "@/components/ui/Button";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -26,7 +27,8 @@ export const metadata: Metadata = {
 };
 
 export default async function LaptopsPage() {
-  const products = [...(await getProducts())].sort((a, b) => a.price - b.price);
+  // Mismo orden que el catálogo de la portada.
+  const products = await getProducts();
 
   return (
     <main className="relative flex-1">
@@ -46,6 +48,9 @@ export default async function LaptopsPage() {
             Todas nuestras laptops baratas, económicas, reacondicionadas y seminuevas en un solo lugar: Lenovo ThinkPad, Dell
             Latitude y HP EliteBook revisadas por técnicos, con todo funcional y envíos a todo el Perú (y entrega en persona en Arequipa).
           </p>
+          <Link href="/#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
+            Ver catálogo <Icon name="arrow" />
+          </Link>
           <nav aria-label="Categorías de laptops">
             <ul className="flex flex-wrap gap-2.5">
               {landings.map((landing) => (

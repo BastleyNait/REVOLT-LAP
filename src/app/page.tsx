@@ -9,14 +9,12 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { Catalog } from "@/components/product/Catalog";
 import { ReviewsSection, ReviewsTeaser } from "@/components/reviews/ReviewsSection";
 import { getPublicReviews } from "@/lib/repositories/reviews";
-import { getCouponPen } from "@/lib/repositories/settings";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { siteConfig } from "@/lib/config/site";
 import { landingPath, landings } from "@/lib/seo/landings";
 import { Icon } from "@/components/ui/Icon";
-import { ReservationHomeToast } from "@/components/product/ReservationOffer";
-import { availability, isInTransit } from "@/lib/types/product";
+import { availability } from "@/lib/types/product";
 import { GiftModalSlot } from "@/components/promo/GiftModalSlot";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
@@ -29,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [products, reviews, couponPen] = await Promise.all([getProducts(), getPublicReviews(6), getCouponPen()]);
+  const [products, reviews] = await Promise.all([getProducts(), getPublicReviews(6)]);
   const minPrice = products.length ? Math.min(...products.map((product) => product.price)) : null;
   // Featured laptops for the hero carousel; sold-out ones are skipped.
   const featured = products.filter((product) => product.isFeatured && availability(product) !== "sold-out").slice(0, 6);
@@ -39,7 +37,6 @@ export default async function HomePage() {
       <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
       <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} />
-      <ReservationHomeToast inTransitCount={products.filter(isInTransit).length} couponPen={couponPen} />
 
       {/*
        * Hero → catálogo: la sección arranca en el mismo negro del hero y se
