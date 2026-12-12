@@ -21,7 +21,7 @@ export function GiftPromoForm({ current }: { current: boolean }) {
         <span>
           <span className="font-bold">Mostrar «Xiaomi Tag de regalo» en la tienda</span>
           <span className="mt-1 block text-sm leading-relaxed text-on-surface-variant">
-            Aparece en la portada, en cada tarjeta del catálogo y en la ficha de cada laptop. Desactívalo cuando termine la campaña.
+            Aparece como ventana (una vez por visita) al entrar a la ficha de una laptop. Desactívalo cuando termine la campaña.
           </span>
         </span>
       </label>

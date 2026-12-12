@@ -523,66 +523,35 @@
   }
 }
 
-/* ---------------- Promo navideña: notificación del regalo ---------------- */
-@keyframes gift-timer {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+/* ---------------- Promo navideña: modal del Xiaomi Tag ---------------- */
+/* Fondo: aparece y desenfoca la página; el banner sube y crece con un leve rebote.
+   Solo opacity/transform (el blur va en el fondo, no en el banner). */
+.promo-backdrop {
+  opacity: 0;
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* El temporizador corre siempre (cierra la notificación sola); es una barra, no movimiento. */
-.gift-timer {
-  animation-name: gift-timer;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
+.promo-backdrop[data-visible="true"] { opacity: 1; }
+html[data-fx="rich"] .promo-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+.promo-card {
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.promo-card[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.34, 1.36, 0.5, 1);
 }
 
-@keyframes gift-note-in {
-  0% { opacity: 0; transform: translateY(-1.25rem) scale(0.95); filter: blur(4px); }
-  60% { opacity: 1; transform: translateY(0.2rem) scale(1.005); filter: none; }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes gift-note-out {
-  to { opacity: 0; transform: translateY(-0.75rem) scale(0.96); }
-}
-@keyframes gift-dock-in {
-  0% { opacity: 0; transform: scale(0.4) rotate(-20deg); }
-  70% { opacity: 1; transform: scale(1.08) rotate(4deg); }
-  100% { transform: none; }
-}
-@keyframes gift-ring {
-  0%, 70% { opacity: 0; transform: scale(1); }
-  80% { opacity: 0.9; }
-  100% { opacity: 0; transform: scale(1.45); }
-}
-@keyframes gift-float {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-4px) rotate(3deg); }
-}
-@keyframes gift-spark {
-  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1) rotate(90deg); }
-}
-@keyframes gift-snow {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 160px, 0 220px; }
-}
-
-.gift-note-out { animation: gift-note-out 300ms var(--ease-out) forwards; }
-.gift-dock__ring { opacity: 0; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .gift-note-in { animation: gift-note-in 620ms var(--ease-out) both; }
-  .gift-dock { animation: gift-dock-in 520ms var(--ease-out) both; }
-  .gift-dock__ring { animation: gift-ring 4.5s ease-out 1.2s infinite; }
-  .gift-float { animation: gift-float 3.2s ease-in-out infinite; }
-  .gift-spark { animation: gift-spark 2.4s ease-in-out infinite; }
-  .gift-spark--2 { animation-delay: 0.8s; }
-  .gift-spark--3 { animation-delay: 1.6s; }
-  html[data-fx="rich"] .gift-snow {
-    opacity: 0.5;
-    background-image:
-      radial-gradient(1.5px 1.5px at 20% 30%, rgb(255 255 255 / 0.7), transparent),
-      radial-gradient(1px 1px at 70% 60%, rgb(255 255 255 / 0.6), transparent);
-    background-size: 120px 160px, 90px 220px;
-    animation: gift-snow 9s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  .promo-card,
+  .promo-card[data-visible="true"] {
+    transform: none;
+    transition: opacity 200ms linear;
   }
 }

@@ -35,6 +35,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { isAllowedImageHost } from "@/lib/config/image-hosts";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import { getCouponPen } from "@/lib/repositories/settings";
+import { GiftNotice } from "@/components/promo/GiftNotice";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
@@ -153,6 +154,7 @@ export default async function ProductPage({ params }: PageParams) {
 
   return (
     <main className="relative flex-1">
+      <GiftNotice />
       <JsonLd data={[productJsonLd(product), breadcrumbJsonLd(breadcrumbs)]} />
       <Scope>
       {inTransit ? <ReservationToast productSlug={product.slug} /> : null}
