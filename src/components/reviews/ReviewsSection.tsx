@@ -3,6 +3,7 @@ import { BadgeCheck } from "lucide-react";
 import type { ReviewSummary } from "@/lib/repositories/reviews";
 import { Icon } from "@/components/ui/Icon";
 import { Stars } from "./Stars";
+import { ReviewRotator } from "./ReviewRotator";
 import { cn } from "@/lib/utils/cn";
 
 const date = (iso: string) =>
@@ -111,8 +112,8 @@ export function ReviewsSection({ summary }: { summary: ReviewSummary }) {
  * teaser that jumps to the full section (on desktop the section is near).
  */
 export function ReviewsTeaser({ summary }: { summary: ReviewSummary }) {
-  const review = summary.items.find((item) => item.comment);
-  if (!summary.count || !review) return null;
+  const items = summary.items.filter((item) => item.comment);
+  if (!summary.count || !items.length) return null;
   return (
     <a
       href="#opiniones"
@@ -122,19 +123,7 @@ export function ReviewsTeaser({ summary }: { summary: ReviewSummary }) {
         <span className="font-display text-3xl font-extrabold leading-none tracking-tight">{summary.average.toFixed(1)}</span>
         <Stars value={summary.average} size="sm" />
       </span>
-      <span className="min-w-0 flex-1 border-l border-white/10 pl-4">
-        <span className="line-clamp-2 text-sm leading-snug text-on-surface">“{review.comment}”</span>
-        <span className="mt-1.5 flex items-center gap-1 text-xs text-on-surface-variant">
-          <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-          <span className="truncate">
-            {review.author}
-            {review.city ? ` · ${review.city}` : ""}
-          </span>
-          <span className="ml-auto shrink-0 font-semibold text-primary">
-            {summary.count} {summary.count === 1 ? "opinión" : "opiniones"}
-          </span>
-        </span>
-      </span>
+      <ReviewRotator items={items} countLabel={`${summary.count} ${summary.count === 1 ? "opinión" : "opiniones"}`} />
     </a>
   );
 }
