@@ -44,13 +44,13 @@ export function Hero({
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative z-[1] -mt-[4.75rem] flex min-h-[100svh] w-full items-center justify-center overflow-hidden md:-mt-20"
+      className="relative z-[1] -mt-[4.75rem] flex w-full md:min-h-[100svh] items-center justify-center overflow-hidden md:-mt-20"
     >
       <HeroBackground />
       {/* Bottom fade into the page background */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-b from-transparent to-background" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[75rem] px-4 pb-24 pt-32 md:px-8 md:pb-32 md:pt-40 short:pb-6 short:pt-24 wide:max-w-[min(92vw,120rem)]">
+      <div className="relative z-10 mx-auto w-full max-w-[75rem] px-4 pb-4 pt-32 md:px-8 md:pb-32 md:pt-40 short:pb-6 short:pt-24 wide:max-w-[min(92vw,120rem)]">
         <div className="flex flex-col items-start lg:max-w-[65%] wide:max-w-[58%]">
 
           <div className="animate-enter mb-4 w-full max-w-[32.5rem] short:mb-2 short:max-w-[21rem] wide:max-w-[38rem]" style={delay(50)}>

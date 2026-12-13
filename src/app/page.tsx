@@ -49,7 +49,7 @@ export default async function HomePage() {
 
       {/* Teléfonos: la opinión más reciente justo bajo el hero (en desktop la sección completa ya queda cerca). */}
       {reviews.count ? (
-        <div className="relative z-[3] px-4 pt-6 md:hidden">
+        <div className="relative z-[3] px-4 pt-2 md:hidden">
           <ReviewsTeaser summary={reviews} />
         </div>
       ) : null}
