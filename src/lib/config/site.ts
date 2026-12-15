@@ -432,6 +432,9 @@ export const siteConfig = {
   },
   product: {
     ctaLabel: "Pedir por WhatsApp",
+    /** Nota fija bajo la descripción de todas las laptops. */
+    softwareNote:
+      "Office viene en versión de prueba: no instalamos software de dudosa procedencia. Te instalamos cualquier programa que no requiera licencia.",
     trustBadges: [
       { icon: "shield", label: `${WARRANTY_MONTHS} meses de garantía*` },
       { icon: "receipt", label: "Boleta electrónica" },

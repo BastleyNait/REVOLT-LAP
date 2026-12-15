@@ -280,6 +280,10 @@ export default async function ProductPage({ params }: PageParams) {
               ) : (
                 <p className="leading-relaxed text-on-surface-variant">{productSummary(product, 400)}</p>
               )}
+              <p className="mt-5 flex gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-on-surface-variant">
+                <Icon name="shield" className="mt-0.5 shrink-0 text-lg text-primary" />
+                {siteConfig.product.softwareNote}
+              </p>
             </section>
 
             <section aria-labelledby="especificaciones">
