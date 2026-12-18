@@ -15,7 +15,7 @@ import { siteConfig } from "@/lib/config/site";
 import { landingPath, landings } from "@/lib/seo/landings";
 import { Icon } from "@/components/ui/Icon";
 import { availability } from "@/lib/types/product";
-import { GiftModalSlot } from "@/components/promo/GiftModalSlot";
+import { GiftStrip } from "@/components/promo/GiftStrip";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -34,7 +34,6 @@ export default async function HomePage() {
 
   return (
     <main className="relative flex-1">
-      <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
       <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} />
 
@@ -45,6 +44,11 @@ export default async function HomePage() {
       <div aria-hidden className="pointer-events-none relative z-[2] h-0">
         <div className="absolute inset-x-0 top-0 h-[26rem] bg-[linear-gradient(to_bottom,rgb(1_2_1)_0%,rgb(1_2_1/0.85)_30%,rgb(1_2_1/0.4)_65%,transparent_100%)]" />
         <div className="absolute left-1/2 top-0 h-36 w-[70vw] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgb(0_106_78/0.28)_0%,rgb(0_60_44/0.12)_50%,transparent_75%)]" />
+      </div>
+
+      {/* Promo de Navidad: franja bajo el hero (antes era una ventana emergente que tapaba la página). */}
+      <div className="relative z-[3] mx-auto max-w-[75rem] px-4 pt-2 md:px-8 wide:max-w-[min(92vw,120rem)]">
+        <GiftStrip />
       </div>
 
       {/* Teléfonos: la opinión más reciente justo bajo el hero (en desktop la sección completa ya queda cerca). */}
