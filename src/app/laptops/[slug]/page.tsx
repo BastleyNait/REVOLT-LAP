@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
@@ -34,7 +35,7 @@ import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isAllowedImageHost } from "@/lib/config/image-hosts";
 import { getUsdRate } from "@/lib/services/exchange-rate";
-import { getCouponPen } from "@/lib/repositories/settings";
+import { getCouponPen, getGiftPromo } from "@/lib/repositories/settings";
 import { GiftNotice } from "@/components/promo/GiftNotice";
 import { SideTabStack } from "@/components/promo/SideTabStack";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
@@ -110,11 +111,12 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews] = await Promise.all([
+  const [related, usdRate, couponPen, reviews, gift] = await Promise.all([
     getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
+    getGiftPromo(),
   ]);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
@@ -244,6 +246,16 @@ export default async function ProductPage({ params }: PageParams) {
                 <StockStatus stock={product.stock} inTransit={inTransit} />
               </div>
 
+              {/* Teléfonos: la promo va aquí (en PC está la pestañita lateral). */}
+              {gift ? (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary md:hidden">
+                  <span className="relative h-7 w-5 shrink-0">
+                    <Image src="/promo/xiaomi-tag.webp" alt="" fill sizes="20px" className="object-contain" />
+                  </span>
+                  Xiaomi Tag de regalo
+                </p>
+              ) : null}
+
               {inTransit ? (
                 <div className="mt-5">
                   <ReservationCheck price={product.price} originalPrice={product.originalPrice} currency={product.currency} />
@@ -336,7 +348,7 @@ export default async function ProductPage({ params }: PageParams) {
             <h2 id="relacionadas" className="text-2xl font-extrabold md:text-3xl">
               Otras laptops que te pueden interesar
             </h2>
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {related.map((item) => (
                 <li key={item.id} className="h-full">
                   <ProductCard product={item} />

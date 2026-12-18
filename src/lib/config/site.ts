@@ -204,7 +204,7 @@ export const siteConfig = {
         "Rendimiento real a precios insuperables. Cada equipo testeado y listo para trabajar, crear y jugar. Entrega en persona en Arequipa y envíos a todo el Perú.",
       ctaLabel: "Ver inventario",
       /** Free-shipping card of the hero (mini map of Peru + the promise). */
-      freeShipping: { title: "Envío gratis", sub: "a todo el Perú" },
+      freeShipping: { title: "Envío gratis", sub: "a todo el Perú", note: "al completar la compra" },
       /**
        * Hechos comprobables debajo del texto del hero (garantía, comprobante…).
        * Mejor datos concretos que "100% confiable": quien desconfía no cree en
@@ -237,8 +237,11 @@ export const siteConfig = {
         all: "Todas",
         "in-stock": "En stock",
         incoming: "Preventa",
-        "sold-out": "Agotadas",
+        "sold-out": "Vendidas",
         emptyFilter: "No hay laptops en este estado por ahora.",
+        /** Bloque al final de "Todas" con las laptops ya vendidas. */
+        soldTitle: "Vendidas",
+        soldSubtitle: "Si buscas una parecida, te la conseguimos.",
       },
     },
     /** "Cómo comprar": el flujo real de pago, paso a paso (lo que más preguntan por WhatsApp). */

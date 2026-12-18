@@ -19,7 +19,7 @@ const REACH: ReadonlyArray<readonly [number, number]> = [
  */
 export function FreeShippingCard({ className }: { className?: string }) {
   const [ox, oy] = projectPeru(SHIPPING_ORIGIN.coords);
-  const { title, sub } = siteConfig.home.hero.freeShipping;
+  const { title, sub, note } = siteConfig.home.hero.freeShipping;
 
   return (
     <div
@@ -56,6 +56,7 @@ export function FreeShippingCard({ className }: { className?: string }) {
           {title}
         </p>
         <p className="mt-1.5 text-[0.95rem] font-bold text-white/90">{sub}</p>
+        <p className="mt-1.5 text-xs font-medium text-white/60">{note}</p>
       </div>
     </div>
   );

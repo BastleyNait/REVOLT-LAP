@@ -15,6 +15,7 @@ import { dedicatedGpu } from "@/lib/utils/gpu";
 import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
+import { batteryLabel, cardPhoto, cardSpecLine } from "@/lib/utils/card-facts";
 
 /**
  * Frosted-glass catalogue card inside a React Bits SpotlightCard (a brand-green
@@ -24,6 +25,28 @@ import { ShareButton } from "./ShareButton";
  */
 export async function ProductCard({ product }: { product: Product }) {
   const [usdRate, couponPen, style] = await Promise.all([getUsdRate(), getCouponPen(), getCardStyle()]);
+  // Teléfonos: tarjeta chica de dos por fila. Desde `sm`, la tarjeta de siempre.
+  return (
+    <>
+      <MobileCard product={product} usdRate={usdRate} couponPen={couponPen} />
+      <div className="hidden h-full sm:block">
+        <DesktopCard product={product} usdRate={usdRate} couponPen={couponPen} style={style} />
+      </div>
+    </>
+  );
+}
+
+function DesktopCard({
+  product,
+  usdRate,
+  couponPen,
+  style,
+}: {
+  product: Product;
+  usdRate: number;
+  couponPen: number;
+  style: Awaited<ReturnType<typeof getCardStyle>>;
+}) {
   const href = productPath(product.slug);
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -230,5 +253,80 @@ function CompactCard({
         </div>
       </article>
     </SpotlightCard>
+  );
+}
+
+/**
+ * Tarjeta para teléfonos, dos por fila: la foto real del equipo (no el flyer,
+ * que a este tamaño no se lee), el nombre, una línea de specs, el precio y el
+ * estado en pocas palabras. Toda la tarjeta es el enlace.
+ */
+function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate: number; couponPen: number }) {
+  const href = productPath(product.slug);
+  const inTransit = isInTransit(product);
+  const soldOut = !inTransit && product.stock <= 0;
+  const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
+  const photo = cardPhoto(product) ?? productCover(product);
+  const specLine = cardSpecLine(product);
+  const battery = batteryLabel(product);
+  const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
+  const status = inTransit
+    ? { label: "Preventa", dot: "bg-deal", text: "text-deal" }
+    : soldOut
+      ? { label: "Vendida", dot: "bg-on-surface-variant", text: "text-on-surface-variant" }
+      : { label: product.stock === 1 ? "Última unidad" : "En stock", dot: "bg-primary", text: "text-primary" };
+
+  return (
+    <article
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#070b09] transition-colors duration-150 active:border-primary/50 sm:hidden",
+        soldOut && "opacity-70",
+      )}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-white/5">
+        <SafeImage
+          src={photo}
+          alt={`${product.name} reacondicionada`}
+          fill
+          sizes="50vw"
+          className={cn("object-cover", soldOut && "grayscale-[0.6]")}
+        />
+        {coupon ? (
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-deal-strong px-2 py-0.5 text-[0.6875rem] font-extrabold text-white shadow-md">
+            <Icon name="deal" className="text-xs" />-{coupon.replace(/\s/g, "")}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col p-3">
+        <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-primary">
+          {product.brand}
+          <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
+        </p>
+        <h3 className="mt-1 line-clamp-2 text-[0.8125rem] font-bold leading-snug">
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-[1.25rem] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+          >
+            {product.name}
+          </Link>
+        </h3>
+        {specLine ? <p className="mt-1 line-clamp-1 text-[0.6875rem] text-on-surface-variant">{specLine}</p> : null}
+        {battery ? (
+          <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-on-surface-variant">
+            <Icon name="battery" className="text-xs text-primary" /> Batería {battery}
+          </p>
+        ) : null}
+
+        <div className="mt-auto pt-2.5">
+          <p className="font-display text-xl font-extrabold leading-none tracking-tight text-[#c8ffe9]">{formatPrice(product.price, product.currency)}</p>
+          {usd ? <p className="mt-1 text-[0.6875rem] text-on-surface-variant">o {usd}</p> : null}
+          <p className={cn("mt-1.5 flex items-center gap-1.5 text-[0.6875rem] font-semibold", status.text)}>
+            <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
+            {status.label}
+          </p>
+        </div>
+      </div>
+    </article>
   );
 }
