@@ -16,6 +16,7 @@ import { landingPath, landings } from "@/lib/seo/landings";
 import { Icon } from "@/components/ui/Icon";
 import { availability } from "@/lib/types/product";
 import { GiftModalSlot } from "@/components/promo/GiftModalSlot";
+import { getGiftPromo } from "@/lib/repositories/settings";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [products, reviews] = await Promise.all([getProducts(), getPublicReviews(6)]);
+  const [products, reviews, gift] = await Promise.all([getProducts(), getPublicReviews(6), getGiftPromo()]);
   const minPrice = products.length ? Math.min(...products.map((product) => product.price)) : null;
   // Featured laptops for the hero carousel; sold-out ones are skipped.
   const featured = products.filter((product) => product.isFeatured && availability(product) !== "sold-out").slice(0, 6);
@@ -36,7 +37,7 @@ export default async function HomePage() {
     <main className="relative flex-1">
       <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
-      <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} />
+      <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} gift={gift} />
 
       {/*
        * Hero → catálogo: la sección arranca en el mismo negro del hero y se

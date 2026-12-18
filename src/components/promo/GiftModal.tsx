@@ -32,6 +32,8 @@ export function GiftModal() {
 
   // Decide on mount whether to show it at all, then wait a moment.
   useEffect(() => {
+    // En teléfonos la promo va como franja dentro de la página (la ventana tapaba todo).
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
     try {
       if (sessionStorage.getItem(STORAGE_KEY) === "1") return;
     } catch {
