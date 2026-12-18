@@ -342,7 +342,8 @@ export function ImageUploader({ value, onChange }: ImageUploaderProps) {
           <p className="text-xs text-on-surface/60">
             La primera imagen es la portada. Arrastra desde{" "}
             <GripVertical className="inline h-3.5 w-3.5 align-text-bottom" aria-hidden /> o usa las flechas para cambiar
-            el orden.
+            el orden. Tip: si tienes una foto real del equipo, ponla de portada y deja el flyer al final; en el
+            catálogo los flyers se ven todos parecidos.
           </p>
           <div ref={gridRef} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {value.map((url, i) => {

@@ -50,18 +50,25 @@ export function Hero({
       {/* Bottom fade into the page background */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-b from-transparent to-background" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[75rem] px-4 pb-4 pt-32 md:px-8 md:pb-32 md:pt-40 short:pb-6 short:pt-24 wide:max-w-[min(92vw,120rem)]">
-        <div className="flex flex-col items-start lg:max-w-[65%] wide:max-w-[58%]">
+      <div className="relative z-10 mx-auto w-full max-w-[75rem] px-4 pb-4 pt-24 sm:pt-32 md:px-8 md:pb-32 md:pt-40 short:pb-6 short:pt-24 wide:max-w-[min(92vw,120rem)]">
+        {/*
+         * Teléfonos: el contenedor es una sola columna flex y la columna de
+         * texto se "disuelve" (`contents`) para poder subir la laptop destacada
+         * justo debajo del título, como en computadora (donde va a la derecha).
+         * Desde `lg` todo queda como antes.
+         */}
+        <div className="flex flex-col items-start lg:block">
+        <div className="contents lg:flex lg:max-w-[65%] lg:flex-col lg:items-start wide:max-w-[58%]">
 
-          <div className="animate-enter mb-4 w-full max-w-[32.5rem] short:mb-2 short:max-w-[21rem] wide:max-w-[38rem]" style={delay(50)}>
+          <div className="animate-enter order-1 mb-2 w-full max-w-[15rem] sm:mb-4 sm:max-w-[32.5rem] short:mb-2 short:max-w-[21rem] wide:max-w-[38rem]" style={delay(50)}>
             <HeroLogo />
           </div>
 
-          <h1 id="hero-title" className="mb-2 text-[clamp(1rem,3vw,1.5rem)] short:mb-0 short:text-lg wide:text-[1.75rem] font-bold uppercase tracking-[0.18em]">
+          <h1 id="hero-title" className="order-2 mb-2 text-[clamp(1rem,3vw,1.5rem)] short:mb-0 short:text-lg wide:text-[1.75rem] font-bold uppercase tracking-[0.18em]">
             <ShinyText text={hero.title} color="#12B480" shineColor="#d6fff0" speed={2.8} delay={2} spread={110} />
           </h1>
 
-          <p className="animate-enter mt-8 max-w-xl text-lg font-medium leading-relaxed text-white/80 drop-shadow-md md:text-xl short:mt-4 short:text-lg wide:max-w-[44rem] wide:text-[1.4rem]" style={delay(100)}>
+          <p className="animate-enter order-4 mt-6 max-w-xl text-base sm:mt-8 sm:text-lg font-medium leading-relaxed text-white/80 drop-shadow-md md:text-xl short:mt-4 short:text-lg wide:max-w-[44rem] wide:text-[1.4rem]" style={delay(100)}>
             {hero.pitch}
           </p>
 
@@ -70,7 +77,7 @@ export function Hero({
            * Two equal columns on every width so nothing runs off a phone screen;
            * on phones the caption sits under the number, from sm up beside it.
            */}
-          <dl className="animate-enter mt-8 short:mt-5 grid w-full max-w-xl grid-cols-2 wide:max-w-[44rem] gap-x-4 gap-y-6 sm:gap-x-8" style={delay(125)}>
+          <dl className="animate-enter order-5 mt-6 sm:mt-8 short:mt-5 grid w-full max-w-xl grid-cols-2 wide:max-w-[44rem] gap-x-4 gap-y-6 sm:gap-x-8" style={delay(125)}>
             {proof.map((item, i) => (
               <div
                 key={item.label}
@@ -99,7 +106,7 @@ export function Hero({
             ))}
           </dl>
 
-          <div className="animate-enter mt-9 short:mt-5 flex flex-wrap items-center gap-4" style={delay(200)}>
+          <div className="animate-enter order-6 mt-8 sm:mt-9 short:mt-5 flex flex-wrap items-center gap-4" style={delay(200)}>
             <ClickSpark sparkColor="#12B480" sparkSize={12} sparkRadius={24} sparkCount={10} duration={450}>
               <Link
                 href="/#laptops"
@@ -120,7 +127,7 @@ export function Hero({
             <FreeShippingCard />
           </div>
 
-          <div className="animate-enter mt-6 short:mt-2 flex flex-wrap items-center gap-x-6 gap-y-3" style={delay(250)}>
+          <div className="animate-enter order-7 mt-6 short:mt-2 flex flex-wrap items-center gap-x-6 gap-y-3" style={delay(250)}>
             <RealShipmentsSlider href="/nuestros-envios" label={hero.shipmentsLink} hint={hero.shipmentsHint} />
             <Link
               href={siteConfig.home.purchasePage.path}
@@ -134,14 +141,15 @@ export function Hero({
           </div>
         </div>
 
-        {/* Featured carousel: right column on desktop, below the CTAs on phones/tablets. */}
+        {/* Featured carousel: right column on desktop, right under the title on phones/tablets. */}
         {featured.length ? (
-          <div className="mt-12 w-full max-w-[26rem] lg:absolute lg:right-8 lg:top-1/2 lg:mt-0 lg:w-[23rem] lg:max-w-none lg:-translate-y-1/2 xl:w-[26.5rem] short:top-[calc(50%+2.5rem)] short:xl:w-[23rem] wide:top-[calc(50%+1.5rem)] wide:w-[30%]">
+          <div className="order-3 mt-5 w-full max-w-[26rem] lg:absolute lg:right-8 lg:top-1/2 lg:mt-0 lg:w-[23rem] lg:max-w-none lg:-translate-y-1/2 xl:w-[26.5rem] short:top-[calc(50%+2.5rem)] short:xl:w-[23rem] wide:top-[calc(50%+1.5rem)] wide:w-[30%]">
             <div className="animate-enter relative" style={delay(300)}>
               <FeaturedShowcase products={featured} />
             </div>
           </div>
         ) : null}
+        </div>
       </div>
 
       {/* Scroll indicator */}
