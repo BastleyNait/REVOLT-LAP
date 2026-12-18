@@ -270,13 +270,17 @@ function CompactCard({
                 <p className="font-display text-[1.45rem] font-extrabold leading-none tracking-tight text-[#c8ffe9] sm:text-[1.9rem]">
                   {formatPrice(product.price, product.currency)}
                 </p>
-                {product.originalPrice && discount ? (
-                  <p className="mt-1 flex items-center gap-2 text-xs text-on-surface-variant sm:mt-1.5 sm:text-sm">
-                    <s>{formatPrice(product.originalPrice, product.currency)}</s>
-                    <span className="hidden rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal sm:inline">-{discount}%</span>
+                {(product.originalPrice && discount) || usd ? (
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-on-surface-variant sm:mt-1.5 sm:text-sm">
+                    {product.originalPrice && discount ? (
+                      <>
+                        <s>{formatPrice(product.originalPrice, product.currency)}</s>
+                        <span className="hidden rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal sm:inline">-{discount}%</span>
+                      </>
+                    ) : null}
+                    {usd ? <span>o {usd}</span> : null}
                   </p>
                 ) : null}
-                {usd ? <p className="mt-0.5 text-xs text-on-surface-variant sm:mt-1 sm:text-sm">o {usd}</p> : null}
               </div>
               {couponChip ? <CouponTag amount={couponChip} className="hidden sm:flex" /> : null}
             </div>
