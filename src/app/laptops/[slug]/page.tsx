@@ -31,6 +31,7 @@ import {
   ReservationToast,
 } from "@/components/product/ReservationOffer";
 import { RichText } from "@/components/ui/RichText";
+import { formatProductDescription } from "@/lib/rich-text/product-description";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isAllowedImageHost } from "@/lib/config/image-hosts";
@@ -288,7 +289,7 @@ export default async function ProductPage({ params }: PageParams) {
             <section aria-labelledby="descripcion">
               <h2 id="descripcion" className="mb-4 text-2xl font-extrabold">Descripción</h2>
               {product.description ? (
-                <RichText html={product.description} />
+                <RichText html={formatProductDescription(product.description)} className="product-description" />
               ) : (
                 <p className="leading-relaxed text-on-surface-variant">{productSummary(product, 400)}</p>
               )}
