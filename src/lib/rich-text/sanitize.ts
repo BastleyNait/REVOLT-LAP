@@ -40,11 +40,10 @@ export function sanitizeRichText(value: string | null | undefined): string | nul
  * meses…") are dropped from descriptions before they are stored or shown: the
  * warranty terms live in siteConfig. A line is the text between tags / <br>.
  *
- * The two standard lines that DEAL-HUNTER writes on new listings (built from
- * its WARRANTY_MONTHS / DISCOUNT_WARRANTY_DAYS constants) are kept.
+ * The standard first line that DEAL-HUNTER writes on new listings (built from
+ * its WARRANTY_MONTHS constant) is kept.
  */
-const STANDARD_WARRANTY_LINE =
-  /^\s*(?:Incluye cargador · \d+ meses de garantía · boleta|Si compras con descuento o cupón, la garantía es de \d+ días\.)\s*$/;
+const STANDARD_WARRANTY_LINE = /^\s*Incluye cargador · \d+ meses de garantía · boleta\s*$/;
 
 export function stripWarrantyClaims(html: string | null): string | null {
   if (!html) return html;
