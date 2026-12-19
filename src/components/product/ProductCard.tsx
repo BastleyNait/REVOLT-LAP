@@ -307,7 +307,8 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
               fill
               loading="lazy"
               sizes="50vw"
-              className={cn("object-cover", soldOut && "grayscale-[0.6]")}
+              // Flyers are square with text up to the edges: show them whole.
+              className={cn(isFlyer(src) ? "object-contain" : "object-cover", soldOut && "grayscale-[0.6]")}
             />
           ))}
         />
@@ -354,4 +355,8 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
 /** Hasta 5 fotos para el carrusel de la tarjeta, empezando por `first`. */
 function carouselImages(product: Product, first: string): string[] {
   return [first, ...product.images.filter((url) => url !== first)].slice(0, 5);
+}
+
+function isFlyer(url: string): boolean {
+  return /flyer/i.test(url);
 }
