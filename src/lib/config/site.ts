@@ -58,6 +58,8 @@ const whatsappPhone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || "51987505764").
 const DEPOSIT_PEN = 50;
 /** Meses de garantía. Cámbialo acá y se actualiza en toda la página. */
 const WARRANTY_MONTHS = 6;
+/** Días de garantía cuando el cliente pide una rebaja aparte del precio publicado. */
+const DISCOUNT_WARRANTY_DAYS = 30;
 /** RUC del negocio (persona natural con negocio). Se puede cambiar con NEXT_PUBLIC_RUC. */
 const RUC = process.env.NEXT_PUBLIC_RUC || "10710027078";
 /** Horas que tiene el cliente para pagar el saldo desde que recibe la foto de la guía. */
@@ -149,7 +151,8 @@ export const siteConfig = {
      * (el cupón de preventa no la afecta). Con un descuento negociado aparte,
      * la garantía baja a 30 días.
      */
-    priceNote: `La garantía de ${WARRANTY_MONTHS} meses aplica al precio publicado (incluido el cupón de preventa). Si se acuerda un descuento adicional, la garantía es de 30 días.`,
+    discountDays: DISCOUNT_WARRANTY_DAYS,
+    priceNote: `La garantía de ${WARRANTY_MONTHS} meses aplica al precio publicado (incluido el cupón de preventa). Si se acuerda un descuento adicional, la garantía es de ${DISCOUNT_WARRANTY_DAYS} días.`,
   },
   shipping: {
     carrier: "Shalom",
@@ -438,6 +441,8 @@ export const siteConfig = {
     /** Nota fija bajo la descripción de todas las laptops. */
     softwareNote:
       "Office viene en versión de prueba: no instalamos software de dudosa procedencia. Te instalamos cualquier programa que no requiera licencia.",
+    /** Segunda nota fija bajo la descripción: la garantía si se pide rebaja. */
+    discountNote: `Con el cupón se mantienen los ${WARRANTY_MONTHS} meses de garantía. Si pides una rebaja sobre el precio publicado, la garantía es de ${DISCOUNT_WARRANTY_DAYS} días.`,
     trustBadges: [
       { icon: "shield", label: `${WARRANTY_MONTHS} meses de garantía*` },
       { icon: "receipt", label: "Boleta electrónica" },

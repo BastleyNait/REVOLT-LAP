@@ -36,14 +36,21 @@ export function sanitizeRichText(value: string | null | undefined): string | nul
 }
 
 /**
- * REVOLT does not offer a warranty, so any line that mentions one
- * ("🛡️ Garantía de 6 meses…") is dropped from descriptions before they are
- * stored or shown. A line is the text between tags / <br>.
+ * Lines that promise a warranty in the seller's own words ("🛡️ Garantía de 6
+ * meses…") are dropped from descriptions before they are stored or shown: the
+ * warranty terms live in siteConfig. A line is the text between tags / <br>.
+ *
+ * The standard first line that DEAL-HUNTER writes on new listings (built from
+ * its WARRANTY_MONTHS constant) is kept.
  */
+const STANDARD_WARRANTY_LINE = /^\s*Incluye cargador · \d+ meses de garantía · boleta\s*$/;
+
 export function stripWarrantyClaims(html: string | null): string | null {
   if (!html) return html;
   const clean = html
-    .replace(/(?:<br\s*\/?>)?[^<>]*\b(?:garant[ií]as?|warranty)\b[^<>]*/gi, "")
+    .replace(/(?:<br\s*\/?>)?[^<>]*\b(?:garant[ií]as?|warranty)\b[^<>]*/gi, (line) =>
+      STANDARD_WARRANTY_LINE.test(line.replace(/^<br\s*\/?>/i, "")) ? line : "",
+    )
     .replace(/<p>\s*(?:<br\s*\/?>\s*)*<\/p>/g, "")
     .trim();
   return clean || null;

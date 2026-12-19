@@ -395,6 +395,16 @@
   .rich-text li::marker {
     color: rgb(var(--c-primary));
   }
+  /* Ficha de producto: lista simple, sin viñetas de color ni encabezados grandes. */
+  .product-description li::marker {
+    color: rgb(var(--c-on-surface-variant));
+  }
+  .product-description h2,
+  .product-description h3,
+  .product-description h4 {
+    @apply text-base font-bold text-on-background;
+    margin-top: 1.1em;
+  }
   .rich-text li > p {
     margin: 0;
   }
