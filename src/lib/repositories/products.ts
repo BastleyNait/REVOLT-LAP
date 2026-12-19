@@ -201,3 +201,19 @@ export async function markProductSoldOut(id: string): Promise<void> {
   const { error } = await supabase.from(TABLE).update({ stock: 0, badges }).eq("id", id);
   if (error) throw error;
 }
+
+/** Quick edits from the admin list (visible, featured, stock) without the full form. */
+export async function patchProduct(
+  id: string,
+  patch: Partial<{ is_active: boolean; is_featured: boolean; stock: number }>,
+): Promise<{ slug: string }> {
+  const supabase = getAdminClient();
+  const { data, error } = await supabase
+    .from(TABLE)
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("slug")
+    .single();
+  if (error) throw new Error(error.message);
+  return { slug: data.slug as string };
+}

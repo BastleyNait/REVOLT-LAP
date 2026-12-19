@@ -286,7 +286,7 @@ export function ProductForm({
       {/* Barra fija abajo: se puede guardar desde cualquier parte del formulario. */}
       <div className="sticky bottom-0 z-30 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/10 bg-[#050807] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_rgb(0_0_0/0.5)] md:-mx-8 md:px-8">
         <SaveStatus dirty={dirty} savedAt={state.savedAt} hasError={!state.ok} />
-        <SaveButtons label={submitLabel} canStay={Boolean(product)} stayRef={stayRef} />
+        <SaveButtons label={submitLabel} canStay={Boolean(product?.id)} stayRef={stayRef} />
         <Link href="/admin" className={"hidden min-h-11 items-center px-3 text-sm font-semibold sm:inline-flex text-on-surface-variant underline-offset-4 hover:text-on-background hover:underline"}>
           Cancelar
         </Link>

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { ZodError } from "zod";
 import { productInputFromFormData, productInputSchema } from "@/lib/validators/product";
-import { createProduct, deleteProduct, updateProduct } from "@/lib/repositories/products";
+import { createProduct, deleteProduct, markProductSoldOut, patchProduct, updateProduct } from "@/lib/repositories/products";
 import { isAuthed } from "@/lib/auth/admin";
 import { ADMIN_COOKIE } from "@/lib/auth/token";
 import { deleteImageByPublicUrl, listImages } from "@/lib/r2/upload";
@@ -162,6 +162,35 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
 
   revalidateStorefront();
   redirect("/admin?status=deleted");
+}
+
+/**
+ * Cambios rápidos desde la lista del inventario: mostrar/ocultar, destacar,
+ * ajustar stock o marcar vendida, sin abrir el formulario completo.
+ */
+export async function quickProductAction(formData: FormData): Promise<void> {
+  if (!(await isAuthed())) redirect("/admin/login?redirect=/admin");
+
+  const id = String(formData.get("id") ?? "");
+  const op = String(formData.get("op") ?? "");
+  const current = formData.get("current") === "true";
+  const stock = Number(formData.get("stock") ?? 0);
+  if (!id) return;
+
+  let slug: string | undefined;
+  if (op === "sold-out") {
+    await markProductSoldOut(id);
+  } else if (op === "active") {
+    ({ slug } = await patchProduct(id, { is_active: !current }));
+  } else if (op === "featured") {
+    ({ slug } = await patchProduct(id, { is_featured: !current }));
+  } else if (op === "stock" && Number.isInteger(stock) && stock >= 0 && stock <= 999) {
+    ({ slug } = await patchProduct(id, { stock }));
+  } else {
+    return;
+  }
+  revalidateStorefront(slug);
+  revalidatePath("/admin");
 }
 
 export async function logoutAction(): Promise<void> {
