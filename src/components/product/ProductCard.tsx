@@ -15,6 +15,7 @@ import { dedicatedGpu } from "@/lib/utils/gpu";
 import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
+import { CardCarousel } from "./CardCarousel";
 import { batteryLabel, cardPhoto, cardSpecLine } from "@/lib/utils/card-facts";
 
 /**
@@ -203,14 +204,24 @@ function CompactCard({
     <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={CARD_SHELL}>
       <article className="relative flex h-full flex-col">
         <div className="relative aspect-square overflow-hidden rounded-t-[2rem] bg-black/40">
-          <SafeImage
-            src={cover}
-            alt={`${product.name} reacondicionada`}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
-            className="object-cover transition-transform duration-500 ease-out-strong group-hover:scale-[1.03]"
+          <CardCarousel
+            href={href}
+            label={product.name}
+            className="h-full"
+            dotsClassName="bottom-5"
+            slides={carouselImages(product, cover).map((src, i) => (
+              <SafeImage
+                key={src}
+                src={src}
+                alt={i === 0 ? `${product.name} reacondicionada` : ""}
+                fill
+                loading="lazy"
+                sizes="(max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+                className="object-cover"
+              />
+            ))}
           />
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
         </div>
 
         <div className="-mt-2 flex flex-1 flex-col gap-4 px-5 pb-5">
@@ -284,15 +295,24 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-white/5">
-        <SafeImage
-          src={photo}
-          alt={`${product.name} reacondicionada`}
-          fill
-          sizes="50vw"
-          className={cn("object-cover", soldOut && "grayscale-[0.6]")}
+        <CardCarousel
+          href={href}
+          label={product.name}
+          className="h-full"
+          slides={carouselImages(product, photo).map((src, i) => (
+            <SafeImage
+              key={src}
+              src={src}
+              alt={i === 0 ? `${product.name} reacondicionada` : ""}
+              fill
+              loading="lazy"
+              sizes="50vw"
+              className={cn("object-cover", soldOut && "grayscale-[0.6]")}
+            />
+          ))}
         />
         {coupon ? (
-          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-deal-strong px-2 py-0.5 text-[0.6875rem] font-extrabold text-white shadow-md">
+          <span className="pointer-events-none absolute z-10 left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-deal-strong px-2 py-0.5 text-[0.6875rem] font-extrabold text-white shadow-md">
             <Icon name="deal" className="text-xs" />-{coupon.replace(/\s/g, "")}
           </span>
         ) : null}
@@ -329,4 +349,9 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
       </div>
     </article>
   );
+}
+
+/** Hasta 5 fotos para el carrusel de la tarjeta, empezando por `first`. */
+function carouselImages(product: Product, first: string): string[] {
+  return [first, ...product.images.filter((url) => url !== first)].slice(0, 5);
 }
