@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Fotos de una tarjeta del catálogo como carrusel: se desliza con el dedo
- * (scroll-snap nativo, sin librerías) y en PC con flechas al pasar el mouse.
- * Solo la primera foto se carga con la página; las demás se montan recién
- * cuando el cliente toca la tarjeta o pasa el mouse, así el inicio no pesa más.
+ * Fotos de una tarjeta del catálogo como carrusel automático: avanza solo
+ * mientras la tarjeta está en pantalla, se pausa al pasar el mouse (y ahí
+ * aparecen las flechas) o al tocarla, y también se desliza con el dedo.
+ * Con la página solo se carga la primera foto; cada siguiente se pide recién
+ * un momento antes de mostrarse, y solo en las tarjetas visibles.
  * Tocar una foto abre la ficha, igual que el resto de la tarjeta.
  */
 export function CardCarousel({
@@ -28,28 +29,76 @@ export function CardCarousel({
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const [armed, setArmed] = useState(false);
-  const arm = () => setArmed(true);
   const count = slides.length;
-
   const go = (to: number) => {
     const el = track.current;
     if (!el) return;
     el.scrollTo({ left: to * el.clientWidth, behavior: "smooth" });
   };
 
+  /** Cuántas fotos están montadas (las demás aún no se descargan). */
+  const [mounted, setMounted] = useState(1);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const resume = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const arm = () => setMounted(count);
+
+  // Solo corre mientras la tarjeta se ve en pantalla.
+  useEffect(() => {
+    const el = track.current;
+    if (!el || count < 2) return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [count]);
+
+  // Precarga solo la siguiente foto a la que se va a mostrar.
+  useEffect(() => {
+    if (visible) setMounted((m) => Math.max(m, Math.min(index + 2, count)));
+  }, [visible, index, count]);
+
+  useEffect(() => {
+    if (!visible || paused || count < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Un pequeño desfase por tarjeta para que no cambien todas a la vez.
+    const delay = 3200 + Math.round(Math.random() * 1200);
+    const timer = setTimeout(() => go((index + 1) % count), delay);
+    return () => clearTimeout(timer);
+  }, [visible, paused, index, count]);
+
+  useEffect(() => () => clearTimeout(resume.current), []);
+
+  /** Al tocar en el celular se pausa un rato y luego sigue solo. */
+  const pauseForTouch = () => {
+    arm();
+    setPaused(true);
+    clearTimeout(resume.current);
+    resume.current = setTimeout(() => setPaused(false), 6000);
+  };
+
   return (
     <div
-      onPointerEnter={arm}
-      onTouchStart={arm}
-      onFocus={arm}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") {
+          arm();
+          setPaused(true);
+        }
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setPaused(false);
+      }}
+      onTouchStart={pauseForTouch}
+      onFocus={() => {
+        arm();
+        setPaused(true);
+      }}
+      onBlur={() => setPaused(false)}
       className={cn("group/carousel relative z-10", className)}
     >
       <div
         ref={track}
         onScroll={(event) => {
           const el = event.currentTarget;
-          arm();
           setIndex(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)));
         }}
         className="scrollbar-none flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
@@ -62,7 +111,7 @@ export function CardCarousel({
             aria-hidden
             className="relative h-full w-full shrink-0 snap-start snap-always"
           >
-            {i === 0 || armed ? slide : null}
+            {i < mounted ? slide : null}
           </Link>
         ))}
       </div>
