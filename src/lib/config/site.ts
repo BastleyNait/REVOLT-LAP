@@ -152,7 +152,10 @@ export const siteConfig = {
      * la garantía baja a 30 días.
      */
     discountDays: DISCOUNT_WARRANTY_DAYS,
-    priceNote: `La garantía de ${WARRANTY_MONTHS} meses aplica al precio publicado (incluido el cupón de preventa). Si se acuerda un descuento adicional, la garantía es de ${DISCOUNT_WARRANTY_DAYS} días.`,
+    // Va chiquito bajo el precio, sin llamar la atención: la garantía es de
+    // 6 meses siempre (también con el cupón); los 30 días son solo para una
+    // rebaja negociada por Facebook Marketplace.
+    priceNote: `Garantía de ${WARRANTY_MONTHS} meses, también si compras con cupón. Solo si negocias una rebaja por Facebook Marketplace, la garantía es de ${DISCOUNT_WARRANTY_DAYS} días.`,
   },
   shipping: {
     carrier: "Shalom",
@@ -442,7 +445,6 @@ export const siteConfig = {
     softwareNote:
       "Office viene en versión de prueba: no instalamos software de dudosa procedencia. Te instalamos cualquier programa que no requiera licencia.",
     /** Segunda nota fija bajo la descripción: la garantía si se pide rebaja. */
-    discountNote: `Con el cupón se mantienen los ${WARRANTY_MONTHS} meses de garantía. Si pides una rebaja sobre el precio publicado, la garantía es de ${DISCOUNT_WARRANTY_DAYS} días.`,
     trustBadges: [
       { icon: "shield", label: `${WARRANTY_MONTHS} meses de garantía*` },
       { icon: "receipt", label: "Boleta electrónica" },
