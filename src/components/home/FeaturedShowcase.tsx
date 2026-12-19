@@ -33,9 +33,10 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
   const { usd, coupon, specs, status } = view(product, usdRate, couponPen);
   return (
     <Link href={productPath(product.slug)} className="group block rounded-[1.6rem] outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-      {/* Always 4:3 and filling the box (it used to turn 16:10 on short
-          screens, which cut the top and bottom of the square promo images). */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.4rem] bg-black/40">
+      {/* Square, like the flyers: a 4:3 box cut off their logos (top) and
+          warranty/contact strip (bottom). On short screens it narrows instead
+          of growing taller, so the hero still fits. */}
+      <div className="relative mx-auto aspect-square max-w-[min(100%,calc(100svh-22rem))] overflow-hidden rounded-[1.4rem] bg-black/40 max-lg:max-w-full">
         <SafeImage
           src={productCover(product)}
           alt={`${product.name} reacondicionada`}
