@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
 import { CardCarousel } from "./CardCarousel";
-import { batteryLabel, cardPhoto, cardSpecLine } from "@/lib/utils/card-facts";
+import { batteryLabel, cardSpecLine } from "@/lib/utils/card-facts";
 
 /**
  * Frosted-glass catalogue card inside a React Bits SpotlightCard (a brand-green
@@ -277,7 +277,7 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
   const inTransit = isInTransit(product);
   const soldOut = !inTransit && product.stock <= 0;
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
-  const photo = cardPhoto(product) ?? productCover(product);
+  const photo = productCover(product);
   const specLine = cardSpecLine(product);
   const battery = batteryLabel(product);
   const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
