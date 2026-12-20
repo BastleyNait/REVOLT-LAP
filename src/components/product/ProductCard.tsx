@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
 import { CardCarousel } from "./CardCarousel";
-import { cardPhoto, cardSpecLine } from "@/lib/utils/card-facts";
+import { cardSpecLine } from "@/lib/utils/card-facts";
 
 /**
  * Frosted-glass catalogue card inside a React Bits SpotlightCard (a brand-green
@@ -270,14 +270,14 @@ function CompactCard({
 /**
  * Tarjeta para teléfonos, dos por fila: la foto real del equipo (no el flyer,
  * que a este tamaño no se lee), el nombre, una línea de specs, el precio y el
- * estado en pocas palabras. Sin batería: en eBay casi nunca se especifica. Toda la tarjeta es el enlace.
+ * estado en pocas palabras. Toda la tarjeta es el enlace.
  */
 function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate: number; couponPen: number }) {
   const href = productPath(product.slug);
   const inTransit = isInTransit(product);
   const soldOut = !inTransit && product.stock <= 0;
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
-  const photo = cardPhoto(product) ?? productCover(product);
+  const photo = productCover(product);
   const specLine = cardSpecLine(product);
   const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
   const status = inTransit

@@ -37,11 +37,3 @@ export function cardSpecLine(product: Pick<Product, "processor" | "ram" | "stora
   return parts.length ? parts.join(" · ") : null;
 }
 
-/**
- * Foto real del equipo para las tarjetas en teléfonos: la primera imagen que
- * no es un flyer (los flyers se suben con "flyer" en el nombre). A ese tamaño
- * el flyer no se lee y todos se ven iguales; la foto sí distingue cada equipo.
- */
-export function cardPhoto(product: Pick<Product, "images">): string | null {
-  return product.images.find((url) => !/flyer/i.test(url)) ?? null;
-}
