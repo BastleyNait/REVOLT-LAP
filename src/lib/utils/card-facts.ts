@@ -40,19 +40,6 @@ export function cardSpecLine(product: Pick<Product, "processor" | "ram" | "stora
   return parts.length ? parts.join(" · ") : null;
 }
 
-/**
- * Estado de batería tal como está cargado, acortado para la tarjeta
- * ("> 85% de capacidad" → ">85%"), o null si el equipo no lo tiene.
- */
-export function batteryLabel(product: Pick<Product, "batteryHealth">): string | null {
-  const value = product.batteryHealth?.trim();
-  if (!value) return null;
-  return localizeLabel(value)
-    .replace(/\s*de capacidad\b/i, "")
-    .replace(/([<>≥≤])\s+(\d)/, "$1$2")
-    .trim();
-}
-
 const NEW_CHARGER_RE = /\bcargador\b[^.<\n]{0,30}\bnuev[oa]s?\b|\bnuev[oa]s?\b[^.<\n]{0,15}\bcargador\b/i;
 
 /**

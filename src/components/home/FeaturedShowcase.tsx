@@ -3,7 +3,7 @@ import type { Product } from "@/lib/types/product";
 import { isInTransit, productCover } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
-import { batteryLabel, cardSpecLine } from "@/lib/utils/card-facts";
+import { cardSpecLine } from "@/lib/utils/card-facts";
 import { productPath } from "@/lib/seo/structured-data";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { Icon } from "@/components/ui/Icon";
@@ -17,8 +17,7 @@ function view(product: Product, usdRate: number, couponPen: number) {
   const inTransit = isInTransit(product);
   const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
   const specLine = cardSpecLine(product);
-  const battery = batteryLabel(product);
-  const specs = [specLine, battery && `Batería ${battery}`].filter(Boolean) as string[];
+  const specs = [specLine].filter(Boolean) as string[];
   const status = inTransit
     ? { label: "Preventa · llega en 10 a 15 días", dot: "bg-deal", text: "text-deal" }
     : product.stock <= 2

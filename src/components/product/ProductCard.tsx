@@ -15,7 +15,8 @@ import { dedicatedGpu } from "@/lib/utils/gpu";
 import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
-import { batteryLabel, cardSpecLine, includesNewCharger } from "@/lib/utils/card-facts";
+import { cardSpecLine, includesNewCharger } from "@/lib/utils/card-facts";
+import { CardPhotos } from "./CardPhotos";
 
 /**
  * Frosted-glass catalogue card inside a React Bits SpotlightCard (a brand-green
@@ -31,7 +32,6 @@ export async function ProductCard({ product }: { product: Product }) {
   // Con gráfica dedicada la tarjeta suma una línea, pero no crece: RAM y
   // almacenamiento pasan a compartir fila y la GPU ocupa la tercera.
   const gpu = dedicatedGpu(product);
-  const battery = batteryLabel(product);
   const charger = includesNewCharger(product);
   const soldOut = !isInTransit(product) && product.stock <= 0;
   const specs = [
@@ -39,7 +39,6 @@ export async function ProductCard({ product }: { product: Product }) {
     product.ram && { icon: "memory", value: withCapacityUnit(product.ram), wide: false },
     product.storage && { icon: "storage", value: withCapacityUnit(product.storage), wide: false },
     gpu && { icon: "gpu", value: gpu, wide: true },
-    battery && { icon: "battery", value: `Batería ${battery}`, wide: true },
   ].filter(Boolean) as { icon: string; value: string; wide: boolean }[];
 
   // Laptops en camino: el cupón de reserva se anuncia junto al precio.
@@ -52,12 +51,11 @@ export async function ProductCard({ product }: { product: Product }) {
       <CompactCard
         product={product}
         href={href}
-        cover={cover}
+        images={product.images.length ? product.images : [cover]}
         discount={discount}
         usd={usd}
         couponChip={couponChip}
         specLine={cardSpecLine(product)}
-        battery={battery}
         charger={charger}
         soldOut={soldOut}
       />
@@ -182,113 +180,86 @@ function ChargerNote({ className }: { className?: string }) {
 /**
  * Compact version (chosen in /admin/configuracion): the promo image already
  * shows the specs, so it is shown whole (square, no fade over its edges).
- * Under the name goes one short spec line (CPU · RAM · disco) and the battery
- * when the laptop has it loaded, so the model's numbers are readable without
- * opening the flyer.
- *
- * Teléfonos: la tarjeta es horizontal (foto cuadrada a la izquierda, datos a
- * la derecha) para que entren varias por pantalla; desde `sm` vuelve a ser
- * vertical, como antes.
+ * Las fotos se deslizan dentro de la tarjeta (en computadora, con flechas),
+ * y bajo el nombre va una línea corta de specs (CPU · RAM · disco) armada solo
+ * con los datos cargados del equipo.
  */
 function CompactCard({
   product,
   href,
-  cover,
+  images,
   discount,
   usd,
   couponChip,
   specLine,
-  battery,
   charger,
   soldOut,
 }: {
   product: Product;
   href: string;
-  cover: string;
+  images: string[];
   discount: number | null;
   usd: string | null;
   couponChip: string | null;
   specLine: string | null;
-  battery: string | null;
   charger: boolean;
   soldOut: boolean;
 }) {
   return (
-    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={cn(CARD_SHELL, "rounded-[1.5rem] sm:rounded-[2rem]", soldOut && SOLD_OUT)}>
-      <article className="relative flex h-full flex-row sm:flex-col">
-        <div className="relative aspect-square w-[38%] shrink-0 self-start overflow-hidden rounded-l-[1.5rem] bg-black/40 sm:w-full sm:rounded-l-none sm:rounded-t-[2rem]">
-          <SafeImage
-            src={cover}
+    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={cn(CARD_SHELL, soldOut && SOLD_OUT)}>
+      <article className="relative flex h-full flex-col">
+        <div className="relative aspect-square overflow-hidden rounded-t-[2rem] bg-black/40">
+          <CardPhotos
+            images={images}
+            href={href}
             alt={`${product.name} reacondicionada`}
-            fill
-            sizes="(max-width: 640px) 40vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
-            className="object-cover transition-transform duration-500 ease-out-strong group-hover:scale-[1.03]"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+            className="h-full"
           />
-          <span aria-hidden className="absolute inset-x-0 bottom-0 hidden h-16 bg-[linear-gradient(to_bottom,transparent,#050807)] sm:block" />
-          {discount ? (
-            <span className="absolute left-2 top-2 rounded-full bg-deal-strong px-2 py-0.5 text-[0.7rem] font-bold text-on-deal sm:hidden">-{discount}%</span>
-          ) : null}
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-3.5 py-3 sm:-mt-2 sm:gap-4 sm:px-5 sm:pb-5 sm:pt-0">
+        <div className="-mt-2 flex flex-1 flex-col gap-4 px-5 pb-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-primary sm:text-xs sm:tracking-[0.3em]">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
                 {product.brand}
                 <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
               </p>
-              <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2 hidden sm:inline-flex" />
+              <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2" />
             </div>
-            <h3 className="mt-1 line-clamp-2 text-[0.9375rem] font-bold leading-snug transition-colors duration-200 group-hover:text-primary sm:mt-1.5 sm:line-clamp-3 sm:text-lg" title={product.name}>
+            <h3 className="mt-1.5 line-clamp-3 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary" title={product.name}>
               <Link
                 href={href}
-                className="outline-none after:absolute after:inset-0 after:rounded-[1.5rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary sm:after:rounded-[2rem]"
+                className="outline-none after:absolute after:inset-0 after:rounded-[2rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
               >
                 {product.name}
               </Link>
             </h3>
-            {specLine ? <p className="mt-1 line-clamp-2 text-[0.8125rem] font-medium text-on-surface sm:text-sm">{specLine}</p> : null}
-            {battery || charger ? (
-              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-on-surface-variant sm:text-[0.8125rem]">
-                {battery ? (
-                  <span className="inline-flex items-center gap-1">
-                    <Icon name="battery" className="text-sm text-primary" /> Batería {battery}
-                  </span>
-                ) : null}
-                {charger ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                    <Icon name="check" className="text-sm" /> Cargador nuevo
-                  </span>
-                ) : null}
+            {specLine ? <p className="mt-1 text-sm font-medium text-on-surface">{specLine}</p> : null}
+            {charger ? (
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-primary">
+                <Icon name="check" className="text-sm" /> Cargador nuevo incluido
               </p>
             ) : null}
           </div>
 
-          <div className="mt-auto space-y-2 sm:space-y-3">
+          <div className="mt-auto space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-display text-[1.45rem] font-extrabold leading-none tracking-tight text-[#c8ffe9] sm:text-[1.9rem]">
+                <p className="font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
                   {formatPrice(product.price, product.currency)}
                 </p>
-                {(product.originalPrice && discount) || usd ? (
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-on-surface-variant sm:mt-1.5 sm:text-sm">
-                    {product.originalPrice && discount ? (
-                      <>
-                        <s>{formatPrice(product.originalPrice, product.currency)}</s>
-                        <span className="hidden rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal sm:inline">-{discount}%</span>
-                      </>
-                    ) : null}
-                    {usd ? <span>o {usd}</span> : null}
+                {product.originalPrice && discount ? (
+                  <p className="mt-1.5 flex items-center gap-2 text-sm text-on-surface-variant">
+                    <s>{formatPrice(product.originalPrice, product.currency)}</s>
+                    <span className="rounded-full bg-deal-strong px-2 py-0.5 text-xs font-bold text-on-deal">-{discount}%</span>
                   </p>
                 ) : null}
+                {usd ? <p className="mt-1 text-sm text-on-surface-variant">o {usd}</p> : null}
               </div>
-              {couponChip ? <CouponTag amount={couponChip} className="hidden sm:flex" /> : null}
+              {couponChip ? <CouponTag amount={couponChip} /> : null}
             </div>
-            {couponChip ? (
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-deal-strong px-2.5 py-1 text-xs font-bold text-white sm:hidden">
-                <Icon name="deal" className="text-sm" /> -{couponChip} al reservar
-              </p>
-            ) : null}
             <StockStatus stock={product.stock} inTransit={isInTransit(product)} compact />
           </div>
         </div>
