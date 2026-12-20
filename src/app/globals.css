@@ -566,6 +566,63 @@ html[data-fx="rich"] .promo-backdrop { -webkit-backdrop-filter: blur(6px); backd
   }
 }
 
+/* ---------------- Modal de Navidad (GiftModal) ---------------- */
+.gift__grain {
+  background-image: radial-gradient(rgb(255 255 255 / 0.5) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+.gift__in { opacity: 0; transform: translateY(12px); }
+.promo-card[data-visible="true"] .gift__in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), transform 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+}
+.gift__wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9rem;
+  height: 9rem;
+  margin: -4.5rem 0 0 -4.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(95 242 184 / 0.45);
+  opacity: 0;
+  animation: gift-wave 3.3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite var(--d, 0s);
+}
+@keyframes gift-wave {
+  0% { transform: scale(0.6); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.gift__float { animation: gift-float 5s ease-in-out infinite; }
+.gift__shadow { animation: gift-shadow 5s ease-in-out infinite; }
+@keyframes gift-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-12px) rotate(-3deg); }
+}
+@keyframes gift-shadow {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; }
+  50% { transform: translateX(-50%) scale(0.8); opacity: 0.45; }
+}
+.gift__sparkle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #ffe6a8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 6px rgb(243 199 107 / 0.9));
+  animation: gift-twinkle 3.2s ease-in-out infinite var(--d, 0s);
+}
+@keyframes gift-twinkle {
+  0%, 100% { transform: scale(0.3) rotate(0deg); opacity: 0.2; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift__wave, .gift__float, .gift__shadow, .gift__sparkle { animation: none; }
+  .gift__wave { opacity: 0.35; }
+  .gift__in, .promo-card[data-visible="true"] .gift__in { transform: none; transition: opacity 200ms linear; }
+}
+
 /* ---------------- Pestañas laterales de promos (ficha de laptop) ---------------- */
 .side-tab__btn { transform-origin: 100% 50%; }
 .side-tab__btn[data-tic="true"] { animation: side-tab-tic 3.4s ease-in-out infinite; }
