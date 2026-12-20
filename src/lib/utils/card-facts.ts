@@ -37,14 +37,6 @@ export function cardSpecLine(product: Pick<Product, "processor" | "ram" | "stora
   return parts.length ? parts.join(" · ") : null;
 }
 
-/** "91%" / "99" → "91%" / "99%"; null si el equipo no lo tiene cargado. */
-export function batteryLabel(product: Pick<Product, "batteryHealth">): string | null {
-  const value = product.batteryHealth?.trim();
-  if (!value) return null;
-  const pct = value.match(/\d{1,3}/)?.[0];
-  return pct ? `${pct}%` : localizeLabel(value);
-}
-
 /**
  * Foto real del equipo para las tarjetas en teléfonos: la primera imagen que
  * no es un flyer (los flyers se suben con "flyer" en el nombre). A ese tamaño
