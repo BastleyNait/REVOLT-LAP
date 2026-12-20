@@ -3,7 +3,7 @@ import type { Product } from "@/lib/types/product";
 import { isInTransit, productCover } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
-import { cardSpecLine } from "@/lib/utils/card-facts";
+import { localizeLabel, withCapacityUnit } from "@/lib/utils/localize";
 import { productPath } from "@/lib/seo/structured-data";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { Icon } from "@/components/ui/Icon";
@@ -16,8 +16,11 @@ function view(product: Product, usdRate: number, couponPen: number) {
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
   const inTransit = isInTransit(product);
   const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
-  const specLine = cardSpecLine(product);
-  const specs = [specLine].filter(Boolean) as string[];
+  const specs = [
+    product.processor && localizeLabel(product.processor),
+    product.ram && withCapacityUnit(product.ram),
+    product.storage && withCapacityUnit(product.storage),
+  ].filter(Boolean) as string[];
   const status = inTransit
     ? { label: "Preventa · llega en 10 a 15 días", dot: "bg-deal", text: "text-deal" }
     : product.stock <= 2
@@ -30,9 +33,10 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
   const { usd, coupon, specs, status } = view(product, usdRate, couponPen);
   return (
     <Link href={productPath(product.slug)} className="group block rounded-[1.6rem] outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-      {/* Always 4:3 and filling the box (it used to turn 16:10 on short
-          screens, which cut the top and bottom of the square promo images). */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.4rem] bg-black/40">
+      {/* Square, like the flyers: a 4:3 box cut off their logos (top) and
+          warranty/contact strip (bottom). On short screens it narrows instead
+          of growing taller, so the hero still fits. */}
+      <div className="relative mx-auto aspect-square max-w-[min(100%,calc(100svh-22rem))] overflow-hidden rounded-[1.4rem] bg-black/40 max-lg:max-w-full">
         <SafeImage
           src={productCover(product)}
           alt={`${product.name} reacondicionada`}

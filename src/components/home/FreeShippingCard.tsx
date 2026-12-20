@@ -56,7 +56,6 @@ export function FreeShippingCard({ className }: { className?: string }) {
           {title}
         </p>
         <p className="mt-1.5 text-[0.95rem] font-bold text-white/90">{sub}</p>
-        {/* Aclaración: si la compra no se concreta, el adelanto cubre la ida y vuelta (ver FAQ). */}
         <p className="mt-1.5 text-xs font-medium text-white/60">{note}</p>
       </div>
     </div>

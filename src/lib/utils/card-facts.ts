@@ -2,52 +2,54 @@ import type { Product } from "@/lib/types/product";
 import { localizeLabel, withCapacityUnit } from "@/lib/utils/localize";
 
 /**
- * Datos cortos para las tarjetas del catálogo. Todo sale de los campos del
- * equipo (procesador, RAM, almacenamiento, batería, descripción): nada se
- * inventa, y si un campo está vacío simplemente no aparece.
+ * Datos cortos para las tarjetas del catálogo en teléfonos. Todo sale de los
+ * campos del equipo: si un campo está vacío, simplemente no aparece.
  */
 
-/** "Intel Core i7-1165G7 (11.ª gen.)" → "i7-1165G7"; "AMD Ryzen 7 PRO 5850U" → "Ryzen 7 PRO 5850U". */
+/** "Intel Core i7 (10.ª generación)" → "Core i7 10.ª"; "AMD Ryzen 7 (serie 4000)" → "Ryzen 7"; "i9 10885H" → "Core i9". */
 export function shortCpu(processor: string): string {
   const text = localizeLabel(processor);
-  const intel = text.match(/\b(?:core\s+)?(i[3579])[\s-]?(\d{4,5}[a-z]{0,3}\d?)?\b/i);
-  if (intel) return intel[2] ? `${intel[1].toLowerCase()}-${intel[2].toUpperCase()}` : intel[1].toLowerCase();
-  const ultra = text.match(/\bcore\s+ultra\s+\d\s*\w*/i);
-  if (ultra) return ultra[0].replace(/\s+/g, " ").trim();
-  const ryzen = text.match(/\bryzen\s+\d(?:\s+pro)?(?:\s+\d{4}[a-z]{0,2})?/i);
-  if (ryzen) return ryzen[0].replace(/\s+/g, " ").trim();
-  const apple = text.match(/\b(?:apple\s+)?m[1-4](?:\s+(?:pro|max|ultra))?\b/i);
-  if (apple) return apple[0].replace(/^apple\s+/i, "").toUpperCase().replace("PRO", "Pro").replace("MAX", "Max");
-  // Desconocido: el texto tal cual, sin el paréntesis de la generación.
+  const gen = text.match(/(\d{1,2})\.ª/)?.[1];
+  const intel = text.match(/\bi([3579])\b|\bi([3579])[\s-]?\d{4,5}/i);
+  if (intel) return `Core i${intel[1] ?? intel[2]}${gen ? ` ${gen}.ª` : ""}`;
+  const ultra = text.match(/\bcore\s+ultra\s+\d/i);
+  if (ultra) return ultra[0].replace(/\s+/g, " ");
+  const ryzen = text.match(/\bryzen\s+\d/i);
+  if (ryzen) return ryzen[0].replace(/\s+/g, " ").replace(/^r/, "R");
+  const apple = text.match(/\bm[1-4](?:\s+(?:pro|max))?\b/i);
+  if (apple) return `Apple ${apple[0].toUpperCase()}`;
   return text.replace(/\s*\([^)]*\)\s*/g, " ").trim();
 }
 
-/** "16GB DDR4" → "16GB"; "512GB NVMe SSD" → "512GB SSD". */
-function shortCapacity(value: string, keepSsd = false): string {
+/** "16GB DDR4" → "16GB"; "512 SSD" → "512GB". */
+function shortCapacity(value: string): string {
   const text = withCapacityUnit(value.trim());
-  const size = text.match(/\d+(?:[.,]\d+)?\s?(?:GB|TB)/i)?.[0].replace(/\s/g, "").toUpperCase();
-  if (!size) return text;
-  return keepSsd && /\bssd\b/i.test(text) ? `${size} SSD` : size;
+  return text.match(/\d+(?:[.,]\d+)?\s?(?:GB|TB)/i)?.[0].replace(/\s/g, "").toUpperCase() ?? text;
 }
 
-/** Línea de specs bajo el título: "i7-1165G7 · 16GB · 512GB SSD". */
+/** "Core i7 10.ª · 16GB · 512GB". */
 export function cardSpecLine(product: Pick<Product, "processor" | "ram" | "storage">): string | null {
   const parts = [
     product.processor && shortCpu(product.processor),
     product.ram && shortCapacity(product.ram),
-    product.storage && shortCapacity(product.storage, true),
+    product.storage && shortCapacity(product.storage),
   ].filter(Boolean) as string[];
   return parts.length ? parts.join(" · ") : null;
 }
 
-const NEW_CHARGER_RE = /\bcargador\b[^.<\n]{0,30}\bnuev[oa]s?\b|\bnuev[oa]s?\b[^.<\n]{0,15}\bcargador\b/i;
+/** "91%" / "99" → "91%" / "99%"; null si el equipo no lo tiene cargado. */
+export function batteryLabel(product: Pick<Product, "batteryHealth">): string | null {
+  const value = product.batteryHealth?.trim();
+  if (!value) return null;
+  const pct = value.match(/\d{1,3}/)?.[0];
+  return pct ? `${pct}%` : localizeLabel(value);
+}
 
 /**
- * true solo cuando los datos del equipo dicen que viene con cargador nuevo
- * (en la descripción, las especificaciones extra o las etiquetas).
+ * Foto real del equipo para las tarjetas en teléfonos: la primera imagen que
+ * no es un flyer (los flyers se suben con "flyer" en el nombre). A ese tamaño
+ * el flyer no se lee y todos se ven iguales; la foto sí distingue cada equipo.
  */
-export function includesNewCharger(product: Pick<Product, "description" | "specs" | "badges">): boolean {
-  const description = (product.description ?? "").replace(/<[^>]+>/g, " ");
-  const texts = [description, ...product.specs.map((spec) => `${spec.label} ${spec.value}`), ...product.badges];
-  return texts.some((text) => NEW_CHARGER_RE.test(text));
+export function cardPhoto(product: Pick<Product, "images">): string | null {
+  return product.images.find((url) => !/flyer/i.test(url)) ?? null;
 }

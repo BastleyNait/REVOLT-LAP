@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 type Filter = "all" | Availability;
 
 /** Cards per "page" on phones. */
-const PAGE = 4;
+const PAGE = 8;
 
 export interface CatalogItem {
   id: string;
@@ -35,7 +35,8 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
   for (const item of items) counts[item.availability] += 1;
 
   const visible = filter === "all" ? items : items.filter((item) => item.availability === filter);
-  // En "Todas", las vendidas salen aparte al final (ver abajo).
+  // "Todas": primero lo que se puede comprar o reservar; las vendidas van
+  // aparte, al final (en teléfonos, cerradas hasta que se pidan).
   const main = filter === "all" ? visible.filter((item) => item.availability !== "sold-out") : visible;
   const sold = filter === "all" ? visible.filter((item) => item.availability === "sold-out") : [];
   const [soldOpen, setSoldOpen] = useState(false);
@@ -82,7 +83,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       </div>
 
       {main.length ? (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 wide:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 wide:grid-cols-4">
           {main.map((item, index) => (
             <li key={item.id} className={index < shown ? "h-full" : "hidden h-full sm:block"}>
               {item.card}
@@ -106,33 +107,28 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
         </button>
       ) : null}
 
-      {/*
-       * "Todas": las vendidas van al final, en su propio bloque, para que lo
-       * primero que se vea sea lo que se puede comprar hoy o reservar. En
-       * teléfonos el bloque arranca cerrado.
-       */}
       {sold.length ? (
-        <section aria-labelledby="laptops-vendidas" className="space-y-4 border-t border-white/10 pt-8">
-          <div className="flex flex-wrap items-end justify-between gap-2">
+        <section aria-labelledby="laptops-vendidas" className="space-y-4 border-t border-white/10 pt-6 sm:pt-8">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 id="laptops-vendidas" className="text-xl font-extrabold md:text-2xl">
-                {copy.soldTitle} <span className="text-base font-semibold text-on-surface-variant">({sold.length})</span>
+              <h3 id="laptops-vendidas" className="text-lg font-extrabold sm:text-2xl">
+                {copy.soldTitle} <span className="text-sm font-semibold text-on-surface-variant sm:text-base">({sold.length})</span>
               </h3>
-              <p className="mt-1 text-sm text-on-surface-variant">{copy.soldSubtitle}</p>
+              <p className="mt-0.5 text-sm text-on-surface-variant">{copy.soldSubtitle}</p>
             </div>
             <button
               type="button"
               aria-expanded={soldOpen}
               aria-controls="laptops-vendidas-lista"
               onClick={() => setSoldOpen((open) => !open)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary sm:hidden"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-white/15 bg-white/5 px-4 text-sm font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary sm:hidden"
             >
-              {soldOpen ? "Ocultar" : "Ver vendidas"}
+              {soldOpen ? "Ocultar" : "Ver"}
             </button>
           </div>
           <ul
             id="laptops-vendidas-lista"
-            className={cn("grid-cols-1 gap-4 sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 wide:grid-cols-4", soldOpen ? "grid" : "hidden")}
+            className={cn("grid-cols-2 gap-3 sm:grid sm:gap-5 lg:grid-cols-3 wide:grid-cols-4", soldOpen ? "grid" : "hidden")}
           >
             {sold.map((item) => (
               <li key={item.id} className="h-full">

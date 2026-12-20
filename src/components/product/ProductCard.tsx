@@ -15,8 +15,8 @@ import { dedicatedGpu } from "@/lib/utils/gpu";
 import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
-import { cardSpecLine, includesNewCharger } from "@/lib/utils/card-facts";
-import { CardPhotos } from "./CardPhotos";
+import { CardCarousel } from "./CardCarousel";
+import { batteryLabel, cardPhoto, cardSpecLine } from "@/lib/utils/card-facts";
 
 /**
  * Frosted-glass catalogue card inside a React Bits SpotlightCard (a brand-green
@@ -26,14 +26,34 @@ import { CardPhotos } from "./CardPhotos";
  */
 export async function ProductCard({ product }: { product: Product }) {
   const [usdRate, couponPen, style] = await Promise.all([getUsdRate(), getCouponPen(), getCardStyle()]);
+  // Teléfonos: tarjeta chica de dos por fila. Desde `sm`, la tarjeta de siempre.
+  return (
+    <>
+      <MobileCard product={product} usdRate={usdRate} couponPen={couponPen} />
+      <div className="hidden h-full sm:block">
+        <DesktopCard product={product} usdRate={usdRate} couponPen={couponPen} style={style} />
+      </div>
+    </>
+  );
+}
+
+function DesktopCard({
+  product,
+  usdRate,
+  couponPen,
+  style,
+}: {
+  product: Product;
+  usdRate: number;
+  couponPen: number;
+  style: Awaited<ReturnType<typeof getCardStyle>>;
+}) {
   const href = productPath(product.slug);
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
   // Con gráfica dedicada la tarjeta suma una línea, pero no crece: RAM y
   // almacenamiento pasan a compartir fila y la GPU ocupa la tercera.
   const gpu = dedicatedGpu(product);
-  const charger = includesNewCharger(product);
-  const soldOut = !isInTransit(product) && product.stock <= 0;
   const specs = [
     product.processor && { icon: "cpu", value: localizeLabel(product.processor), wide: true },
     product.ram && { icon: "memory", value: withCapacityUnit(product.ram), wide: false },
@@ -51,13 +71,10 @@ export async function ProductCard({ product }: { product: Product }) {
       <CompactCard
         product={product}
         href={href}
-        images={product.images.length ? product.images : [cover]}
+        cover={cover}
         discount={discount}
         usd={usd}
         couponChip={couponChip}
-        specLine={cardSpecLine(product)}
-        charger={charger}
-        soldOut={soldOut}
       />
     );
   }
@@ -65,7 +82,7 @@ export async function ProductCard({ product }: { product: Product }) {
   return (
     <SpotlightCard
       spotlightColor="rgba(18, 180, 128, 0.18)"
-      className={cn(CARD_SHELL, soldOut && SOLD_OUT)}
+      className="group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60"
     >
       {/* Ambient glow: the same photo, enlarged, darkened and blurred, behind the laptop.
           A 16px copy stretched over the card is already soft, so a light blur
@@ -132,8 +149,6 @@ export async function ProductCard({ product }: { product: Product }) {
             </ul>
           ) : null}
 
-          {charger ? <ChargerNote /> : null}
-
           <div className="mt-auto space-y-3 border-t border-white/[0.08] pt-5">
             <div className={cn(couponChip && "flex items-end justify-between gap-3")}>
               <div className="min-w-0">
@@ -165,56 +180,46 @@ export async function ProductCard({ product }: { product: Product }) {
 const CARD_SHELL =
   "group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60";
 
-/** Vendidas: siguen visibles (dan confianza) pero apagadas, para que no compitan con las disponibles. */
-const SOLD_OUT = "opacity-75 saturate-[0.6] hover:opacity-100 hover:saturate-100 focus-within:opacity-100";
-
-/** "Incluye cargador nuevo": solo cuando la descripción o las specs del equipo lo dicen. */
-function ChargerNote({ className }: { className?: string }) {
-  return (
-    <p className={cn("flex items-center gap-2 text-sm font-semibold text-primary", className)}>
-      <Icon name="check" className="text-base" /> Incluye cargador nuevo
-    </p>
-  );
-}
-
 /**
  * Compact version (chosen in /admin/configuracion): the promo image already
- * shows the specs, so it is shown whole (square, no fade over its edges).
- * Las fotos se deslizan dentro de la tarjeta (en computadora, con flechas),
- * y bajo el nombre va una línea corta de specs (CPU · RAM · disco) armada solo
- * con los datos cargados del equipo.
+ * shows the specs, so it is shown whole (square, no fade over its edges) and
+ * the card keeps only name, price, coupon and availability, as in the hero.
  */
 function CompactCard({
   product,
   href,
-  images,
+  cover,
   discount,
   usd,
   couponChip,
-  specLine,
-  charger,
-  soldOut,
 }: {
   product: Product;
   href: string;
-  images: string[];
+  cover: string;
   discount: number | null;
   usd: string | null;
   couponChip: string | null;
-  specLine: string | null;
-  charger: boolean;
-  soldOut: boolean;
 }) {
   return (
-    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={cn(CARD_SHELL, soldOut && SOLD_OUT)}>
+    <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={CARD_SHELL}>
       <article className="relative flex h-full flex-col">
         <div className="relative aspect-square overflow-hidden rounded-t-[2rem] bg-black/40">
-          <CardPhotos
-            images={images}
+          <CardCarousel
             href={href}
-            alt={`${product.name} reacondicionada`}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+            label={product.name}
             className="h-full"
+            dotsClassName="bottom-5"
+            slides={carouselImages(product, cover).map((src, i) => (
+              <SafeImage
+                key={src}
+                src={src}
+                alt={i === 0 ? `${product.name} reacondicionada` : ""}
+                fill
+                loading="lazy"
+                sizes="(max-width: 1024px) 50vw, (min-width: 1921px) 20vw, 380px"
+                className="object-cover"
+              />
+            ))}
           />
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
         </div>
@@ -228,7 +233,7 @@ function CompactCard({
               </p>
               <ShareButton href={href} label={product.name} className="relative z-10 -my-2 -mr-2" />
             </div>
-            <h3 className="mt-1.5 line-clamp-3 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary" title={product.name}>
+            <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary">
               <Link
                 href={href}
                 className="outline-none after:absolute after:inset-0 after:rounded-[2rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
@@ -236,12 +241,6 @@ function CompactCard({
                 {product.name}
               </Link>
             </h3>
-            {specLine ? <p className="mt-1 text-sm font-medium text-on-surface">{specLine}</p> : null}
-            {charger ? (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-primary">
-                <Icon name="check" className="text-sm" /> Cargador nuevo incluido
-              </p>
-            ) : null}
           </div>
 
           <div className="mt-auto space-y-3">
@@ -266,4 +265,98 @@ function CompactCard({
       </article>
     </SpotlightCard>
   );
+}
+
+/**
+ * Tarjeta para teléfonos, dos por fila: la foto real del equipo (no el flyer,
+ * que a este tamaño no se lee), el nombre, una línea de specs, el precio y el
+ * estado en pocas palabras. Toda la tarjeta es el enlace.
+ */
+function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate: number; couponPen: number }) {
+  const href = productPath(product.slug);
+  const inTransit = isInTransit(product);
+  const soldOut = !inTransit && product.stock <= 0;
+  const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
+  const photo = cardPhoto(product) ?? productCover(product);
+  const specLine = cardSpecLine(product);
+  const battery = batteryLabel(product);
+  const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
+  const status = inTransit
+    ? { label: "Preventa", dot: "bg-deal", text: "text-deal" }
+    : soldOut
+      ? { label: "Vendida", dot: "bg-on-surface-variant", text: "text-on-surface-variant" }
+      : { label: product.stock === 1 ? "Última unidad" : "En stock", dot: "bg-primary", text: "text-primary" };
+
+  return (
+    <article
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#070b09] transition-colors duration-150 active:border-primary/50 sm:hidden",
+        soldOut && "opacity-70",
+      )}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-white/5">
+        <CardCarousel
+          href={href}
+          label={product.name}
+          className="h-full"
+          slides={carouselImages(product, photo).map((src, i) => (
+            <SafeImage
+              key={src}
+              src={src}
+              alt={i === 0 ? `${product.name} reacondicionada` : ""}
+              fill
+              loading="lazy"
+              sizes="50vw"
+              // Flyers are square with text up to the edges: show them whole.
+              className={cn(isFlyer(src) ? "object-contain" : "object-cover", soldOut && "grayscale-[0.6]")}
+            />
+          ))}
+        />
+        {coupon ? (
+          <span className="pointer-events-none absolute z-10 left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-deal-strong px-2 py-0.5 text-[0.6875rem] font-extrabold text-white shadow-md">
+            <Icon name="deal" className="text-xs" />-{coupon.replace(/\s/g, "")}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col p-3">
+        <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-primary">
+          {product.brand}
+          <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
+        </p>
+        <h3 className="mt-1 line-clamp-2 text-[0.8125rem] font-bold leading-snug">
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-[1.25rem] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+          >
+            {product.name}
+          </Link>
+        </h3>
+        {specLine ? <p className="mt-1 line-clamp-1 text-[0.6875rem] text-on-surface-variant">{specLine}</p> : null}
+        {battery ? (
+          <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-on-surface-variant">
+            <Icon name="battery" className="text-xs text-primary" /> Batería {battery}
+          </p>
+        ) : null}
+
+        <div className="mt-auto pt-2.5">
+          <p className="font-display text-xl font-extrabold leading-none tracking-tight text-[#c8ffe9]">{formatPrice(product.price, product.currency)}</p>
+          {usd ? <p className="mt-1 text-[0.6875rem] text-on-surface-variant">o {usd}</p> : null}
+          <p className={cn("mt-1.5 flex items-center gap-1.5 text-[0.6875rem] font-semibold", status.text)}>
+            <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
+            {status.label}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Hasta 5 fotos para el carrusel de la tarjeta, empezando por `first`. */
+function carouselImages(product: Product, first: string): string[] {
+  return [first, ...product.images.filter((url) => url !== first)].slice(0, 5);
+}
+
+function isFlyer(url: string): boolean {
+  return /flyer/i.test(url);
 }

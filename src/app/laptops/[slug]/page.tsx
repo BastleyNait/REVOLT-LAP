@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
@@ -30,12 +31,12 @@ import {
   ReservationToast,
 } from "@/components/product/ReservationOffer";
 import { RichText } from "@/components/ui/RichText";
+import { formatProductDescription } from "@/lib/rich-text/product-description";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isAllowedImageHost } from "@/lib/config/image-hosts";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import { getCouponPen, getGiftPromo } from "@/lib/repositories/settings";
-import { includesNewCharger } from "@/lib/utils/card-facts";
 import { GiftNotice } from "@/components/promo/GiftNotice";
 import { SideTabStack } from "@/components/promo/SideTabStack";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
@@ -111,15 +112,13 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews, giftPromo] = await Promise.all([
+  const [related, usdRate, couponPen, reviews, gift] = await Promise.all([
     getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
     getGiftPromo(),
   ]);
-  // Solo cuando la descripción o las specs del equipo lo dicen.
-  const charger = includesNewCharger(product);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
@@ -248,19 +247,14 @@ export default async function ProductPage({ params }: PageParams) {
                 <StockStatus stock={product.stock} inTransit={inTransit} />
               </div>
 
-              {charger || giftPromo ? (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {charger ? (
-                    <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
-                      <Icon name="check" /> Incluye cargador nuevo
-                    </li>
-                  ) : null}
-                  {giftPromo ? (
-                    <li className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
-                      <Icon name="sparkles" /> Xiaomi Tag de regalo
-                    </li>
-                  ) : null}
-                </ul>
+              {/* Teléfonos: la promo va aquí (en PC está la pestañita lateral). */}
+              {gift ? (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary md:hidden">
+                  <span className="relative h-7 w-5 shrink-0">
+                    <Image src="/promo/xiaomi-tag.webp" alt="" fill sizes="20px" className="object-contain" />
+                  </span>
+                  Xiaomi Tag de regalo
+                </p>
               ) : null}
 
               {inTransit ? (
@@ -295,13 +289,17 @@ export default async function ProductPage({ params }: PageParams) {
             <section aria-labelledby="descripcion">
               <h2 id="descripcion" className="mb-4 text-2xl font-extrabold">Descripción</h2>
               {product.description ? (
-                <RichText html={product.description} />
+                <RichText html={formatProductDescription(product.description)} className="product-description" />
               ) : (
                 <p className="leading-relaxed text-on-surface-variant">{productSummary(product, 400)}</p>
               )}
               <p className="mt-5 flex gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-on-surface-variant">
                 <Icon name="shield" className="mt-0.5 shrink-0 text-lg text-primary" />
                 {siteConfig.product.softwareNote}
+              </p>
+              <p className="mt-3 flex gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-on-surface-variant">
+                <Icon name="shield" className="mt-0.5 shrink-0 text-lg text-primary" />
+                {siteConfig.product.discountNote}
               </p>
             </section>
 
@@ -355,7 +353,7 @@ export default async function ProductPage({ params }: PageParams) {
             <h2 id="relacionadas" className="text-2xl font-extrabold md:text-3xl">
               Otras laptops que te pueden interesar
             </h2>
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {related.map((item) => (
                 <li key={item.id} className="h-full">
                   <ProductCard product={item} />
