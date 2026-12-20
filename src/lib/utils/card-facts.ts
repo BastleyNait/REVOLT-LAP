@@ -44,12 +44,3 @@ export function batteryLabel(product: Pick<Product, "batteryHealth">): string | 
   const pct = value.match(/\d{1,3}/)?.[0];
   return pct ? `${pct}%` : localizeLabel(value);
 }
-
-/**
- * Foto real del equipo para las tarjetas en teléfonos: la primera imagen que
- * no es un flyer (los flyers se suben con "flyer" en el nombre). A ese tamaño
- * el flyer no se lee y todos se ven iguales; la foto sí distingue cada equipo.
- */
-export function cardPhoto(product: Pick<Product, "images">): string | null {
-  return product.images.find((url) => !/flyer/i.test(url)) ?? null;
-}
