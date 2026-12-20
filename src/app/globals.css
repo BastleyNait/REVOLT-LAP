@@ -567,59 +567,138 @@ html[data-fx="rich"] .promo-backdrop { -webkit-backdrop-filter: blur(6px); backd
 }
 
 /* ---------------- Modal de Navidad (GiftModal) ---------------- */
+/* Timeline after the card lands: shake 0.6s → lid pops 1.25s → light + Tag
+   rises 1.3s → badge 2.1s. Everything is transform/opacity. */
 .gift__grain {
   background-image: radial-gradient(rgb(255 255 255 / 0.5) 0.5px, transparent 0.5px);
   background-size: 3px 3px;
 }
-.gift__in { opacity: 0; transform: translateY(12px); }
+.gift__aurora {
+  background:
+    radial-gradient(ellipse 40% 35% at 20% 20%, rgb(18 180 128 / 0.28), transparent 70%),
+    radial-gradient(ellipse 35% 40% at 78% 62%, rgb(243 185 77 / 0.2), transparent 70%),
+    radial-gradient(ellipse 30% 30% at 55% 100%, rgb(18 180 128 / 0.18), transparent 70%);
+  animation: gift-aurora 14s ease-in-out infinite alternate;
+}
+@keyframes gift-aurora {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+}
+.gift__flake {
+  position: absolute;
+  top: -8px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.8);
+  animation-name: gift-snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes gift-snow {
+  to { transform: translate3d(var(--drift, 0), 34rem, 0); }
+}
+.gift__shimmer {
+  background: linear-gradient(100deg, #f3b94d 0%, #fff1c9 25%, #f3b94d 45%, #5ff2b8 75%, #f3b94d 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gift-shimmer 5s linear infinite;
+}
+@keyframes gift-shimmer { to { background-position: -250% 0; } }
+.gift__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: gift-shine 3.6s ease-in-out infinite 2.4s;
+}
+@keyframes gift-shine {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.gift__in { opacity: 0; transform: translateY(14px); }
 .promo-card[data-visible="true"] .gift__in {
   opacity: 1;
   transform: none;
-  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), transform 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), transform 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
 }
-.gift__wave {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 9rem;
-  height: 9rem;
-  margin: -4.5rem 0 0 -4.5rem;
+
+/* Initial (closed) state. */
+.gift__rise { opacity: 0; transform: translateY(3rem) scale(0.55); }
+.gift__rays, .gift__glow { opacity: 0; }
+.gift__badge { opacity: 0; transform: rotate(10deg) scale(0); }
+.gift__spark {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
   border-radius: 9999px;
-  border: 1px solid rgb(95 242 184 / 0.45);
-  opacity: 0;
-  animation: gift-wave 3.3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite var(--d, 0s);
-}
-@keyframes gift-wave {
-  0% { transform: scale(0.6); opacity: 0; }
-  15% { opacity: 0.9; }
-  100% { transform: scale(2.6); opacity: 0; }
-}
-.gift__float { animation: gift-float 5s ease-in-out infinite; }
-.gift__shadow { animation: gift-shadow 5s ease-in-out infinite; }
-@keyframes gift-float {
-  0%, 100% { transform: translateY(0) rotate(-6deg); }
-  50% { transform: translateY(-12px) rotate(-3deg); }
-}
-@keyframes gift-shadow {
-  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; }
-  50% { transform: translateX(-50%) scale(0.8); opacity: 0.45; }
-}
-.gift__sparkle {
-  position: absolute;
-  width: 10px;
-  height: 10px;
   background: #ffe6a8;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 6px rgb(243 199 107 / 0.9));
-  animation: gift-twinkle 3.2s ease-in-out infinite var(--d, 0s);
+  box-shadow: 0 0 10px 2px rgb(255 214 120 / 0.9);
+  opacity: 0;
 }
-@keyframes gift-twinkle {
-  0%, 100% { transform: scale(0.3) rotate(0deg); opacity: 0.2; }
-  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+.gift__rays {
+  background: repeating-conic-gradient(from 0deg, rgb(255 226 160 / 0.22) 0deg 7deg, transparent 7deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, black 10%, transparent 68%);
+  mask-image: radial-gradient(circle, black 10%, transparent 68%);
 }
+
+.promo-card[data-visible="true"] .gift__box { animation: gift-shake 0.6s ease-in-out 0.6s both; }
+.promo-card[data-visible="true"] .gift__lid { animation: gift-shake-lid 0.6s ease-in-out 0.6s, gift-lid 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) 1.25s forwards; }
+.promo-card[data-visible="true"] .gift__rays { animation: gift-fade-in 0.6s ease-out 1.3s forwards, gift-spin 26s linear 1.3s infinite; }
+.promo-card[data-visible="true"] .gift__glow { animation: gift-fade-in 0.5s ease-out 1.25s forwards; }
+.promo-card[data-visible="true"] .gift__spark { animation: gift-spark 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) 1.28s both; }
+.promo-card[data-visible="true"] .gift__rise { animation: gift-rise 1s cubic-bezier(0.3, 1.5, 0.5, 1) 1.32s forwards; }
+.promo-card[data-visible="true"] .gift__float { animation: gift-float 5s ease-in-out 2.4s infinite; }
+.promo-card[data-visible="true"] .gift__badge { animation: gift-badge 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2.1s forwards; }
+
+@keyframes gift-shake {
+  0%, 100% { transform: translateX(-50%) rotate(0); }
+  20% { transform: translateX(-50%) rotate(-4deg); }
+  40% { transform: translateX(-50%) rotate(4deg); }
+  60% { transform: translateX(-50%) rotate(-3deg); }
+  80% { transform: translateX(-50%) rotate(2deg); }
+}
+@keyframes gift-shake-lid {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: translateY(-4px) rotate(-5deg); }
+  40% { transform: translateY(-2px) rotate(5deg); }
+  60% { transform: translateY(-5px) rotate(-4deg); }
+  80% { transform: translateY(-1px) rotate(2deg); }
+}
+@keyframes gift-lid {
+  0% { transform: none; opacity: 1; }
+  100% { transform: translate(5.5rem, -9rem) rotate(38deg); opacity: 0; }
+}
+@keyframes gift-fade-in { to { opacity: 1; } }
+@keyframes gift-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes gift-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-9rem) scale(0.3); }
+}
+@keyframes gift-rise {
+  0% { opacity: 0; transform: translateY(3rem) scale(0.55); }
+  30% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(-6.8rem) scale(1); }
+}
+@keyframes gift-float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-12px) rotate(-1deg); }
+}
+@keyframes gift-badge {
+  to { opacity: 1; transform: rotate(10deg) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .gift__wave, .gift__float, .gift__shadow, .gift__sparkle { animation: none; }
-  .gift__wave { opacity: 0.35; }
+  .gift__aurora, .gift__flake, .gift__shimmer, .gift__cta::after { animation: none; }
+  .gift__flake { display: none; }
+  .promo-card[data-visible="true"] :is(.gift__box, .gift__lid, .gift__rays, .gift__glow, .gift__spark, .gift__rise, .gift__float, .gift__badge) { animation: none; }
+  .promo-card[data-visible="true"] .gift__lid { opacity: 0; }
+  .promo-card[data-visible="true"] :is(.gift__rays, .gift__glow) { opacity: 1; }
+  .promo-card[data-visible="true"] .gift__rise { opacity: 1; transform: translateY(-6.8rem); }
+  .promo-card[data-visible="true"] .gift__badge { opacity: 1; transform: rotate(10deg); }
   .gift__in, .promo-card[data-visible="true"] .gift__in { transform: none; transition: opacity 200ms linear; }
 }
 

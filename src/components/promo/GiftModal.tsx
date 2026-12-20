@@ -15,8 +15,9 @@ type Phase = "hidden" | "entering" | "open" | "leaving";
 
 /**
  * Promoción por Navidad (Xiaomi Tag de regalo), shown as a modal on the home
- * page (desktop). Drawn in code: real text and button, the Xiaomi Tag photo
- * floating over "tracking" waves, warm gold light and a few sparkles.
+ * page (desktop). Drawn in code: a gift box shakes, its lid pops off in a
+ * burst of gold light and the real Xiaomi Tag photo rises out of it, under
+ * falling snow. Clicking the box plays it again.
  *
  * Motion: the backdrop fades and blurs in while the banner rises and scales
  * from 0.94 with a soft overshoot (transform/opacity only, so it stays on the
@@ -27,6 +28,8 @@ export function GiftModal() {
   const [phase, setPhase] = useState<Phase>("hidden");
   const [loaded, setLoaded] = useState(false);
   const [due, setDue] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const [countdown, setCountdown] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
 
@@ -41,6 +44,10 @@ export function GiftModal() {
     }
     const timer = window.setTimeout(() => setDue(true), OPEN_DELAY_MS);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    setCountdown(christmasCountdown(new Date()));
   }, []);
 
   // Open when both the delay has passed and the banner is ready.
@@ -135,97 +142,64 @@ export function GiftModal() {
           data-visible={visible}
         />
 
-        {/* Card, drawn in code (no flat banner image): real text, the real
-            Xiaomi Tag photo, and CSS light/motion. */}
-        <div className="promo-card relative w-full max-w-[56rem]" data-visible={visible}>
-          <div className="gift relative grid overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#050a08] shadow-[0_40px_100px_-30px_rgb(0_0_0/0.95),0_0_0_1px_rgb(18_180_128/0.18)] md:grid-cols-[1.15fr_0.85fr]">
-            {/* Ambient light: brand green from the left, warm candle-gold behind the gift. */}
-            <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_70%_at_0%_0%,rgb(18_180_128/0.22),transparent_70%),radial-gradient(ellipse_45%_60%_at_82%_70%,rgb(243_185_77/0.16),transparent_70%)]" />
-            <span aria-hidden className="gift__grain pointer-events-none absolute inset-0 opacity-[0.07]" />
+        {/* Card drawn in code: a gift box that shakes, pops its lid and
+            releases the real Xiaomi Tag photo, under falling snow. */}
+        <div className="promo-card relative w-full max-w-[60rem]" data-visible={visible}>
+          <div className="rounded-[1.9rem] bg-[linear-gradient(135deg,rgb(243_199_107/0.55),rgb(18_180_128/0.25)_35%,rgb(255_255_255/0.06)_60%,rgb(243_199_107/0.45))] p-px shadow-[0_50px_120px_-30px_rgb(0_0_0/0.95),0_0_80px_-20px_rgb(243_185_77/0.35)]">
+            <div className="gift relative grid min-h-[32rem] overflow-hidden rounded-[calc(1.9rem-1px)] bg-[#03100b] md:grid-cols-[1.08fr_0.92fr]">
+              <span aria-hidden className="gift__aurora pointer-events-none absolute -inset-[20%]" />
+              <span aria-hidden className="gift__grain pointer-events-none absolute inset-0 opacity-[0.06]" />
+              <Snow />
 
-            {/* Copy */}
-            <div className="relative z-10 flex flex-col p-9 lg:p-11">
-              <p className="gift__in flex items-center gap-2 text-xs font-bold uppercase tracking-[0.28em] text-[#f3c76b]" style={{ "--d": "60ms" } as React.CSSProperties}>
-                <span aria-hidden className="text-base leading-none">✦</span> Navidad en REVOLT
-              </p>
+              {/* Copy */}
+              <div className="relative z-10 flex flex-col justify-center p-10 lg:p-12">
+                <p className="gift__in inline-flex w-fit items-center gap-2 rounded-full border border-[#f3c76b]/35 bg-[#f3c76b]/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#f6d48a]" style={{ "--d": "80ms" } as React.CSSProperties}>
+                  <span aria-hidden>✦</span> {countdown ?? "Navidad en REVOLT"}
+                </p>
 
-              <h2 className="gift__in mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-white lg:text-[3.1rem]" style={{ "--d": "120ms" } as React.CSSProperties}>
-                Tu laptop llega
-                <br />
-                con un{" "}
-                <span className="bg-[linear-gradient(100deg,#5ff2b8,#12b480_55%,#f3c76b)] bg-clip-text text-transparent">regalo</span>
-              </h2>
+                <h2 className="gift__in mt-6 font-display text-[2.9rem] font-extrabold leading-[0.98] tracking-tight text-white lg:text-[3.6rem]" style={{ "--d": "160ms" } as React.CSSProperties}>
+                  Esta Navidad,
+                  <br />
+                  tu laptop trae
+                  <br />
+                  <span className="gift__shimmer">un regalo</span>
+                </h2>
 
-              <p className="gift__in mt-4 max-w-[26rem] text-[1.0625rem] leading-relaxed text-white/70" style={{ "--d": "180ms" } as React.CSSProperties}>
-                Un <strong className="font-semibold text-white">Xiaomi Tag</strong> para ubicar tu laptop, mochila o llaves desde el celular.
-              </p>
+                <p className="gift__in mt-5 max-w-[25rem] text-[1.0625rem] leading-relaxed text-white/70" style={{ "--d": "240ms" } as React.CSSProperties}>
+                  Un <strong className="font-semibold text-white">Xiaomi Tag</strong> para encontrar tu laptop, mochila o llaves desde el celular. Gratis con cada compra.
+                </p>
 
-              <ul className="gift__in mt-6 space-y-2.5 text-sm text-white/80" style={{ "--d": "240ms" } as React.CSSProperties}>
-                {["Con todas las laptops, en stock y en preventa", "Gratis con cada compra, sin costo extra", "Envío gratis a todo el Perú · 6 meses de garantía"].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span aria-hidden className="mt-[0.3rem] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/20 text-[0.625rem] text-primary">✓</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
+                <ul className="gift__in mt-6 flex max-w-[27rem] flex-wrap gap-2" style={{ "--d": "320ms" } as React.CSSProperties}>
+                  {["En stock y preventa", "Sin costo extra", "Envío gratis", "6 meses de garantía"].map((item) => (
+                    <li key={item} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-white/80">
+                      <span aria-hidden className="mr-1.5 text-primary">✓</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="gift__in mt-8 flex flex-wrap items-center gap-4" style={{ "--d": "300ms" } as React.CSSProperties}>
-                <a
-                  href="/#laptops"
-                  onClick={close}
-                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-bold text-on-primary shadow-[0_10px_30px_-8px_rgb(18_180_128/0.7)] transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                >
-                  Elegir mi laptop
-                  <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-                </a>
-                <span className="text-xs text-white/45">Promoción por Navidad</span>
-              </div>
-            </div>
-
-            {/* Gift stage */}
-            <div aria-hidden className="relative min-h-[22rem] overflow-hidden">
-              <span className="gift__sparkle left-[18%] top-[16%]" style={{ "--d": "0s" } as React.CSSProperties} />
-              <span className="gift__sparkle right-[16%] top-[28%]" style={{ "--d": "1.2s" } as React.CSSProperties} />
-              <span className="gift__sparkle left-[26%] bottom-[22%]" style={{ "--d": "2.1s" } as React.CSSProperties} />
-              <span className="gift__sparkle right-[24%] bottom-[14%]" style={{ "--d": "0.7s" } as React.CSSProperties} />
-
-              <div className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2">
-                {/* "Tracking" waves */}
-                <span className="gift__wave" style={{ "--d": "0s" } as React.CSSProperties} />
-                <span className="gift__wave" style={{ "--d": "1.1s" } as React.CSSProperties} />
-                <span className="gift__wave" style={{ "--d": "2.2s" } as React.CSSProperties} />
-                <span className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(243_199_107/0.28),transparent_65%)]" />
-
-                <div className="gift__float relative h-44 w-[7.4rem]">
-                  <Image
-                    src="/promo/xiaomi-tag.webp"
-                    alt=""
-                    fill
-                    sizes="120px"
-                    priority={false}
-                    onLoad={() => setLoaded(true)}
-                    className="object-contain drop-shadow-[0_24px_30px_rgb(0_0_0/0.7)]"
-                    draggable={false}
-                  />
+                <div className="gift__in mt-8" style={{ "--d": "400ms" } as React.CSSProperties}>
+                  <a
+                    href="/#laptops"
+                    onClick={close}
+                    className="gift__cta group relative inline-flex min-h-[3.25rem] items-center gap-2.5 overflow-hidden rounded-full bg-primary px-8 text-[1.0625rem] font-bold text-on-primary shadow-[0_14px_34px_-10px_rgb(18_180_128/0.8)] transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  >
+                    Elegir mi laptop
+                    <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                  </a>
                 </div>
-                {/* Ground shadow */}
-                <span className="gift__shadow absolute -bottom-7 left-1/2 h-3 w-24 -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
               </div>
 
-              {/* Tiny "found it" chip, like the phone app would show. */}
-              <div className="gift__chip absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.06] py-2 pl-2.5 pr-4 text-xs text-white/85 backdrop-blur-md">
-                <span className="relative grid h-6 w-6 place-items-center rounded-full bg-primary/20">
-                  <span className="h-2 w-2 rounded-full bg-primary" />
-                  <span className="absolute inset-0 animate-ping rounded-full bg-primary/30 motion-reduce:animate-none" />
-                </span>
-                <span>
-                  <strong className="font-semibold text-white">Mi laptop</strong> · a 2 m
-                </span>
-              </div>
-
-              <span className="gift__ribbon absolute right-6 top-6 rotate-[8deg] rounded-full bg-[#f3c76b] px-3.5 py-1.5 text-[0.6875rem] font-extrabold uppercase tracking-[0.16em] text-[#2a1d05] shadow-[0_8px_20px_-6px_rgb(243_199_107/0.7)]">
-                Gratis
-              </span>
+              {/* Gift stage — click to open it again. */}
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden
+                onClick={() => setReplay((n) => n + 1)}
+                className="relative hidden cursor-pointer md:block"
+              >
+                <GiftBox key={replay} onImageLoad={() => setLoaded(true)} />
+              </button>
             </div>
           </div>
 
@@ -241,5 +215,109 @@ export function GiftModal() {
         </div>
       </div>
     </>
+  );
+}
+
+/** "Faltan 5 días para Navidad" (Lima time), or null outside the season. */
+function christmasCountdown(now: Date): string | null {
+  const lima = new Date(now.toLocaleString("en-US", { timeZone: "America/Lima" }));
+  const today = new Date(lima.getFullYear(), lima.getMonth(), lima.getDate());
+  const christmas = new Date(lima.getFullYear(), 11, 25);
+  const days = Math.round((christmas.getTime() - today.getTime()) / 86_400_000);
+  if (days === 0) return "¡Feliz Navidad!";
+  if (days === 1) return "Mañana es Navidad";
+  if (days > 1 && days <= 45) return `Faltan ${days} días para Navidad`;
+  return null;
+}
+
+/** Deterministic flakes (same on every render, no hydration surprises). */
+const FLAKES = Array.from({ length: 34 }, (_, i) => {
+  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return {
+    left: `${(r(1) * 100).toFixed(2)}%`,
+    size: 2 + Math.round(r(2) * 3),
+    duration: `${(7 + r(3) * 7).toFixed(2)}s`,
+    delay: `${(-r(4) * 14).toFixed(2)}s`,
+    drift: `${Math.round((r(5) - 0.5) * 60)}px`,
+    opacity: (0.25 + r(6) * 0.55).toFixed(2),
+  };
+});
+
+function Snow() {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+      {FLAKES.map((flake, i) => (
+        <span
+          key={i}
+          className="gift__flake"
+          style={
+            {
+              left: flake.left,
+              width: flake.size,
+              height: flake.size,
+              opacity: flake.opacity,
+              animationDuration: flake.duration,
+              animationDelay: flake.delay,
+              "--drift": flake.drift,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </span>
+  );
+}
+
+const BURST = Array.from({ length: 12 }, (_, i) => i * 30);
+
+function GiftBox({ onImageLoad }: { onImageLoad: () => void }) {
+  return (
+    <span className="absolute inset-0 flex items-end justify-center pb-[4.5rem]">
+      <span className="relative h-[19rem] w-[15rem]">
+        {/* Light that escapes when the lid pops. */}
+        <span className="gift__rays absolute left-1/2 top-[24%] h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <span className="gift__glow absolute left-1/2 top-[26%] h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_221_150/0.55),rgb(243_185_77/0.15)_45%,transparent_70%)]" />
+        {BURST.map((angle) => (
+          <span key={angle} className="gift__spark absolute left-1/2 top-[50%]" style={{ "--a": `${angle}deg` } as React.CSSProperties} />
+        ))}
+
+        {/* The Tag rises out of the box (it starts hidden behind the box front). */}
+        <span className="gift__rise absolute left-1/2 top-[30%] z-10 -ml-[4rem] h-[11.8rem] w-[8rem]">
+          <span className="gift__float relative block h-full w-full">
+            <Image
+              src="/promo/xiaomi-tag.webp"
+              alt=""
+              fill
+              sizes="128px"
+              onLoad={onImageLoad}
+              className="object-contain drop-shadow-[0_26px_30px_rgb(0_0_0/0.75)]"
+              draggable={false}
+            />
+          </span>
+        </span>
+
+        {/* Box */}
+        <span className="gift__box absolute bottom-0 left-1/2 z-20 h-[8.5rem] w-[11.5rem] -translate-x-1/2">
+          <span className="absolute inset-0 rounded-b-[0.9rem] rounded-t-sm bg-[linear-gradient(160deg,#18b583,#0b7a56_45%,#064a35)] shadow-[inset_0_-16px_30px_rgb(0_0_0/0.35),inset_0_2px_0_rgb(255_255_255/0.15)]" />
+          <span className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 bg-[linear-gradient(90deg,#c98d2b,#ffe08f_45%,#d99a35)]" />
+          <span className="absolute left-3 top-3 h-12 w-9 rounded-full bg-white/10 blur-[1px]" />
+        </span>
+
+        {/* Lid + bow */}
+        <span className="gift__lid absolute bottom-[8.1rem] left-1/2 z-30 h-11 w-[12.75rem] -ml-[6.375rem]">
+          <span className="absolute inset-0 rounded-[0.6rem] bg-[linear-gradient(170deg,#22c792,#0e8a61_55%,#08603f)] shadow-[0_10px_18px_-6px_rgb(0_0_0/0.6),inset_0_2px_0_rgb(255_255_255/0.2)]" />
+          <span className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 bg-[linear-gradient(90deg,#c98d2b,#ffe08f_45%,#d99a35)]" />
+          <span className="absolute -top-9 left-1/2 h-10 w-12 -translate-x-[95%] rotate-[-28deg] rounded-[50%_50%_40%_60%] border-[7px] border-[#f1bd55] bg-transparent shadow-[0_4px_10px_rgb(0_0_0/0.35)]" />
+          <span className="absolute -top-9 left-1/2 h-10 w-12 -translate-x-[5%] rotate-[28deg] rounded-[50%_50%_60%_40%] border-[7px] border-[#f1bd55] bg-transparent shadow-[0_4px_10px_rgb(0_0_0/0.35)]" />
+          <span className="absolute -top-3 left-1/2 h-5 w-5 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#ffe7a6,#d99a35)] shadow-[0_2px_6px_rgb(0_0_0/0.4)]" />
+        </span>
+
+        <span className="gift__badge absolute -right-3 top-[2%] z-40 rotate-[10deg] rounded-full bg-[linear-gradient(135deg,#ffe08f,#f3b94d)] px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#2a1d05] shadow-[0_10px_24px_-6px_rgb(243_185_77/0.8)]">
+          Gratis
+        </span>
+
+        {/* Floor shadow */}
+        <span className="absolute -bottom-3 left-1/2 h-5 w-52 -translate-x-1/2 rounded-[50%] bg-black/60 blur-md" />
+      </span>
+    </span>
   );
 }
