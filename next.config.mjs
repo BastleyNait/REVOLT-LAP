@@ -61,10 +61,15 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns,
-    // AVIF first (smallest), WebP fallback. Product photos are cached for a
-    // month on the edge since their URLs change whenever they are replaced.
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 2678400,
+    // Images are resized by our own /api/img (sharp + CDN/R2 cache), not by
+    // Vercel Image Optimization: its free monthly quota ran out and it began
+    // answering 402, which broke photos across the store.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    // Few widths = fewer variants to generate and better cache hits.
+    // Keep in sync with WIDTHS in src/app/api/img/route.ts.
+    deviceSizes: [640, 828, 1080, 1600, 2048],
+    imageSizes: [64, 96, 128, 256, 384],
   },
   async redirects() {
     return [
