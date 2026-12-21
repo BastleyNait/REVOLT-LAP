@@ -1,5 +1,5 @@
 /**
- * GET /api/img?u=<image url or /path>&w=<width>
+ * GET /api/img?u=<image url or /path>&w=<width>[&f=jpg]
  *
  * Our own image resizer (replaces Vercel Image Optimization, which is capped
  * on the free plan). Resizes with sharp to WebP and answers with a one-year
@@ -29,7 +29,6 @@ const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
 const VERSION = "v1";
 
 const CACHE_HEADERS = {
-  "Content-Type": "image/webp",
   "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
   "Content-Security-Policy": "script-src 'none'; frame-src 'none'; sandbox;",
   "X-Content-Type-Options": "nosniff",
@@ -49,11 +48,11 @@ async function readCached(key: string): Promise<Uint8Array | null> {
   }
 }
 
-async function writeCached(key: string, body: Buffer): Promise<void> {
+async function writeCached(key: string, body: Buffer, contentType: string): Promise<void> {
   if (!isR2Configured) return;
   try {
     await getR2Client().send(
-      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, Body: body, ContentType: "image/webp", CacheControl: CACHE_HEADERS["Cache-Control"] }),
+      new PutObjectCommand({ Bucket: R2_BUCKET, Key: key, Body: body, ContentType: contentType, CacheControl: CACHE_HEADERS["Cache-Control"] }),
     );
   } catch {
     // caching is best effort; the response is still served
@@ -64,13 +63,17 @@ export async function GET(request: NextRequest) {
   const src = request.nextUrl.searchParams.get("u") ?? "";
   const width = Number(request.nextUrl.searchParams.get("w"));
   if (!src || !WIDTHS.has(width)) return fail(400, "bad request");
+  // JPEG only for link previews (WhatsApp/Facebook); WebP everywhere else.
+  const jpeg = request.nextUrl.searchParams.get("f") === "jpg";
+  const contentType = jpeg ? "image/jpeg" : "image/webp";
+  const headers = { ...CACHE_HEADERS, "Content-Type": contentType };
 
   const isLocal = src.startsWith("/") && !src.startsWith("//");
   if (!isLocal && !(src.startsWith("https://") && isAllowedImageHost(src))) return fail(400, "host not allowed");
 
-  const key = `_cache/img/${VERSION}/w${width}/${createHash("sha1").update(src).digest("hex")}.webp`;
+  const key = `_cache/img/${VERSION}/w${width}/${createHash("sha1").update(src).digest("hex")}.${jpeg ? "jpg" : "webp"}`;
   const cached = await readCached(key);
-  if (cached) return new Response(cached as BodyInit, { headers: CACHE_HEADERS });
+  if (cached) return new Response(cached as BodyInit, { headers });
 
   const sourceUrl = isLocal ? new URL(src, request.nextUrl.origin) : new URL(src);
   let input: Buffer;
@@ -87,15 +90,14 @@ export async function GET(request: NextRequest) {
 
   let output: Buffer;
   try {
-    output = await sharp(input, { failOn: "none", limitInputPixels: 60_000_000 })
+    const resized = sharp(input, { failOn: "none", limitInputPixels: 60_000_000 })
       .rotate() // respect EXIF orientation from phone photos
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: QUALITY, effort: 4 })
-      .toBuffer();
+      .resize({ width, withoutEnlargement: true });
+    output = await (jpeg ? resized.jpeg({ quality: 80, mozjpeg: true }) : resized.webp({ quality: QUALITY, effort: 4 })).toBuffer();
   } catch {
     return fail(415, "not an image");
   }
 
-  await writeCached(key, output);
-  return new Response(output as BodyInit, { headers: CACHE_HEADERS });
+  await writeCached(key, output, contentType);
+  return new Response(output as BodyInit, { headers });
 }

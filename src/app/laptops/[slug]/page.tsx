@@ -60,11 +60,11 @@ export async function generateStaticParams() {
 /** Width of the link-preview image: a size the optimizer allows, light enough for WhatsApp. */
 const OG_IMAGE_WIDTH = 1080;
 
-/** Absolute URL of a product photo resized to OG_IMAGE_WIDTH by Next's image optimizer. */
+/** Absolute URL of a product photo resized to OG_IMAGE_WIDTH by /api/img, as JPEG (safest for WhatsApp/Facebook previews). */
 function ogImageUrl(src: string): string {
   // Hosts the optimizer doesn't accept are linked as they are.
   if (!isAllowedImageHost(src)) return absoluteUrl(src);
-  return absoluteUrl(`/_next/image?url=${encodeURIComponent(src)}&w=${OG_IMAGE_WIDTH}&q=75`);
+  return absoluteUrl(`/api/img?u=${encodeURIComponent(src)}&w=${OG_IMAGE_WIDTH}&f=jpg`);
 }
 
 export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
