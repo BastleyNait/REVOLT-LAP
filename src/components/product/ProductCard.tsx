@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils/cn";
 import { CardLightRays } from "./CardLightRays";
 import { ShareButton } from "./ShareButton";
 import { CardCarousel } from "./CardCarousel";
-import { batteryLabel, cardSpecLine } from "@/lib/utils/card-facts";
+import { cardSpecLine } from "@/lib/utils/card-facts";
 
 /**
  * Frosted-glass catalogue card inside a React Bits SpotlightCard (a brand-green
@@ -279,7 +279,6 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
   const photo = productCover(product);
   const specLine = cardSpecLine(product);
-  const battery = batteryLabel(product);
   const coupon = inTransit && product.currency === "PEN" ? formatPrice(couponPen, "PEN") : null;
   const status = inTransit
     ? { label: "Preventa", dot: "bg-deal", text: "text-deal" }
@@ -333,11 +332,6 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
           </Link>
         </h3>
         {specLine ? <p className="mt-1 line-clamp-1 text-[0.6875rem] text-on-surface-variant">{specLine}</p> : null}
-        {battery ? (
-          <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-on-surface-variant">
-            <Icon name="battery" className="text-xs text-primary" /> Batería {battery}
-          </p>
-        ) : null}
 
         <div className="mt-auto pt-2.5">
           <p className="font-display text-xl font-extrabold leading-none tracking-tight text-[#c8ffe9]">{formatPrice(product.price, product.currency)}</p>
