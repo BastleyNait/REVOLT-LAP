@@ -1,5 +1,6 @@
 "use client";
 
+import "./reveal.css";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useScrollProgress, type ScrollMode } from "./scroll-fx";
 
@@ -37,7 +38,15 @@ export function Scene({
   );
 }
 
-export function Reveal({ className, children, as: Tag = "div" }: { className?: string; children: ReactNode; as?: "div" | "ul" | "ol" }) {
+export function Reveal({
+  className,
+  children,
+  as: Tag = "div",
+}: {
+  className?: string;
+  children: ReactNode;
+  as?: "div" | "ul" | "ol" | "li";
+}) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;

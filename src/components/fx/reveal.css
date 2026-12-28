@@ -1,0 +1,19 @@
+/*
+ * <Reveal>: children with .rv-i rise in (staggered by --k) once the block
+ * enters the viewport. Only hidden when JS runs (html[data-fx] is set by the
+ * head script), so without JS everything is visible.
+ */
+html[data-fx] .rv .rv-i {
+  opacity: 0; transform: translateY(26px) scale(0.98);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--k, 0) * 80ms);
+}
+html[data-fx] .rv.is-in .rv-i { opacity: 1; transform: none; }
+/* Variants: from the left / right. */
+html[data-fx] .rv .rv-i.rv-l { transform: translateX(-36px); }
+html[data-fx] .rv .rv-i.rv-r { transform: translateX(36px); }
+html[data-fx] .rv.is-in .rv-i.rv-l, html[data-fx] .rv.is-in .rv-i.rv-r { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-fx] .rv .rv-i { opacity: 1; transform: none; transition: none; }
+}

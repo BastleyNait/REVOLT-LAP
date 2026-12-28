@@ -14,14 +14,6 @@
 }
 .ab-eyebrow::before { content: ""; width: 1.75rem; height: 2px; border-radius: 2px; background: currentColor; }
 
-/* Reveal. */
-html[data-fx] .rv .rv-i {
-  opacity: 0; transform: translateY(26px) scale(0.98);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--k, 0) * 80ms);
-}
-html[data-fx] .rv.is-in .rv-i { opacity: 1; transform: none; }
-
 /* ───────────── Hero: text + parallax photo columns ───────────── */
 
 .ab-hero { --p: 0.5; position: relative; display: grid; gap: 2.5rem; align-items: center; }
@@ -206,7 +198,7 @@ html[data-fx] .rv.is-in .ab-check { animation: ab-flash 1.2s ease calc(250ms + v
 @media (prefers-reduced-motion: reduce) {
   .ab-hero__copy > *, .ab-col__img, .ab-badge, .rv .ab-check { animation: none !important; }
   .ab-col { transform: none !important; }
-  html[data-fx] .rv .rv-i, html[data-fx] .rv .ab-check__ok { opacity: 1; transform: none; scale: 1; transition: none; }
+  html[data-fx] .rv .ab-check__ok { scale: 1; transition: none; }
   .ab-time__line span { transform: none; }
   .ab-stage__node { --lit: 1; }
 }
