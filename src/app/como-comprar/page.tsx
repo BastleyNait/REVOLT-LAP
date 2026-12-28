@@ -7,7 +7,16 @@ import { buttonClasses } from "@/components/ui/Button";
 import { Icon, WhatsappIcon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
-import { PurchaseGuarantees, PurchaseSteps } from "@/components/home/HowToBuy";
+import { PurchaseGuarantees } from "@/components/home/HowToBuy";
+import { PurchaseJourney, type JourneyProduct } from "@/components/purchase/PurchaseJourney";
+import { getProducts } from "@/lib/repositories/products";
+import { availability, type Product } from "@/lib/types/product";
+import { formatPrice } from "@/lib/utils/format";
+import "@/components/purchase/purchase.css";
+
+// Regenerated on demand when the inventory changes (admin saves revalidate the
+// whole layout); this is only a daily safety net.
+export const revalidate = 86400;
 
 const page = siteConfig.home.purchasePage;
 /** Payment and shipping questions (the first ones of the home FAQ). */
@@ -33,9 +42,30 @@ export const metadata: Metadata = {
  * (revolt-laptops.com/como-comprar); the home and product pages only describe
  * the steps, without amounts.
  */
-export default function PurchasePage() {
+/** A laptop in stock, priced in soles, for the example chat (real photos, not the flyer). */
+function exampleProduct(products: Product[]): JourneyProduct | null {
+  const product = products.find((p) => availability(p) === "in-stock" && p.currency !== "USD" && p.images.length > 2);
+  if (!product) return null;
+  const real = product.images.filter((src, i) => i > 0 && !/flyer/i.test(src));
+  return {
+    name: product.name,
+    photo: real[0] ?? product.images[0],
+    thumbs: real.length > 3 ? real.slice(1, 4) : real.slice(0, 3),
+    price: formatPrice(product.price, product.currency),
+    priceValue: product.price,
+  };
+}
+
+export default async function PurchasePage() {
+  const products = await getProducts().catch(() => []);
+  const example = exampleProduct(products);
+  const { depositPen, balanceHours, methods } = siteConfig.payment;
+  const deposit = formatPrice(depositPen);
+  const balance = example ? formatPrice(example.priceValue - depositPen) : null;
+  const carrier = siteConfig.shipping.carrier;
+
   return (
-    <main className="relative flex-1">
+    <main className="relative flex-1 overflow-x-clip">
       <JsonLd
         data={[
           {
@@ -56,29 +86,78 @@ export default function PurchasePage() {
       />
 
       <div className="mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-16 px-4 pb-20 pt-12 md:space-y-20 md:px-8 md:pb-28 md:pt-20">
-        <header className="max-w-3xl">
-          <p className="flex items-center gap-2 text-sm font-semibold text-on-surface-variant">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Envíos a todo el {siteConfig.business.countryName} por {siteConfig.shipping.carrier}
-          </p>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">{page.title}</h1>
-          <p className="mt-6 text-xl leading-relaxed text-on-surface-variant">{page.intro}</p>
+        <header className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+          <div>
+            <p className="pj-eyebrow">Envíos a todo el {siteConfig.business.countryName} por {carrier}</p>
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.02] tracking-tight md:text-6xl wide:text-[5rem]">
+              Cómo comprar si <span className="pj-grad">no estás en Arequipa</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl wide:max-w-[44rem] wide:text-[1.4rem]">{page.intro}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="#paso-a-paso" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
+                Ver el paso a paso <Icon name="arrow" />
+              </a>
+              <WhatsappLink
+                href={generalWhatsappUrl()}
+                source="como_comprar_hero"
+                className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 text-sm font-bold text-white transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/10"
+              >
+                <WhatsappIcon className="text-lg" /> Escríbenos
+              </WhatsappLink>
+            </div>
+          </div>
+
+          <div className="pc-card" aria-label="Tu compra en números">
+            <p className="pc-card__label">Para separar tu laptop</p>
+            <p className="pc-big">
+              <b>{deposit}</b>
+              <span>de adelanto. No es un pago extra: se descuenta del precio.</span>
+            </p>
+            <div aria-hidden className="pc-bar">
+              <span className="pc-bar__dep">Adelanto</span>
+              <span className="pc-bar__rest">Saldo: cuando ya viste tu laptop embalada</span>
+            </div>
+            <p className="pc-bar__note">El saldo lo pagas con la guía de envío a tu nombre en la mano.</p>
+            <ul className="pc-facts">
+              <li>
+                <b>{balanceHours} h</b>
+                <span>para pagar el saldo desde la guía</span>
+              </li>
+              <li>
+                <b>{siteConfig.warranty.months} meses</b>
+                <span>de garantía</span>
+              </li>
+              <li>
+                <b>Boleta</b>
+                <span>electrónica al completar el pago</span>
+              </li>
+            </ul>
+          </div>
         </header>
 
-        <section aria-labelledby="pasos" className="glass rounded-[2rem] p-6 md:p-10">
-          <h2 id="pasos" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
-            Paso a paso
-          </h2>
-          <PurchaseSteps className="mt-8" />
+        <PurchaseJourney
+          steps={siteConfig.home.steps}
+          product={example}
+          deposit={deposit}
+          balance={balance}
+          balanceHours={balanceHours}
+          methods={methods}
+          carrier={carrier}
+        />
 
-          <ul className="mt-10 grid gap-3 border-t border-white/10 pt-8 sm:grid-cols-2">
-            {page.details.map((item) => (
-              <li key={item.title} className="flex gap-3 rounded-2xl border border-primary/25 bg-primary/[0.06] p-4">
-                <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
-                <div>
-                  <p className="font-bold">{item.title}</p>
-                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-on-surface-variant">{item.body}</p>
-                </div>
+        <section aria-labelledby="detalles" className="space-y-6">
+          <h2 id="detalles" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
+            Montos y plazos, <span className="pj-grad">claros</span>
+          </h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {page.details.map((item, i) => (
+              <li key={item.title} className="pc-detail">
+                <span aria-hidden className="pc-detail__bg">0{i + 1}</span>
+                <span className="pc-detail__icon">
+                  <Icon name={item.icon} />
+                </span>
+                <p className="mt-4 text-lg font-bold">{item.title}</p>
+                <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-on-surface-variant">{item.body}</p>
               </li>
             ))}
           </ul>
