@@ -166,7 +166,7 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
 
 /**
  * Cambios rápidos desde la lista del inventario: mostrar/ocultar, destacar,
- * ajustar stock o marcar vendida, sin abrir el formulario completo.
+ * ajustar stock o precio, o marcar vendida, sin abrir el formulario completo.
  */
 export async function quickProductAction(formData: FormData): Promise<void> {
   if (!(await isAuthed())) redirect("/admin/login?redirect=/admin");
@@ -186,6 +186,11 @@ export async function quickProductAction(formData: FormData): Promise<void> {
     ({ slug } = await patchProduct(id, { is_featured: !current }));
   } else if (op === "stock" && Number.isInteger(stock) && stock >= 0 && stock <= 999) {
     ({ slug } = await patchProduct(id, { stock }));
+  } else if (op === "price") {
+    // "1,750" o "1750.50": se aceptan comas de miles y punto decimal.
+    const price = Number(String(formData.get("price") ?? "").replace(/[,\s]/g, ""));
+    if (!Number.isFinite(price) || price <= 0 || price > 1_000_000) return;
+    ({ slug } = await patchProduct(id, { price: Math.round(price * 100) / 100 }));
   } else {
     return;
   }
