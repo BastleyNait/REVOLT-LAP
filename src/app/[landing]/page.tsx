@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon, WhatsappIcon } from "@/components/ui/Icon";
 import { buttonClasses } from "@/components/ui/Button";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
+import { SecondLifeSections } from "@/components/landing/SecondLifeSections";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -69,7 +70,8 @@ export default async function LandingPage({ params }: PageParams) {
   const data = await load(slug);
   if (!data) notFound();
   // Mismas laptops y mismo orden que el catálogo de la portada.
-  const { landing, all: products } = data;
+  const { landing, all: products, minPrice } = data;
+  const animated = landing.experience === "second-life";
   const related = landing.related.map(landingBySlug).filter((item) => item !== undefined);
   // The landing's own questions first, then the store's trust questions (safe
   // purchase, warranty, receipt, shipping), without repeats.
@@ -77,7 +79,7 @@ export default async function LandingPage({ params }: PageParams) {
   const faq = [...landing.faq, ...siteConfig.home.faq.slice(0, 6).filter((item) => !seen.has(item.question))];
 
   return (
-    <main className="relative flex-1">
+    <main className={animated ? "relative flex-1 overflow-x-clip" : "relative flex-1"}>
       <JsonLd
         data={[
           breadcrumbJsonLd([
@@ -91,48 +93,52 @@ export default async function LandingPage({ params }: PageParams) {
       />
 
       <div className="mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-20 px-4 pb-20 pt-8 md:space-y-28 md:px-8 md:pb-28 md:pt-12">
-        <header className="relative">
-          {/* Soft green glow behind the title, echoing the home hero. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-24 -top-24 -z-10 h-[28rem] w-[min(48rem,100vw)] bg-[radial-gradient(ellipse_at_30%_40%,rgb(0_106_78/0.32)_0%,rgb(0_60_44/0.12)_45%,transparent_72%)]"
-          />
-          <nav aria-label="Ruta de navegación" className="text-sm text-on-surface-variant">
-            <ol className="flex flex-wrap items-center gap-1.5">
-              <li><Link href="/" className="transition-colors hover:text-on-background">Inicio</Link></li>
-              <li aria-hidden><Icon name="chevron-right" className="text-base" /></li>
-              <li><Link href="/laptops" className="transition-colors hover:text-on-background">Laptops</Link></li>
-              <li aria-hidden><Icon name="chevron-right" className="text-base" /></li>
-              <li aria-current="page" className="font-semibold text-on-background">{landing.h1}</li>
-            </ol>
-          </nav>
+        {animated ? (
+          <SecondLifeSections landing={landing} products={products} minPrice={minPrice} />
+        ) : (
+          <header className="relative">
+            {/* Soft green glow behind the title, echoing the home hero. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -left-24 -top-24 -z-10 h-[28rem] w-[min(48rem,100vw)] bg-[radial-gradient(ellipse_at_30%_40%,rgb(0_106_78/0.32)_0%,rgb(0_60_44/0.12)_45%,transparent_72%)]"
+            />
+            <nav aria-label="Ruta de navegación" className="text-sm text-on-surface-variant">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li><Link href="/" className="transition-colors hover:text-on-background">Inicio</Link></li>
+                <li aria-hidden><Icon name="chevron-right" className="text-base" /></li>
+                <li><Link href="/laptops" className="transition-colors hover:text-on-background">Laptops</Link></li>
+                <li aria-hidden><Icon name="chevron-right" className="text-base" /></li>
+                <li aria-current="page" className="font-semibold text-on-background">{landing.h1}</li>
+              </ol>
+            </nav>
 
-          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">{landing.h1}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-on-surface-variant md:text-xl">
-            {landing.lead ?? landing.intro[0]}
-          </p>
+            <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">{landing.h1}</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-on-surface-variant md:text-xl">
+              {landing.lead ?? landing.intro[0]}
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
-              Ver catálogo <Icon name="arrow" />
-            </Link>
-            <WhatsappLink
-              href={generalWhatsappUrl(`Hola REVOLT, estoy buscando ${landing.h1.toLowerCase()}.`)}
-              source={`landing_${landing.slug}_hero`}
-              className="fx-panel inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-8 text-sm font-bold text-white backdrop-blur-md transition-[transform,background-color,border-color] duration-150 ease-out-strong hover:border-white/30 hover:bg-white/10 active:scale-[0.97]"
-            >
-              <WhatsappIcon className="text-lg" /> WhatsApp
-            </WhatsappLink>
-            <Link
-              href={siteConfig.home.purchasePage.path}
-              className="inline-flex min-h-11 items-center gap-2 px-2 text-[0.9375rem] font-semibold text-white underline decoration-primary/60 underline-offset-4 transition-colors duration-150 hover:text-primary"
-            >
-              <Icon name="shield" className="text-lg text-primary" /> {siteConfig.home.hero.safeLink}
-            </Link>
-          </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
+                Ver catálogo <Icon name="arrow" />
+              </Link>
+              <WhatsappLink
+                href={generalWhatsappUrl(`Hola REVOLT, estoy buscando ${landing.h1.toLowerCase()}.`)}
+                source={`landing_${landing.slug}_hero`}
+                className="fx-panel inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-8 text-sm font-bold text-white backdrop-blur-md transition-[transform,background-color,border-color] duration-150 ease-out-strong hover:border-white/30 hover:bg-white/10 active:scale-[0.97]"
+              >
+                <WhatsappIcon className="text-lg" /> WhatsApp
+              </WhatsappLink>
+              <Link
+                href={siteConfig.home.purchasePage.path}
+                className="inline-flex min-h-11 items-center gap-2 px-2 text-[0.9375rem] font-semibold text-white underline decoration-primary/60 underline-offset-4 transition-colors duration-150 hover:text-primary"
+              >
+                <Icon name="shield" className="text-lg text-primary" /> {siteConfig.home.hero.safeLink}
+              </Link>
+            </div>
 
-          <TrustBar className="mt-8 w-fit max-w-full" />
-        </header>
+            <TrustBar className="mt-8 w-fit max-w-full" />
+          </header>
+        )}
 
         <Catalog
           products={products}
