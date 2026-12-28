@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 import { siteConfig } from "@/lib/config/site";
-import { DELIVERED_TOTAL, isLocalDelivery, realShipments, shippedCities, SHIPPING_ORIGIN, TRANSPORT_LABEL, type RealShipment } from "@/lib/config/shipments";
+import { COVERAGE_CITIES, isLocalDelivery, realShipments, SHIPPING_ORIGIN, TRANSPORT_LABEL, type RealShipment } from "@/lib/config/shipments";
 import { getPublicReviews, type PublicReview } from "@/lib/repositories/reviews";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
 import { breadcrumbJsonLd } from "@/lib/seo/structured-data";
@@ -51,7 +51,9 @@ function reviewFor(shipment: RealShipment, reviews: PublicReview[]): PublicRevie
 export default async function RealShipmentsPage() {
   const reviews = await getPublicReviews(50);
   const shipments = [...realShipments].sort((a, b) => b.date.localeCompare(a.date));
-  const cities = shippedCities.length;
+  const { carrier, transitDays } = siteConfig.shipping;
+  const transit = `${transitDays.min} a ${transitDays.max} días hábiles`;
+  const steps = siteConfig.home.steps;
 
   return (
     <main className="relative flex-1">
@@ -73,33 +75,29 @@ export default async function RealShipmentsPage() {
               </ol>
             </nav>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary">
-              <Icon name="truck" className="text-base" /> Envíos reales
+              <Icon name="truck" className="text-base" /> Envíos a todo el Perú
             </p>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-              Laptops que ya llegaron <span className="text-primary">a sus dueños</span>
+              Tu laptop llega <span className="text-primary">a cualquier ciudad del Perú</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl">
-              Algunos de nuestros envíos y entregas, con fotos reales —y los datos personales ocultos— y la opinión de quien recibió
-              su laptop. Así trabajamos con cada cliente, en {SHIPPING_ORIGIN.city} o en cualquier ciudad del Perú.
+              Salimos desde {SHIPPING_ORIGIN.city} con {carrier}, a Lima o a provincia. Antes de pagar el saldo ves tu laptop embalada
+              y la guía a tu nombre. Abajo, envíos reales con fotos y la opinión de quien la recibió.
             </p>
 
-            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-5">
-              <div>
-                <dt className="text-sm font-semibold text-on-surface-variant">Laptops entregadas</dt>
-                <dd className="font-display text-4xl font-extrabold text-primary">{DELIVERED_TOTAL}+</dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold text-on-surface-variant">Ciudades</dt>
-                <dd className="font-display text-4xl font-extrabold text-primary">{cities}</dd>
-              </div>
-              {reviews.count ? (
-                <div>
-                  <dt className="text-sm font-semibold text-on-surface-variant">Opiniones</dt>
-                  <dd className="flex items-center gap-2 font-display text-4xl font-extrabold text-primary">
-                    {reviews.average.toFixed(1)} <Stars value={reviews.average} size="sm" />
-                  </dd>
+            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { label: "A Lima", value: `${transitDays.min}–${transitDays.max} días`, hint: "hábiles" },
+                { label: "Envío", value: siteConfig.shipping.free ? "Gratis" : carrier, hint: siteConfig.shipping.free ? "al completar la compra" : "a todo el Perú" },
+                { label: "Garantía", value: `${siteConfig.warranty.months} meses`, hint: "ante fallas" },
+                ...(reviews.count ? [{ label: "Opiniones", value: reviews.average.toFixed(1), hint: `de ${reviews.count} clientes` }] : []),
+              ].map((item) => (
+                <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{item.label}</dt>
+                  <dd className="mt-1 font-display text-2xl font-extrabold leading-none text-primary">{item.value}</dd>
+                  <dd className="mt-1 text-xs text-on-surface-variant">{item.hint}</dd>
                 </div>
-              ) : null}
+              ))}
             </dl>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -116,15 +114,62 @@ export default async function RealShipmentsPage() {
             </div>
           </div>
 
-          <ShipmentsMap shipments={realShipments} className="mx-auto w-full max-w-[30rem]" />
+          <figure className="mx-auto w-full max-w-[30rem]">
+            <ShipmentsMap shipments={realShipments} coverage={COVERAGE_CITIES} highlightNote={transit} className="w-full" />
+            <figcaption className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-primary" /> Envíos con fotos (abajo)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-[#5ff2b8] bg-[#0b2a20]" /> Algunas ciudades con agencia {carrier}
+              </span>
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* How it travels */}
+        <section aria-labelledby="como-llega" className="space-y-8">
+          <div className="max-w-2xl">
+            <h2 id="como-llega" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
+              Así viaja tu laptop <span className="text-primary">hasta tu ciudad</span>
+            </h2>
+            <p className="mt-3 text-lg text-on-surface-variant">
+              Igual para Lima que para provincia: tú ves cada paso y pagas el saldo cuando ya está enviada a tu nombre.
+            </p>
+          </div>
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step, i) => (
+              <li key={step.title} className="glass relative rounded-[1.6rem] p-6">
+                <span className="absolute right-5 top-4 font-display text-5xl font-extrabold text-white/[0.06]">{i + 1}</span>
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/15 text-xl text-primary">
+                  <Icon name={step.icon} />
+                </span>
+                <h3 className="mt-4 text-lg font-bold">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
+            <Icon name="pin" className="text-base text-primary" />
+            A Lima llega en {transit}; a la mayoría de ciudades, en un plazo similar. ¿Tu ciudad no aparece en el mapa?{" "}
+            <WhatsappLink
+              href={generalWhatsappUrl("Hola REVOLT, ¿hacen envíos a mi ciudad? Estoy en ")}
+              source="nuestros_envios_ciudad"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              Pregúntanos
+            </WhatsappLink>
+          </p>
         </section>
 
         {/* One story per shipment */}
         <section aria-labelledby="envios-title" className="space-y-8">
           <h2 id="envios-title" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
-            Algunos de nuestros envíos
+            Envíos reales, <span className="text-primary">con fotos</span>
           </h2>
-          <p className="-mt-4 max-w-2xl text-lg text-on-surface-variant">Una muestra de las laptops que ya entregamos, paso a paso.</p>
+          <p className="-mt-4 max-w-2xl text-lg text-on-surface-variant">
+            Una muestra de laptops que ya entregamos: fotos reales (con los datos personales ocultos) y la opinión de quien la recibió.
+          </p>
           <ul className="space-y-8">
             {shipments.map((s) => {
               const review = reviewFor(s, reviews.items);

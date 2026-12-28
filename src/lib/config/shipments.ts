@@ -107,3 +107,42 @@ export const isLocalDelivery = (s: RealShipment) => s.city === SHIPPING_ORIGIN.c
 
 /** Distinct destination cities. */
 export const shippedCities = Array.from(new Set(realShipments.map((s) => s.city)));
+
+/**
+ * Cobertura (mapa de /nuestros-envios): algunas ciudades con agencia Shalom a
+ * las que se puede enviar. NO son envíos hechos: se dibujan aparte, más
+ * tenues, con su propia leyenda. Quita o agrega ciudades según la cobertura
+ * real de Shalom. `highlight` muestra el nombre y el plazo en el mapa.
+ */
+export interface CoverageCity {
+  city: string;
+  coords: readonly [number, number];
+  highlight?: boolean;
+  labelSide?: "left" | "right";
+}
+
+export const COVERAGE_CITIES: CoverageCity[] = [
+  { city: "Lima", coords: [-77.0428, -12.0464], highlight: true, labelSide: "left" },
+  { city: "Tumbes", coords: [-80.451, -3.5669] },
+  { city: "Piura", coords: [-80.6328, -5.1945] },
+  { city: "Chiclayo", coords: [-79.8407, -6.7714] },
+  { city: "Trujillo", coords: [-79.0288, -8.1091] },
+  { city: "Chimbote", coords: [-78.5936, -9.0745] },
+  { city: "Cajamarca", coords: [-78.5003, -7.1638] },
+  { city: "Chachapoyas", coords: [-77.869, -6.2317] },
+  { city: "Tarapoto", coords: [-76.3647, -6.4825] },
+  { city: "Huaraz", coords: [-77.5278, -9.5278] },
+  { city: "Huánuco", coords: [-76.2422, -9.9306] },
+  { city: "Pucallpa", coords: [-74.5539, -8.3791] },
+  { city: "Huancayo", coords: [-75.2049, -12.0651] },
+  { city: "Huancavelica", coords: [-74.9764, -12.7861] },
+  { city: "Ica", coords: [-75.7286, -14.0678] },
+  { city: "Ayacucho", coords: [-74.2236, -13.1588] },
+  { city: "Abancay", coords: [-72.8814, -13.6339] },
+  { city: "Cusco", coords: [-71.9675, -13.532] },
+  { city: "Puerto Maldonado", coords: [-69.1891, -12.5933] },
+  { city: "Juliaca", coords: [-70.1333, -15.5] },
+  { city: "Puno", coords: [-70.0199, -15.8402] },
+  { city: "Moquegua", coords: [-70.9353, -17.1956] },
+  { city: "Tacna", coords: [-70.2486, -18.0066] },
+];
