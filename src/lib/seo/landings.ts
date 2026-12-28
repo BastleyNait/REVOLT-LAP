@@ -32,6 +32,8 @@ export interface Landing {
   /** Related landings for internal links. */
   related: string[];
   keywords: string[];
+  /** Animated header instead of the plain one (see components/landing). */
+  experience?: "second-life";
 }
 
 const byPrice = (products: Product[]) => [...products].sort((a, b) => a.price - b.price);
@@ -227,6 +229,7 @@ export const landings: Landing[] = [
   },
   {
     slug: "laptops-de-segunda",
+    experience: "second-life",
     label: "Laptops de segunda",
     title: "Laptops de Segunda y Seminuevas en Perú | REVOLT",
     description:
