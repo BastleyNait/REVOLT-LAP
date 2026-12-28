@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { Product } from "@/lib/types/product";
 import { availability, isInTransit, productCover } from "@/lib/types/product";
@@ -342,7 +342,7 @@ function Row({ product }: { product: Product }) {
 
       <div className="flex items-center justify-between gap-4 md:justify-end">
         <div className="text-right">
-          <p className="font-display-lg text-xl font-black tracking-tight">{formatPrice(product.price, product.currency)}</p>
+          <PriceEditor product={product} />
           <StockEditor product={product} />
         </div>
       </div>
@@ -440,5 +440,72 @@ function StockEditor({ product }: { product: Product }) {
         </PendingButton>
       </QuickForm>
     </div>
+  );
+}
+
+/** Precio editable en la misma fila: clic → campo; Enter guarda, Esc cancela. */
+function PriceEditor({ product }: { product: Product }) {
+  const [editing, setEditing] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editing) inputRef.current?.select();
+  }, [editing]);
+
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        title="Cambiar precio"
+        aria-label={`Cambiar precio de ${product.name}`}
+        className="group inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 font-display-lg text-xl font-black tracking-tight transition-colors hover:bg-white/10"
+      >
+        {formatPrice(product.price, product.currency)}
+        <span aria-hidden className="text-sm font-normal text-on-surface-variant opacity-60 group-hover:opacity-100">✎</span>
+      </button>
+    );
+  }
+
+  return (
+    <QuickForm id={product.id} op="price">
+      <PriceField product={product} inputRef={inputRef} onDone={() => setEditing(false)} />
+    </QuickForm>
+  );
+}
+
+function PriceField({ product, inputRef, onDone }: { product: Product; inputRef: React.RefObject<HTMLInputElement | null>; onDone: () => void }) {
+  const { pending } = useFormStatus();
+  const wasPending = useRef(false);
+
+  // Cierra el campo cuando termina de guardar.
+  useEffect(() => {
+    if (wasPending.current && !pending) onDone();
+    wasPending.current = pending;
+  }, [pending, onDone]);
+
+  return (
+    <span className="flex items-center justify-end gap-1">
+      <span className="text-sm font-bold text-on-surface-variant">{product.currency === "USD" ? "$" : "S/"}</span>
+      <input
+        ref={inputRef}
+        name="price"
+        type="text"
+        inputMode="decimal"
+        defaultValue={String(product.price)}
+        disabled={pending}
+        aria-label={`Nuevo precio de ${product.name}`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onDone();
+        }}
+        className="w-24 rounded-lg border border-primary/60 bg-black/40 px-2 py-1 text-right font-display-lg text-lg font-black text-on-background outline-none focus:ring-2 focus:ring-primary/50"
+      />
+      <button type="submit" disabled={pending} title="Guardar precio" aria-label="Guardar precio" className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-bold text-on-primary disabled:opacity-50">
+        {pending ? "…" : "✓"}
+      </button>
+      <button type="button" onClick={onDone} disabled={pending} title="Cancelar" aria-label="Cancelar" className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-sm hover:border-white/40">
+        ✕
+      </button>
+    </span>
   );
 }

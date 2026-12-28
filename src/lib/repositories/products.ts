@@ -202,10 +202,10 @@ export async function markProductSoldOut(id: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Quick edits from the admin list (visible, featured, stock) without the full form. */
+/** Quick edits from the admin list (visible, featured, stock, price) without the full form. */
 export async function patchProduct(
   id: string,
-  patch: Partial<{ is_active: boolean; is_featured: boolean; stock: number }>,
+  patch: Partial<{ is_active: boolean; is_featured: boolean; stock: number; price: number }>,
 ): Promise<{ slug: string }> {
   const supabase = getAdminClient();
   const { data, error } = await supabase
