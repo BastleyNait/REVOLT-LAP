@@ -34,6 +34,12 @@ export interface Landing {
   keywords: string[];
   /** Animated header instead of the plain one (see components/landing). */
   experience?: "second-life";
+  /**
+   * "Segunda vida": the laptop whose photos tell the story (its slug) and
+   * which photo goes with each of the 5 steps (0 = first real photo, the flyer
+   * doesn't count). If that laptop is deleted, another one is used.
+   */
+  story?: { slug: string; photos: number[] };
 }
 
 const byPrice = (products: Product[]) => [...products].sort((a, b) => a.price - b.price);
@@ -230,6 +236,8 @@ export const landings: Landing[] = [
   {
     slug: "laptops-de-segunda",
     experience: "second-life",
+    // 0 abierta en modo carpa · 1 tapa · 2 teclado · 3 base · 4 lado izq. · 5 lado der. (puertos)
+    story: { slug: "laptop-lenovo-convertible-en-tablet-pantalla-tactil-16gb-ram-28621590", photos: [1, 3, 2, 5, 0] },
     label: "Laptops de segunda",
     title: "Laptops de Segunda y Seminuevas en Perú | REVOLT",
     description:
