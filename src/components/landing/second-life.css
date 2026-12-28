@@ -527,3 +527,15 @@
   .sl-row { transform: none; }
   .sl-row__track { overflow-x: auto; }
 }
+
+/*
+ * Lite tier (phones and modest PCs, see utils/fx.ts): no 3D projection, which
+ * is what costs the most to composite on every scroll frame. Same look, flat.
+ */
+html:not([data-fx="rich"]) .sl-stack {
+  transform: translate3d(0, calc(var(--p) * -14vh), 0) rotate(-2deg);
+}
+html:not([data-fx="rich"]) .sl-floor { perspective: none; }
+html:not([data-fx="rich"]) .sl-floor__grid { transform: none; background-size: 56px 40px; }
+html:not([data-fx="rich"]) .sl-device__frame { transform: scale(calc(0.94 + var(--p) * 0.06)); }
+html:not([data-fx="rich"]) .sl-dust span:nth-child(2n) { display: none; }
