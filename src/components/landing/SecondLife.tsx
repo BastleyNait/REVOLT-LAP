@@ -252,12 +252,13 @@ const BRANDS = ["Lenovo ThinkPad", "Dell Latitude", "HP EliteBook", "Lenovo Yoga
 
 export function SecondLifeStory({
   steps,
-  photo,
+  photos,
   photoAlt,
   warranty,
 }: {
   steps: SecondLifeStep[];
-  photo: string;
+  /** One per step (the last one repeats if there are fewer). */
+  photos: string[];
   photoAlt: string;
   warranty: string;
 }) {
@@ -310,8 +311,15 @@ export function SecondLifeStory({
           <div aria-hidden className="sl-device">
             <div className="sl-device__glow" />
             <div className="sl-device__frame">
-              <Image src={photo} alt={photoAlt} fill sizes="(min-width: 1024px) 34rem, 88vw" className="sl-device__img object-cover" />
-              <Image src={photo} alt="" fill sizes="(min-width: 1024px) 34rem, 88vw" className="sl-device__img sl-device__img--old object-cover" />
+              {steps.map((step, i) => {
+                const src = photos[Math.min(i, photos.length - 1)];
+                return (
+                  <div key={step.title} data-i={i} data-shot className={`sl-shot${i === 0 ? " is-on" : ""}`}>
+                    <Image src={src} alt={i === 0 ? photoAlt : ""} fill sizes="(min-width: 1600px) 42vw, (min-width: 1024px) 45vw, 90vw" className="sl-device__img object-cover" />
+                    <Image src={src} alt="" fill sizes="(min-width: 1600px) 42vw, (min-width: 1024px) 45vw, 90vw" className="sl-device__img sl-device__img--old object-cover" />
+                  </div>
+                );
+              })}
 
               {/* 0 · Selección */}
               <div data-i={0} className="sl-fx sl-fx--select is-on">

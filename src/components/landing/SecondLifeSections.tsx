@@ -14,9 +14,14 @@ import { SecondLifeHero, SecondLifeRows, SecondLifeStatement, SecondLifeStory, t
  * A real photo of the laptop, not its flyer: the admin keeps the flyer first,
  * so skip index 0 whenever there is another picture. `nth` picks a later one.
  */
-function photo(product: Product, nth = 0): string | null {
+function realPhotos(product: Product): string[] {
   const real = product.images.filter((src, i) => i > 0 && !/flyer/i.test(src));
-  return real[nth] ?? real[0] ?? product.images[0] ?? null;
+  return real.length ? real : product.images.slice(0, 1);
+}
+
+function photo(product: Product, nth = 0): string | null {
+  const real = realPhotos(product);
+  return real[nth] ?? real[0] ?? null;
 }
 
 function toItem(product: Product, nth = 0): SecondLifeItem | null {
@@ -42,7 +47,13 @@ export function SecondLifeSections({ landing, products, minPrice }: { landing: L
   const pool = forSale.length >= 3 ? forSale : products.filter((p) => p.images.length);
 
   const hero = pool.slice(0, 3).map((p) => toItem(p)).filter(notNull);
-  const storyItem = toItem(pool[3] ?? pool[0], 1);
+  // The story: the laptop chosen in the landing config, one photo per step.
+  const chosen = landing.story ? products.find((p) => p.slug === landing.story?.slug) : undefined;
+  const storyProduct = chosen ?? pool[3] ?? pool[0];
+  const storyReal = storyProduct ? realPhotos(storyProduct) : [];
+  const storyPhotos = chosen && landing.story
+    ? landing.story.photos.map((n) => storyReal[n] ?? storyReal[0]).filter(Boolean)
+    : [storyReal[1] ?? storyReal[0]].filter(Boolean);
   const rows = [
     pool.slice(0, 8).map((p) => toItem(p, 1)).filter(notNull),
     [...pool].reverse().slice(0, 8).map((p) => toItem(p, 0)).filter(notNull),
@@ -72,10 +83,10 @@ export function SecondLifeSections({ landing, products, minPrice }: { landing: L
           </ol>
         </nav>
         <p className="sl-eyebrow mt-7">Seminuevas · Revisadas por técnicos</p>
-        <h1 className="mt-4 text-[2.7rem] font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-[4.6rem]">
+        <h1 className="mt-4 text-[2.7rem] font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-[4.6rem] wide:text-[6rem]">
           Laptops de segunda <span className="sl-grad">con segunda vida</span>
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl">{landing.lead ?? landing.intro[0]}</p>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl wide:max-w-[44rem] wide:text-[1.4rem]">{landing.lead ?? landing.intro[0]}</p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <a href="#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
             Ver laptops <Icon name="arrow" />
@@ -92,13 +103,15 @@ export function SecondLifeSections({ landing, products, minPrice }: { landing: L
           {stats.map((stat) => (
             <div key={stat.label}>
               <dt className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{stat.label}</dt>
-              <dd className="font-display text-3xl font-black text-primary">{stat.value}</dd>
+              <dd className="font-display text-3xl font-black text-primary wide:text-[2.6rem]">{stat.value}</dd>
             </div>
           ))}
         </dl>
       </SecondLifeHero>
 
-      {storyItem ? <SecondLifeStory steps={steps} photo={storyItem.photo} photoAlt={storyItem.photoAlt} warranty={warranty} /> : null}
+      {storyProduct && storyPhotos.length ? (
+        <SecondLifeStory steps={steps} photos={storyPhotos} photoAlt={`Foto real: ${storyProduct.name}`} warranty={warranty} />
+      ) : null}
 
       <SecondLifeStatement
         lines={[
