@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, House, Plane, Truck } from "lucide-react";
 import { siteConfig } from "@/lib/config/site";
 import { COVERAGE_CITIES, isLocalDelivery, realShipments, SHIPPING_ORIGIN, TRANSPORT_LABEL, type RealShipment } from "@/lib/config/shipments";
 import { getPublicReviews, type PublicReview } from "@/lib/repositories/reviews";
@@ -14,6 +15,9 @@ import { Icon, WhatsappIcon } from "@/components/ui/Icon";
 import { ShipmentsMap } from "@/components/shipments/ShipmentsMap";
 import { Stars } from "@/components/reviews/Stars";
 import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection";
+import { ShipJourney, type ShipJourneyPhotos } from "@/components/shipments/ShipJourney";
+import { Reveal } from "@/components/fx/Scene";
+import "@/components/shipments/shipments.css";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -48,15 +52,43 @@ function reviewFor(shipment: RealShipment, reviews: PublicReview[]): PublicRevie
   return matches.length === 1 ? matches[0] : null;
 }
 
+/** Real photos for the journey cards, found by file name (labels, guide, tickets). */
+function journeyPhotos(): ShipJourneyPhotos {
+  const all = realShipments.flatMap((s) => s.photos.map((p) => p.src));
+  return {
+    labels: all.find((src) => /etiquetas/.test(src)),
+    guide: all.find((src) => /guia/.test(src)),
+    tickets: all.filter((src) => /ticket/.test(src)),
+  };
+}
+
 export default async function RealShipmentsPage() {
   const reviews = await getPublicReviews(50);
   const shipments = [...realShipments].sort((a, b) => b.date.localeCompare(a.date));
   const { carrier, transitDays } = siteConfig.shipping;
   const transit = `${transitDays.min} a ${transitDays.max} días hábiles`;
-  const steps = siteConfig.home.steps;
+  const { balanceHours } = siteConfig.payment;
+  const stages = [
+    {
+      title: "La embalamos y te la mostramos",
+      body: "Va en caja cerrada, con etiquetas de FRÁGIL en cada cara. Te mandamos foto y video de tu laptop mientras la empaquetamos.",
+    },
+    {
+      title: "La guía sale a tu nombre",
+      body: `La dejamos en ${carrier} y te enviamos la foto de la guía. Con ella en la mano pagas el saldo: tienes ${balanceHours} h.`,
+    },
+    {
+      title: "Viaja a tu ciudad",
+      body: `Por ${carrier}, en envío aéreo o terrestre. A Lima llega en ${transit}; a la mayoría de ciudades, en un plazo similar.`,
+    },
+    {
+      title: "La recoges con tu clave",
+      body: `Al pagar el saldo te damos la clave para retirarla en tu agencia ${carrier}. En ${SHIPPING_ORIGIN.city} también la entregamos en persona.`,
+    },
+  ];
 
   return (
-    <main className="relative flex-1">
+    <main className="relative flex-1 overflow-x-clip">
       <JsonLd data={breadcrumbJsonLd([{ name: "Inicio", path: "/" }, { name: "Nuestros envíos", path: PATH }])} />
 
       <div className="mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-20 px-4 pb-20 pt-8 md:space-y-24 md:px-8 md:pb-28 md:pt-12">
@@ -78,7 +110,7 @@ export default async function RealShipmentsPage() {
               <Icon name="truck" className="text-base" /> Envíos a todo el Perú
             </p>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
-              Tu laptop llega <span className="text-primary">a cualquier ciudad del Perú</span>
+              Tu laptop llega <span className="sj-grad">a cualquier ciudad del Perú</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl">
               Salimos desde {SHIPPING_ORIGIN.city} con {carrier}, a Lima o a provincia. Antes de pagar el saldo ves tu laptop embalada
@@ -128,30 +160,11 @@ export default async function RealShipmentsPage() {
         </section>
 
         {/* How it travels */}
-        <section aria-labelledby="como-llega" className="space-y-8">
-          <div className="max-w-2xl">
-            <h2 id="como-llega" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
-              Así viaja tu laptop <span className="text-primary">hasta tu ciudad</span>
-            </h2>
-            <p className="mt-3 text-lg text-on-surface-variant">
-              Igual para Lima que para provincia: tú ves cada paso y pagas el saldo cuando ya está enviada a tu nombre.
-            </p>
-          </div>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, i) => (
-              <li key={step.title} className="glass relative rounded-[1.6rem] p-6">
-                <span className="absolute right-5 top-4 font-display text-5xl font-extrabold text-white/[0.06]">{i + 1}</span>
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/15 text-xl text-primary">
-                  <Icon name={step.icon} />
-                </span>
-                <h3 className="mt-4 text-lg font-bold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
+        <div className="-mt-6 md:-mt-10">
+          <ShipJourney stages={stages} photos={journeyPhotos()} origin={SHIPPING_ORIGIN.city} carrier={carrier} />
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
             <Icon name="pin" className="text-base text-primary" />
-            A Lima llega en {transit}; a la mayoría de ciudades, en un plazo similar. ¿Tu ciudad no aparece en el mapa?{" "}
+            ¿Tu ciudad no aparece en el mapa?{" "}
             <WhatsappLink
               href={generalWhatsappUrl("Hola REVOLT, ¿hacen envíos a mi ciudad? Estoy en ")}
               source="nuestros_envios_ciudad"
@@ -160,12 +173,12 @@ export default async function RealShipmentsPage() {
               Pregúntanos
             </WhatsappLink>
           </p>
-        </section>
+        </div>
 
         {/* One story per shipment */}
         <section aria-labelledby="envios-title" className="space-y-8">
           <h2 id="envios-title" className="text-3xl font-extrabold leading-[1.1] md:text-[2.6rem]">
-            Envíos reales, <span className="text-primary">con fotos</span>
+            Envíos reales, <span className="sj-grad">con fotos</span>
           </h2>
           <p className="-mt-4 max-w-2xl text-lg text-on-surface-variant">
             Una muestra de laptops que ya entregamos: fotos reales (con los datos personales ocultos) y la opinión de quien la recibió.
@@ -176,10 +189,10 @@ export default async function RealShipmentsPage() {
               const local = isLocalDelivery(s);
               const [cover, ...rest] = s.photos;
               return (
-                <li key={s.id} className="glass overflow-hidden rounded-[2rem]">
+                <Reveal as="li" key={s.id} className="glass overflow-hidden rounded-[2rem]">
                   <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
                     {/* photos */}
-                    <div className="grid grid-cols-6 gap-1.5 bg-black/30 p-1.5">
+                    <div className="rv-i rv-l grid grid-cols-6 gap-1.5 bg-black/30 p-1.5">
                       {cover ? (
                         <a
                           href={cover.src}
@@ -204,16 +217,22 @@ export default async function RealShipmentsPage() {
                     </div>
 
                     {/* story */}
-                    <div className="flex flex-col p-6 md:p-9">
+                    <div className="rv-i rv-r flex flex-col p-6 md:p-9" style={{ "--k": 1 } as React.CSSProperties}>
                       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-on-surface-variant">{monthYear(s.date)}</p>
-                      <h3 className="mt-2 text-3xl font-extrabold md:text-4xl">
-                        {local ? (
-                          <>Entrega en <span className="text-primary">{s.city}</span></>
-                        ) : (
-                          <>{SHIPPING_ORIGIN.city} <span className="text-primary">→ {s.city}</span></>
-                        )}
+                      <h3 className="sh-pass mt-3">
+                        <span>
+                          <small>{local ? "Desde" : "Sale de"}</small>
+                          <span className="sh-pass__city">{SHIPPING_ORIGIN.city}</span>
+                        </span>
+                        <span aria-hidden className="sh-pass__mid">
+                          {s.transport === "aereo" ? <Plane /> : s.transport === "local" ? <House /> : <Truck />}
+                        </span>
+                        <span className="sh-pass__to">
+                          <small>{local ? "Entrega en" : "Llega a"}</small>
+                          <span className="sh-pass__city">{local ? "Domicilio" : s.city}</span>
+                        </span>
                       </h3>
-                      <p className="mt-1 text-on-surface-variant">{s.region} · Para {s.customer}</p>
+                      <p className="mt-3 text-on-surface-variant">{s.region} · Para {s.customer}</p>
 
                       <ul className="mt-5 flex flex-wrap gap-2">
                         {s.transport ? (
@@ -251,7 +270,7 @@ export default async function RealShipmentsPage() {
                       )}
                     </div>
                   </div>
-                </li>
+                </Reveal>
               );
             })}
           </ul>
