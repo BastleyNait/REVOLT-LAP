@@ -455,17 +455,6 @@
   }
 }
 
-/* ShinyText: pure CSS sheen (it used to be JS on every frame). The keyframes
-   come from the component itself, because the sweep/pause split depends on
-   its props and keyframe percentages can't read CSS variables. */
-.shiny-text {
-  background-size: 200% auto;
-  background-position: 150% center;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 /* Etiqueta de cupón: talón con muescas a los lados y línea de corte punteada. */
 .coupon-tag {
   background: linear-gradient(135deg, #ffa24a 0%, #f2701a 55%, #d94f0a 100%);
@@ -545,10 +534,6 @@
   .animate-enter {
     animation: enter 300ms var(--ease-out) both;
     animation-delay: var(--delay, 0ms);
-  }
-
-  .shiny-text:not(.shiny-text--off) {
-    animation: var(--shine-name) var(--shine-duration, 2s) linear infinite;
   }
 }
 

@@ -18,7 +18,7 @@ export function Footer() {
         <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <Link href="/" aria-label={`${siteConfig.name}, ir al inicio`} className="inline-block">
-              <Image src="/logo-revolt.png" alt={siteConfig.name} width={960} height={244} sizes="160px" className="h-8 w-auto" />
+              <Image src="/logo-revolt.svg" unoptimized alt={siteConfig.name} width={960} height={244} className="h-8 w-auto" />
             </Link>
             <p className="max-w-xs leading-relaxed text-on-surface-variant">
               Tienda online de laptops reacondicionadas en {business.city}. Envíos a todo el {business.countryName}.

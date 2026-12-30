@@ -17,6 +17,7 @@ import { faqJsonLd, itemListJsonLd } from "@/lib/seo/structured-data";
 import { siteConfig } from "@/lib/config/site";
 import { landingPath, landings } from "@/lib/seo/landings";
 import { Icon } from "@/components/ui/Icon";
+import { formatPrice } from "@/lib/utils/format";
 import { availability } from "@/lib/types/product";
 import { GiftModalSlot } from "@/components/promo/GiftModalSlot";
 import { getGiftPromo } from "@/lib/repositories/settings";
@@ -26,13 +27,20 @@ import { getGiftPromo } from "@/lib/repositories/settings";
 // every visited page rewrite its cache every minute (Vercel "ISR Writes").
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+/** What Google shows under the title: the lowest price today and the warranty, not just adjectives. */
+export async function generateMetadata(): Promise<Metadata> {
+  const forSale = (await getProducts().catch(() => [])).filter((product) => availability(product) !== "sold-out" && product.currency === "PEN");
+  const from = forSale.length ? ` desde ${formatPrice(Math.min(...forSale.map((product) => product.price)), "PEN")}` : "";
+  const brands = [...new Set(forSale.map((product) => product.brand))].slice(0, 3).join(", ");
+  return {
+    alternates: { canonical: "/" },
+    description: `Laptops reacondicionadas y de segunda en Perú${from}${brands ? `: ${brands}` : ""}. ${siteConfig.warranty.months} meses de garantía, boleta y envío gratis. Pagas el resto cuando ya fue enviada.`,
+  };
+}
 
 export default async function HomePage() {
   const [products, reviews, gift] = await Promise.all([getProducts(), getPublicReviews(6), getGiftPromo()]);
-  const minPrice = products.length ? Math.min(...products.map((product) => product.price)) : null;
+  const forSale = products.filter((product) => availability(product) !== "sold-out");
   // Featured laptops for the hero carousel; sold-out ones are skipped.
   const featured = products.filter((product) => product.isFeatured && availability(product) !== "sold-out").slice(0, 6);
 
@@ -40,7 +48,12 @@ export default async function HomePage() {
     <main className="relative flex-1 overflow-x-clip">
       <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
-      <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} gift={gift} />
+      <Hero
+        featured={featured}
+        available={forSale.length}
+        rating={reviews.count ? { average: reviews.average, count: reviews.count } : null}
+        gift={gift}
+      />
 
       {/*
        * Hero → catálogo: la sección arranca en el mismo negro del hero y se
