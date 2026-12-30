@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "@/components/home/home.css";
 import Link from "next/link";
 import { getProducts } from "@/lib/repositories/products";
-import { HeroBoard } from "@/components/home/HeroBoard";
+import { Hero } from "@/components/home/Hero";
 import { HowToBuy } from "@/components/home/HowToBuy";
 import { ShippingBand } from "@/components/home/ShippingBand";
 import { inventoryPhotos } from "@/components/fx/PhotoColumns";
@@ -48,7 +48,7 @@ export default async function HomePage() {
     <main className="relative flex-1 overflow-x-clip">
       <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
-      <HeroBoard
+      <Hero
         featured={featured}
         available={forSale.length}
         rating={reviews.count ? { average: reviews.average, count: reviews.count } : null}

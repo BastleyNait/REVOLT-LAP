@@ -8,13 +8,13 @@ const AUTOPLAY_MS = 5500;
 const IDLE_MS = 11000;
 
 /**
- * The chip socket: one featured laptop at a time, "powered on" with a surge
- * that runs through the board every time it changes. Images, panels and board
- * are server-rendered (every laptop stays in the HTML); this only decides
- * which one is plugged in. Arrows, swipe, keyboard and a gentle autoplay.
+ * One featured laptop at a time, "powered on" with a flash of the REVOLT mark
+ * behind it every time it changes. Images, panels and mark are server-rendered
+ * (every laptop stays in the HTML); this only decides which one is on. Arrows,
+ * swipe, keyboard and a gentle autoplay.
  */
-export function ChipStage({ board, surge, chips, panels }: { board: ReactNode; surge: ReactNode; chips: ReactNode[]; panels: ReactNode[] }) {
-  const n = chips.length;
+export function FeaturedStage({ mark, surge, flyers, panels }: { mark: ReactNode; surge: ReactNode; flyers: ReactNode[]; panels: ReactNode[] }) {
+  const n = flyers.length;
   // `prev` is null until the first change, so nothing animates (or delays) the first paint.
   const [{ active, prev }, setPos] = useState<{ active: number; prev: number | null }>({ active: 0, prev: null });
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,13 +74,13 @@ export function ChipStage({ board, surge, chips, panels }: { board: ReactNode; s
         if (event.key === "ArrowLeft") step(-1);
       }}
     >
-      <div className="hb-socket">
-        {board}
+      <div className="hb-frame">
+        {mark}
         <span key={active} aria-hidden className="hb-surge" data-soft={prev === null || undefined}>
           {surge}
         </span>
         <ul
-          className="hb-chip"
+          className="hb-flyers"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -90,7 +90,7 @@ export function ChipStage({ board, surge, chips, panels }: { board: ReactNode; s
             if (drag.current?.moved) event.preventDefault();
           }}
         >
-          {chips.map((chip, i) => (
+          {flyers.map((flyer, i) => (
             <li
               key={i}
               data-on={i === active || undefined}
@@ -100,7 +100,7 @@ export function ChipStage({ board, surge, chips, panels }: { board: ReactNode; s
               hidden={!near(i)}
               inert={i !== active || undefined}
             >
-              {chip}
+              {flyer}
             </li>
           ))}
         </ul>

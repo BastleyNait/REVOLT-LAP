@@ -1,8 +1,8 @@
-import "./hero-board.css";
+import "./hero.css";
 import localFont from "next/font/local";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { siteConfig } from "@/lib/config/site";
+import { LOGO_MARK } from "@/lib/envios/logo";
 import { buildWhatsappUrl } from "@/lib/services/whatsapp";
 import { getUsdRate } from "@/lib/services/exchange-rate";
 import { getCouponPen } from "@/lib/repositories/settings";
@@ -14,8 +14,7 @@ import { SafeImage } from "@/components/ui/SafeImage";
 import { Stars } from "@/components/reviews/Stars";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
 import { GiftStrip } from "@/components/promo/GiftStrip";
-import { BOARD_NODES, BOARD_PINS, BOARD_TRACES, SPARKS } from "./hero-board";
-import { ChipStage } from "./ChipStage";
+import { FeaturedStage } from "./FeaturedStage";
 import { HeroLogo } from "./HeroLogo";
 import { PeruReach } from "./PeruReach";
 import { RealShipmentsSlider } from "./RealShipmentsSlider";
@@ -23,49 +22,44 @@ import { RealShipmentsSlider } from "./RealShipmentsSlider";
 /** Michroma (OFL) con solo las letras del español: 11 KB. */
 const heroFont = localFont({ src: "../../app/fonts/michroma-400.woff2", weight: "400", variable: "--font-hero", display: "swap" });
 
-const VIEW_BOX = "-2600 -1400 5200 2800";
+const MARK_BOX = `0 0 ${LOGO_MARK.width} ${LOGO_MARK.height}`;
 
-/** La placa: pistas, soldaduras, patitas y las chispas que las recorren. */
-function Board() {
+/** El símbolo de REVOLT, grande y tenue: la laptop queda dentro de su aro. */
+function Mark() {
   return (
-    <div aria-hidden className="hb-board">
-      <svg viewBox={VIEW_BOX}>
-        <path id="hb-traces" d={BOARD_TRACES} className="hb-traces" />
-        <path d={BOARD_NODES} className="hb-node" />
-        <path d={BOARD_NODES} className="hb-node hb-node--hole" />
-        <path d={BOARD_PINS} className="hb-pins" />
-      </svg>
-      {SPARKS.map(({ points, seconds, delay, phone }, i) => (
-        <span
-          key={i}
-          className="hb-spark"
-          data-phone={phone || undefined}
-          style={
-            {
-              ...Object.fromEntries(points.flatMap(([x, y], k) => [[`--x${k}`, x / 1000], [`--y${k}`, y / 1000]])),
-              "--t": `${seconds}s`,
-              "--w": `${-delay * 1.7}s`,
-            } as CSSProperties
-          }
-        />
-      ))}
-    </div>
+    <svg aria-hidden viewBox={MARK_BOX} className="hb-mark">
+      <defs>
+        <linearGradient id="hb-mark-fill" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stopColor="#2fe0a6" stopOpacity="0.17" />
+          <stop offset="1" stopColor="#12b480" stopOpacity="0.05" />
+        </linearGradient>
+      </defs>
+      {/* Paint on the group: the flash reuses the bare path with its own stroke. */}
+      <g fill="url(#hb-mark-fill)" stroke="url(#hb-mark-fill)" strokeWidth={7}>
+        <path id="hb-mark-path" d={LOGO_MARK.d} />
+      </g>
+    </svg>
   );
 }
 
-function ChipPanel({ product, usdRate, couponPen }: { product: Product; usdRate: number; couponPen: number }) {
+function StagePanel({ product, position, usdRate, couponPen }: { product: Product; position: string; usdRate: number; couponPen: number }) {
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
   const inTransit = isInTransit(product);
   const discount = discountPercent(product.price, product.originalPrice);
   const path = productPath(product.slug);
   return (
     <>
-      <p className="hb-panel__status" data-deal={inTransit || product.stock <= 2 || undefined}>
-        {inTransit ? IN_TRANSIT_LABEL : product.stock === 1 ? "Unidad única" : product.stock === 2 ? "Últimas 2 unidades" : "En stock"}
-      </p>
-      <p className="hb-panel__name">
-        <Link href={path}>{product.name}</Link>
-      </p>
+      <div className="hb-panel__head">
+        <p className="hb-panel__status" data-deal={inTransit || product.stock <= 2 || undefined}>
+          {inTransit ? IN_TRANSIT_LABEL : product.stock === 1 ? "Unidad única" : product.stock === 2 ? "Últimas 2 unidades" : "En stock"}
+          <span aria-hidden className="hb-panel__count">
+            {position}
+          </span>
+        </p>
+        <p className="hb-panel__name">
+          <Link href={path}>{product.name}</Link>
+        </p>
+      </div>
       <div className="hb-panel__buy">
         <div>
           <p className="hb-panel__price">{formatPrice(product.price, product.currency)}</p>
@@ -99,12 +93,11 @@ function ChipPanel({ product, usdRate, couponPen }: { product: Product; usdRate:
 }
 
 /**
- * Home hero, "placa REVOLT": the electric logo powers a circuit board and the
- * featured laptop is the chip plugged into it (the flyers are square, like a
- * processor). Same black, green, logo and circuits the store always had; the
- * title is set in Michroma.
+ * Home hero: the big electric logo with the title in Michroma on one side and,
+ * on the other, the featured laptop inside the ring of the REVOLT mark, which
+ * lights up for an instant every time the laptop changes.
  */
-export async function HeroBoard({
+export async function Hero({
   featured,
   available,
   rating,
@@ -152,14 +145,14 @@ export async function HeroBoard({
         </div>
 
         {featured.length ? (
-          <ChipStage
-            board={<Board />}
+          <FeaturedStage
+            mark={<Mark />}
             surge={
-              <svg viewBox={VIEW_BOX}>
-                <use href="#hb-traces" />
+              <svg viewBox={MARK_BOX} className="hb-mark">
+                <use href="#hb-mark-path" />
               </svg>
             }
-            chips={featured.map((product, i) => (
+            flyers={featured.map((product, i) => (
               <Link key={product.id} href={productPath(product.slug)} tabIndex={-1} draggable={false}>
                 <SafeImage
                   src={productCover(product)}
@@ -172,8 +165,8 @@ export async function HeroBoard({
                 />
               </Link>
             ))}
-            panels={featured.map((product) => (
-              <ChipPanel key={product.id} product={product} usdRate={usdRate} couponPen={couponPen} />
+            panels={featured.map((product, i) => (
+              <StagePanel key={product.id} product={product} position={`${i + 1}/${featured.length}`} usdRate={usdRate} couponPen={couponPen} />
             ))}
           />
         ) : null}
