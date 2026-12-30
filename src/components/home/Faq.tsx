@@ -19,7 +19,7 @@ export function Faq({
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="grid items-start gap-6 md:gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
       <div className="space-y-4 lg:sticky lg:top-32">
-        <h2 id={`${id}-title`} className="text-[1.75rem] font-extrabold leading-[1.1] md:text-[2.6rem]">
+        <h2 id={`${id}-title`} className="text-[2rem] font-black leading-[1.03] tracking-tight md:text-[3.2rem]">
           {title}
         </h2>
         <p className="leading-relaxed text-on-surface-variant md:text-lg">
@@ -35,9 +35,9 @@ export function Faq({
         </p>
       </div>
 
-      <div className="space-y-2.5 md:space-y-3">
+      <div className="-mx-4 md:mx-0">
         {items.map((item) => (
-          <details key={item.question} className="glass group rounded-2xl">
+          <details key={item.question} className="group rounded-3xl transition-colors duration-200 open:bg-white/[0.045] hover:bg-white/[0.045]">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left text-base md:min-h-14 md:px-5 md:py-4 md:text-[1.05rem] font-semibold [&::-webkit-details-marker]:hidden">
               {item.question}
               <Icon

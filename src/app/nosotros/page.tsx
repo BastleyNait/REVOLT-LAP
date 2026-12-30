@@ -9,13 +9,13 @@ import { Icon, WhatsappIcon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
-import Image from "next/image";
 import { BatteryFull, Briefcase, Camera, Cpu, Eye, HardDrive, Keyboard, Leaf, MemoryStick, Monitor, Usb, Volume2, Wallet, Wifi, type LucideIcon } from "lucide-react";
 import { Reveal, Scene } from "@/components/fx/Scene";
+import { Timeline } from "@/components/fx/Timeline";
+import { inventoryPhotos, PhotoColumns } from "@/components/fx/PhotoColumns";
 import { getProducts } from "@/lib/repositories/products";
 import { getPublicReviews } from "@/lib/repositories/reviews";
 import { DELIVERED_TOTAL } from "@/lib/config/shipments";
-import { availability } from "@/lib/types/product";
 import "@/components/about/about.css";
 
 // Regenerated on demand when the inventory or reviews change; daily safety net.
@@ -112,11 +112,7 @@ export default async function AboutPage() {
     getProducts().catch(() => []),
     getPublicReviews(50).catch(() => ({ count: 0, average: 0, items: [] })),
   ]);
-  // Real photos (not flyers) for the moving columns, laptops for sale first.
-  const ordered = [...products].sort((a, b) => Number(availability(a) === "sold-out") - Number(availability(b) === "sold-out"));
-  const reals = ordered.map((p) => p.images.filter((src, i) => i > 0 && !/flyer/i.test(src)));
-  const photos = [...reals.map((r) => r[0]), ...reals.map((r) => r[1])].filter(Boolean).slice(0, 12);
-  const columns = photos.length >= 6 ? [0, 1, 2].map((c) => photos.filter((_, i) => i % 3 === c)) : [];
+  const photos = inventoryPhotos(products);
 
   return (
     <main className="relative flex-1 overflow-x-clip">
@@ -166,19 +162,9 @@ export default async function AboutPage() {
             </ul>
           </div>
 
-          {columns.length ? (
+          {photos.length >= 6 ? (
             <div aria-hidden className="relative">
-              <div className="ab-cols">
-                {columns.map((column, c) => (
-                  <div key={c} className="ab-col">
-                    {column.map((src) => (
-                      <span key={src} className="ab-col__img">
-                        <Image src={src} alt="" fill sizes="(min-width: 1024px) 15vw, 30vw" className="object-cover" />
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              <PhotoColumns photos={photos} />
               <span className="ab-badge">
                 <Icon name="check-plain" strokeWidth={3} /> Fotos reales de nuestros equipos
               </span>
@@ -215,24 +201,7 @@ export default async function AboutPage() {
 
         <section aria-labelledby="proceso" className="space-y-10">
           <SectionHeading id="proceso" title="Qué hacemos con cada laptop" subtitle="Ningún equipo se publica sin pasar por estas cuatro etapas." />
-          <Scene mode="pass" className="ab-time">
-            <span aria-hidden className="ab-time__line">
-              <span />
-            </span>
-            <ol>
-              {about.process.map((step, index) => (
-                <li key={step.title} className="ab-stage" style={{ "--k": index } as React.CSSProperties}>
-                  <span aria-hidden className="ab-stage__node">
-                    <span>0{index + 1}</span>
-                  </span>
-                  <div className="ab-stage__card">
-                    <h3 className="text-xl font-bold">{step.title}</h3>
-                    <p className="mt-2 leading-relaxed text-on-surface-variant">{step.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Scene>
+          <Timeline items={about.process} />
         </section>
 
         <section aria-labelledby="comparar" className="space-y-10">

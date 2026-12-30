@@ -102,15 +102,9 @@ export function CarouselTrack({
       onFocus={() => (hovered.current = true)}
       onBlur={() => (hovered.current = false)}
       onTouchStart={markTouched}
-      className="relative isolate p-3"
+      className="relative isolate"
     >
-      {/* Panel without edges: a dark tint plus a green glow, both fading out on
-          every side (mask), so the carousel melts into the hero background. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -inset-10 -z-10 [background:linear-gradient(160deg,rgb(18_180_128/0.1),transparent_55%),rgb(2_12_8/0.88)] [mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent),linear-gradient(180deg,transparent,#000_12%,#000_84%,transparent)] [mask-composite:intersect] [-webkit-mask-composite:source-in]"
-      />
-      <div className="mb-2 flex items-center justify-between gap-3 px-2 pt-1">
+      <div className="mb-1 flex items-center justify-between gap-3 px-1">
         {heading}
         {count > 1 ? (
           <div className="flex items-center gap-1">

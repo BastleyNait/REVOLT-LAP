@@ -53,11 +53,11 @@ export function ReviewCards({
       {items.map((review) => (
         <li
           key={review.id}
-          className={carousel ? "glass flex w-[84%] shrink-0 snap-start flex-col rounded-3xl p-5 sm:w-auto sm:p-6" : "glass flex flex-col rounded-3xl p-6"}
+          className={carousel ? "melt flex w-[84%] shrink-0 snap-start flex-col rounded-3xl p-5 sm:w-auto sm:p-7" : "melt flex flex-col rounded-3xl p-6 sm:p-7"}
         >
           <Stars value={review.rating} size="sm" />
           {review.comment ? (
-            <p className="mt-4 flex-1 leading-relaxed text-on-surface">“{review.comment}”</p>
+            <p className="mt-4 flex-1 text-lg font-semibold leading-relaxed text-on-surface md:text-xl">“{review.comment}”</p>
           ) : (
             <p className="mt-4 flex-1 text-on-surface-variant">Calificó su compra con {review.rating} de 5 estrellas.</p>
           )}
@@ -85,8 +85,8 @@ export function ReviewsSection({ summary }: { summary: ReviewSummary }) {
     <section id="opiniones" aria-labelledby="opiniones-title" className="scroll-mt-28 space-y-6 md:space-y-8">
       <div className="flex flex-col gap-4 md:gap-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl space-y-2">
-          <h2 id="opiniones-title" className="text-[1.75rem] font-extrabold leading-[1.1] md:text-[2.6rem]">
-            Lo que dicen nuestros clientes
+          <h2 id="opiniones-title" className="text-[2rem] font-black leading-[1.03] tracking-tight md:text-[3.2rem]">
+            Lo que dicen <span className="brand-grad">nuestros clientes</span>
           </h2>
           <p className="leading-relaxed text-on-surface-variant md:text-lg">
             Solo opinan quienes compraron: cada cliente recibe un código único en su caja.
@@ -117,7 +117,7 @@ export function ReviewsTeaser({ summary }: { summary: ReviewSummary }) {
   return (
     <a
       href="#opiniones"
-      className="glass flex items-center gap-4 rounded-3xl p-4 transition-colors duration-150 md:hidden"
+      className="flex items-center gap-4 rounded-3xl bg-white/[0.045] p-4 transition-colors duration-150 md:hidden"
     >
       <span className="flex shrink-0 flex-col items-center">
         <span className="font-display text-3xl font-extrabold leading-none tracking-tight">{summary.average.toFixed(1)}</span>

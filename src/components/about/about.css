@@ -24,31 +24,10 @@
 .ab-hero__copy > :nth-child(4) { animation-delay: 0.24s; }
 @keyframes ab-rise { from { opacity: 0; transform: translateY(26px); } }
 
-.ab-stats { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.ab-stats li {
-  border-radius: 1.2rem; padding: 0.8rem 1.1rem; background: rgb(255 255 255 / 0.045);
-}
-.ab-stats b { display: block; font-family: var(--font-display), system-ui, sans-serif; font-size: 1.7rem; font-weight: 900; line-height: 1; color: #5ff2b8; }
+.ab-stats { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin-top: 2rem; }
+.ab-stats b { display: block; font-family: var(--font-display), system-ui, sans-serif; font-size: 2rem; font-weight: 900; line-height: 1; color: #5ff2b8; }
 .ab-stats span { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: rgb(255 255 255 / 0.62); }
 
-.ab-cols {
-  position: relative; height: 26rem; overflow: hidden; border-radius: 2rem;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;
-  -webkit-mask-image: linear-gradient(180deg, transparent, black 14%, black 86%, transparent);
-  mask-image: linear-gradient(180deg, transparent, black 14%, black 86%, transparent);
-}
-@media (min-width: 1024px) { .ab-cols { height: min(70svh, 40rem); } }
-.ab-col { display: grid; gap: 0.75rem; align-content: start; will-change: transform; }
-.ab-col:nth-child(1) { transform: translate3d(0, calc(-8% + (var(--p) - 0.5) * -30%), 0); }
-.ab-col:nth-child(2) { transform: translate3d(0, calc(-26% + (var(--p) - 0.5) * 34%), 0); }
-.ab-col:nth-child(3) { transform: translate3d(0, calc(-14% + (var(--p) - 0.5) * -22%), 0); }
-.ab-col__img {
-  position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 1.3rem;
-  background: #0b1612;
-  animation: ab-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.ab-col:nth-child(2) .ab-col__img { animation-delay: 0.12s; }
-.ab-col:nth-child(3) .ab-col__img { animation-delay: 0.24s; }
 .ab-badge {
   position: absolute; z-index: 2; left: 50%; bottom: 1.25rem; translate: -50% 0;
   display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
@@ -86,42 +65,6 @@ html[data-fx] .rv.is-in .ab-check { animation: ab-flash 1.2s ease calc(250ms + v
 @media (min-width: 768px) { .ab-promise { padding: 2.75rem; } }
 .ab-promise__quote { font-family: var(--font-display), system-ui, sans-serif; font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 800; line-height: 1.2; }
 .ab-promise__mark { position: absolute; right: 1.5rem; top: -1.5rem; font-family: Georgia, serif; font-size: 12rem; line-height: 1; color: rgb(95 242 184 / 0.12); pointer-events: none; }
-
-/* ───────────── Timeline drawn with the scroll ───────────── */
-
-.ab-time { --p: 0; position: relative; }
-.ab-time__line { position: absolute; left: 1.4rem; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.08); }
-.ab-time__line span {
-  position: absolute; inset: 0; border-radius: inherit; transform-origin: top;
-  transform: scaleY(clamp(0, calc((var(--p) - 0.2) * 2.2), 1));
-  background: linear-gradient(180deg, #12b480, #5ff2b8); box-shadow: 0 0 14px rgb(95 242 184 / 0.7);
-}
-@media (min-width: 1024px) {
-  .ab-time__line { left: 0; right: 0; top: 1.4rem; bottom: auto; width: auto; height: 3px; }
-  .ab-time__line span { transform-origin: left; transform: scaleX(clamp(0, calc((var(--p) - 0.2) * 2.2), 1)); }
-}
-.ab-time ol { position: relative; display: grid; gap: 1.5rem; }
-@media (min-width: 1024px) { .ab-time ol { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; } }
-.ab-stage { position: relative; padding-left: 4rem; }
-@media (min-width: 1024px) { .ab-stage { padding-left: 0; padding-top: 4.25rem; } }
-.ab-stage__node {
-  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%;
-  font-family: var(--font-display), system-ui, sans-serif; font-weight: 900; font-size: 1.05rem;
-  color: rgb(255 255 255 / 0.5); background: #07110d; border: 2px solid rgb(255 255 255 / 0.15);
-  /* Lights up when the line reaches it. */
-  --lit: clamp(0, calc(((var(--p) - 0.2) * 2.2 - var(--k) * 0.25) * 8), 1);
-  border-color: rgb(95 242 184 / calc(0.15 + var(--lit) * 0.85));
-  box-shadow: 0 0 calc(var(--lit) * 24px) rgb(95 242 184 / 0.55);
-}
-.ab-stage__node::after {
-  content: ""; position: absolute; inset: -2px; border-radius: 50%; background: #5ff2b8; opacity: var(--lit);
-}
-.ab-stage__node span { position: relative; z-index: 1; color: rgb(calc(255 - var(--lit) * 253) calc(255 - var(--lit) * 238) calc(255 - var(--lit) * 238) / calc(0.55 + var(--lit) * 0.45)); }
-.ab-stage__card {
-  border-radius: 1.5rem; padding: 1.3rem; background: rgb(255 255 255 / 0.045);
-  transition: background-color 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ab-stage__card:hover { background-color: rgb(95 242 184 / 0.07); transform: translateY(-4px); }
 
 /* ───────────── Comparison ───────────── */
 
@@ -194,9 +137,6 @@ html[data-fx] .rv.is-in .ab-check { animation: ab-flash 1.2s ease calc(250ms + v
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab-hero__copy > *, .ab-col__img, .ab-badge, .rv .ab-check { animation: none !important; }
-  .ab-col { transform: none !important; }
+  .ab-hero__copy > *, .ab-badge, .rv .ab-check { animation: none !important; }
   html[data-fx] .rv .ab-check__ok { scale: 1; transition: none; }
-  .ab-time__line span { transform: none; }
-  .ab-stage__node { --lit: 1; }
 }

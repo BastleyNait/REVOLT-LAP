@@ -106,8 +106,8 @@ export default async function RealShipmentsPage() {
                 <li aria-current="page" className="font-semibold text-on-background">Nuestros envíos</li>
               </ol>
             </nav>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary">
-              <Icon name="truck" className="text-base" /> Envíos a todo el Perú
+            <p className="eyebrow mt-6">
+              Envíos a todo el Perú
             </p>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
               Tu laptop llega <span className="sj-grad">a cualquier ciudad del Perú</span>
@@ -117,16 +117,16 @@ export default async function RealShipmentsPage() {
               y la guía a tu nombre. Abajo, envíos reales con fotos y la opinión de quien la recibió.
             </p>
 
-            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
               {[
                 { label: "A Lima", value: `${transitDays.min}–${transitDays.max} días`, hint: "hábiles" },
                 { label: "Envío", value: siteConfig.shipping.free ? "Gratis" : carrier, hint: siteConfig.shipping.free ? "al completar la compra" : "a todo el Perú" },
                 { label: "Garantía", value: `${siteConfig.warranty.months} meses`, hint: "ante fallas" },
                 ...(reviews.count ? [{ label: "Opiniones", value: reviews.average.toFixed(1), hint: `de ${reviews.count} clientes` }] : []),
               ].map((item) => (
-                <div key={item.label} className="rounded-2xl bg-white/[0.05] px-4 py-3">
+                <div key={item.label} className="min-w-0">
                   <dt className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{item.label}</dt>
-                  <dd className="mt-1 font-display text-2xl font-extrabold leading-none text-primary">{item.value}</dd>
+                  <dd className="mt-1 whitespace-nowrap font-display text-[1.7rem] font-black leading-none text-[#5ff2b8]">{item.value}</dd>
                   <dd className="mt-1 text-xs text-on-surface-variant">{item.hint}</dd>
                 </div>
               ))}
