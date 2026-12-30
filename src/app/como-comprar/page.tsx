@@ -100,7 +100,7 @@ export default async function PurchasePage() {
               <WhatsappLink
                 href={generalWhatsappUrl()}
                 source="como_comprar_hero"
-                className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 text-sm font-bold text-white transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/10"
+                className="inline-flex min-h-14 items-center gap-2 rounded-full bg-white/[0.07] px-7 text-sm font-bold text-white transition-[background-color] duration-150 hover:bg-white/10"
               >
                 <WhatsappIcon className="text-lg" /> Escríbenos
               </WhatsappLink>
@@ -176,7 +176,7 @@ export default async function PurchasePage() {
           </h2>
           <div className="space-y-3">
             {faq.map((item) => (
-              <details key={item.question} className="glass group rounded-2xl transition-[border-color] duration-200 open:border-primary/40">
+              <details key={item.question} className="glass group rounded-2xl">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-[1.05rem] font-semibold [&::-webkit-details-marker]:hidden">
                   {item.question}
                   <Icon

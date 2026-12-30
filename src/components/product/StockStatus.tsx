@@ -23,7 +23,7 @@ export function StockStatus({
         : { label: "Disponible · en stock", dot: "bg-primary", text: "text-primary" };
 
   return (
-    <p className={cn("flex items-center gap-2 font-semibold", compact ? "text-sm" : "text-base", pill && "w-fit rounded-full border border-white/10 bg-black/30 px-3.5 py-1.5", state.text)}>
+    <p className={cn("flex items-center gap-2 font-semibold", compact ? "text-sm" : "text-base", pill && "w-fit rounded-full bg-black/30 px-3.5 py-1.5", state.text)}>
       <span className={cn("h-2 w-2 rounded-full", state.dot, (stock > 0 || inTransit) && "animate-pulse motion-reduce:animate-none")} />
       {state.label}
     </p>

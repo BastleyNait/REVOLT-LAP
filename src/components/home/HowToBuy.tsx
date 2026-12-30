@@ -36,7 +36,7 @@ export function HowToBuy() {
       </div>
 
       <PurchaseSteps className="mt-8 md:mt-10" />
-      <PurchaseGuarantees className="mt-8 border-t border-white/10 pt-6 md:mt-10 md:pt-8" />
+      <PurchaseGuarantees className="mt-8 pt-6 md:mt-10 md:pt-8" />
 
       <Link
         href={siteConfig.home.purchasePage.path}
@@ -57,7 +57,7 @@ export function HowToBuy() {
       ) : null}
 
       {deliveries.length ? (
-        <div className="mt-10 border-t border-white/10 pt-8">
+        <div className="mt-10 pt-8">
           <h3 className="text-xl font-bold">Entregas reales</h3>
           <p className="mt-1 text-on-surface-variant">Algunas de las laptops que ya entregamos.</p>
           <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -77,7 +77,7 @@ export function HowToBuy() {
 export function PurchaseSteps({ className }: { className?: string }) {
   const { steps } = siteConfig.home;
   return (
-      <ol className={cn("grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-white/10", className)}>
+      <ol className={cn("grid gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 ", className)}>
         {steps.map((step, index) => (
           <li key={step.title} className="lg:px-6 lg:first:pl-0 lg:last:pr-0">
             <span className="flex items-center gap-2.5">
@@ -100,7 +100,7 @@ export function PurchaseGuarantees({ className }: { className?: string }) {
     <div className={className}>
       <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {guarantees.map((item) => (
-          <li key={item.title} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 sm:flex-row sm:gap-3 sm:p-4">
+          <li key={item.title} className="flex flex-col gap-2 rounded-2xl bg-white/[0.05] p-3.5 sm:flex-row sm:gap-3 sm:p-4">
             <Icon name={item.icon} className="mt-0.5 shrink-0 text-xl text-primary" />
             <div>
               <p className="font-bold">{item.title}</p>

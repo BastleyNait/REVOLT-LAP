@@ -62,10 +62,10 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
                 setShown(PAGE);
               }}
               className={cn(
-                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none disabled:opacity-40",
+                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold transition-[transform,background-color,color] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none disabled:opacity-40",
                 active
-                  ? "border-primary bg-primary text-on-primary shadow-[0_0_18px_rgb(var(--c-primary)/0.3)]"
-                  : "border-white/15 bg-white/5 text-on-background hover:border-primary/50 hover:text-primary",
+                  ? "bg-primary text-on-primary shadow-[0_0_18px_rgb(var(--c-primary)/0.3)]"
+                  : "bg-white/[0.07] text-on-background hover:text-primary",
               )}
             >
               {copy[key]}
@@ -100,7 +100,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
         <button
           type="button"
           onClick={() => setShown((count) => count + PAGE)}
-          className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 font-bold text-primary transition-[transform,background-color] duration-150 ease-out-strong hover:bg-primary/15 active:scale-[0.98] sm:hidden"
+          className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary/10 px-6 font-bold text-primary transition-[transform,background-color] duration-150 ease-out-strong hover:bg-primary/15 active:scale-[0.98] sm:hidden"
         >
           Ver más laptops
           <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs tabular-nums">+{main.length - shown}</span>
@@ -108,7 +108,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       ) : null}
 
       {sold.length ? (
-        <section aria-labelledby="laptops-vendidas" className="space-y-4 border-t border-white/10 pt-6 sm:pt-8">
+        <section aria-labelledby="laptops-vendidas" className="space-y-4 pt-8 sm:pt-12">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h3 id="laptops-vendidas" className="text-lg font-extrabold sm:text-2xl">
@@ -121,7 +121,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
               aria-expanded={soldOpen}
               aria-controls="laptops-vendidas-lista"
               onClick={() => setSoldOpen((open) => !open)}
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-white/15 bg-white/5 px-4 text-sm font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary sm:hidden"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full bg-white/[0.07] px-4 text-sm font-semibold transition-colors duration-150 hover:text-primary sm:hidden"
             >
               {soldOpen ? "Ocultar" : "Ver"}
             </button>

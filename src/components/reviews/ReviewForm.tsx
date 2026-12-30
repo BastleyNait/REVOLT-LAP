@@ -121,7 +121,7 @@ export function ReviewForm({
         <span className="mt-1.5 block text-xs text-on-surface-variant">Por tu privacidad, usa tu primer nombre y la inicial de tu apellido.</span>
       </label>
 
-      <div className="rounded-2xl border border-white/12 bg-black/25 p-4">
+      <div className="rounded-2xl bg-black/25 p-4">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"

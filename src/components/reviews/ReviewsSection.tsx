@@ -61,7 +61,7 @@ export function ReviewCards({
           ) : (
             <p className="mt-4 flex-1 text-on-surface-variant">Calificó su compra con {review.rating} de 5 estrellas.</p>
           )}
-          <div className="mt-5 border-t border-white/10 pt-4">
+          <div className="mt-6">
             <p className="font-semibold">{review.author}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-on-surface-variant">
               <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden />
@@ -117,7 +117,7 @@ export function ReviewsTeaser({ summary }: { summary: ReviewSummary }) {
   return (
     <a
       href="#opiniones"
-      className="glass flex items-center gap-4 rounded-3xl p-4 transition-colors duration-150 hover:border-primary/40 md:hidden"
+      className="glass flex items-center gap-4 rounded-3xl p-4 transition-colors duration-150 md:hidden"
     >
       <span className="flex shrink-0 flex-col items-center">
         <span className="font-display text-3xl font-extrabold leading-none tracking-tight">{summary.average.toFixed(1)}</span>

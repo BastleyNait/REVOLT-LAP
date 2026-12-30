@@ -11,7 +11,7 @@ export function CouponTab({ coupon }: { coupon: string }) {
     <SideTab
       id="reserva-cupon-general"
       label={`Cupón de ${coupon} en laptops en preventa`}
-      tabClassName="border-white/20 bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] text-white"
+      tabClassName="bg-[linear-gradient(160deg,#ffa24a_0%,#f2701a_55%,#d94f0a_100%)] text-white"
       tab={
         <>
           <Icon name="deal" className="text-base" />

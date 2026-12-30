@@ -36,7 +36,7 @@ export function InviteShare({ url, customerName, laptop, className }: { url: str
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-semibold hover:bg-white/10"
+        className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-sm font-semibold hover:bg-white/10"
       >
         {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
         {copied ? "Copiado" : "Copiar enlace"}

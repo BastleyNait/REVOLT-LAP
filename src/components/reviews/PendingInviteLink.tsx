@@ -17,7 +17,7 @@ export function PendingInviteLink({ url, qrSvg, customerName, laptop }: { url: s
         <button
           type="button"
           onClick={() => setShowQr((v) => !v)}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-semibold hover:bg-white/10"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-sm font-semibold hover:bg-white/10"
         >
           <QrCode className="h-4 w-4" /> {showQr ? "Ocultar QR" : "Ver QR"}
         </button>

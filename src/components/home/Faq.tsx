@@ -37,7 +37,7 @@ export function Faq({
 
       <div className="space-y-2.5 md:space-y-3">
         {items.map((item) => (
-          <details key={item.question} className="glass group rounded-2xl transition-[border-color] duration-200 open:border-primary/40">
+          <details key={item.question} className="glass group rounded-2xl">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left text-base md:min-h-14 md:px-5 md:py-4 md:text-[1.05rem] font-semibold [&::-webkit-details-marker]:hidden">
               {item.question}
               <Icon

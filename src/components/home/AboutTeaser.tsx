@@ -14,7 +14,7 @@ export function AboutTeaser() {
           Reacondicionadas profesionalmente, <span className="text-primary">con todo funcional</span>
         </h2>
         <p className="leading-relaxed text-on-surface-variant md:text-lg">{about.intro}</p>
-        <blockquote className="border-l-2 border-primary pl-5 font-medium md:text-lg leading-relaxed text-on-surface">
+        <blockquote className="border-l-2 pl-5 font-medium md:text-lg leading-relaxed text-on-surface">
           {promise.body}
         </blockquote>
         <Link href="/nosotros" className={buttonClasses({ variant: "outline", size: "md", className: "min-h-12" })}>
@@ -22,7 +22,7 @@ export function AboutTeaser() {
         </Link>
       </div>
 
-      <ol className="glass divide-y divide-white/10 rounded-[2rem] px-5 md:px-8">
+      <ol className="glass rounded-[2rem] px-5 md:px-8">
         {about.process.map((step, index) => (
           <li key={step.title} className="flex gap-4 py-4 md:gap-5 md:py-6">
             <span className="font-display text-sm font-bold tabular-nums text-primary">0{index + 1}</span>

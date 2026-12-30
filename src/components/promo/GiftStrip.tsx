@@ -11,7 +11,7 @@ export function GiftStrip({ className }: { className?: string }) {
     <aside
       aria-label="Promoción por Navidad"
       className={cn(
-        "flex w-full items-center gap-3 rounded-2xl border border-primary/30 bg-[linear-gradient(110deg,rgb(18_180_128/0.2),rgb(8_30_22/0.55)_65%)] py-2.5 pl-3 pr-4",
+        "flex w-full items-center gap-3 rounded-2xl bg-[linear-gradient(110deg,rgb(18_180_128/0.2),rgb(8_30_22/0.55)_65%)] py-2.5 pl-3 pr-4",
         className,
       )}
     >

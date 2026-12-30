@@ -24,7 +24,7 @@ export function ReviewRotator({ items, countLabel }: { items: PublicReview[]; co
   }, [items.length]);
 
   return (
-    <span className="grid min-w-0 flex-1 border-l border-white/10 pl-4" aria-live="off">
+    <span className="grid min-w-0 flex-1 pl-2" aria-live="off">
       {items.map((review, i) => (
         <span
           key={review.id}

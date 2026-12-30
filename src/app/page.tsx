@@ -64,7 +64,7 @@ export default async function HomePage() {
                 <li key={landing.slug} className="shrink-0">
                   <Link
                     href={landingPath(landing.slug)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-[0.9375rem] font-semibold transition-colors duration-150 hover:text-primary"
                   >
                     {landing.label} <Icon name="chevron-right" />
                   </Link>

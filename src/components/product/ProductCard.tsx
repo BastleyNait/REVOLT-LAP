@@ -82,7 +82,7 @@ function DesktopCard({
   return (
     <SpotlightCard
       spotlightColor="rgba(18, 180, 128, 0.18)"
-      className="group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60"
+      className="group h-full rounded-[2rem] bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform] duration-200 ease-out-strong hover:-translate-y-1"
     >
       {/* Ambient glow: the same photo, enlarged, darkened and blurred, behind the laptop.
           A 16px copy stretched over the card is already soft, so a light blur
@@ -111,7 +111,7 @@ function DesktopCard({
           />
         </div>
         <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-black/50 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
+          <span className="inline-flex items-center gap-2 rounded-full bg-black/50 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
             <span aria-hidden className="h-2 w-2 rounded-full bg-primary" />
             {conditionLabel(product.conditionGrade)}
           </span>
@@ -149,7 +149,7 @@ function DesktopCard({
             </ul>
           ) : null}
 
-          <div className="mt-auto space-y-3 border-t border-white/[0.08] pt-5">
+          <div className="mt-auto space-y-3 pt-5">
             <div className={cn(couponChip && "flex items-end justify-between gap-3")}>
               <div className="min-w-0">
                 <p className="font-display text-[2rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
@@ -178,7 +178,7 @@ function DesktopCard({
 }
 
 const CARD_SHELL =
-  "group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60";
+  "group h-full rounded-[2rem] bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform] duration-200 ease-out-strong hover:-translate-y-1 ";
 
 /**
  * Compact version (chosen in /admin/configuracion): the promo image already
@@ -290,7 +290,7 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#070b09] transition-colors duration-150 active:border-primary/50 sm:hidden",
+        "relative flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-[#070b09] transition-colors duration-150 sm:hidden",
         soldOut && "opacity-70",
       )}
     >

@@ -89,7 +89,7 @@ export function Hero({
                 key={item.label}
                 className={cn(
                   "flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4",
-                  i > 0 && "border-l border-primary/40 pl-4 sm:border-0 sm:pl-0",
+                  i > 0 && " pl-4 sm:pl-0",
                 )}
               >
                 {i > 0 ? (

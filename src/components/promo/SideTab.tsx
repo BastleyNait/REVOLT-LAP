@@ -80,7 +80,7 @@ export function SideTab({
         inert={!open}
         className="pointer-events-none absolute bottom-0 right-[calc(100%+0.5rem)] w-[min(18.5rem,calc(100vw-6rem))] md:bottom-auto md:top-1/2 md:-translate-y-1/2"
       >
-        <div data-open={open} className="side-tab__panel pointer-events-auto relative rounded-2xl border border-white/10 bg-surface-container-high p-4 pr-10 text-on-surface shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]">
+        <div data-open={open} className="side-tab__panel pointer-events-auto relative rounded-2xl bg-surface-container-high p-4 pr-10 text-on-surface shadow-[0_20px_50px_-12px_rgb(0_0_0/0.8)]">
           {children(close)}
           <button
             type="button"
@@ -104,7 +104,7 @@ export function SideTab({
         onClick={toggle}
         data-tic={tic && !open}
         className={cn(
-          "side-tab__btn flex min-h-[3.75rem] w-[3.6rem] flex-col items-center justify-center gap-0.5 rounded-l-2xl border border-r-0 py-2 pl-1 shadow-[0_10px_24px_-6px_rgb(0_0_0/0.7)] transition-[filter,width] duration-200 hover:w-[3.9rem] hover:brightness-110",
+          "side-tab__btn flex min-h-[3.75rem] w-[3.6rem] flex-col items-center justify-center gap-0.5 rounded-l-2xl py-2 pl-1 shadow-[0_10px_24px_-6px_rgb(0_0_0/0.7)] transition-[filter,width] duration-200 hover:w-[3.9rem] hover:brightness-110",
           tabClassName,
         )}
       >

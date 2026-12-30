@@ -106,7 +106,7 @@ export default async function RealShipmentsPage() {
                 <li aria-current="page" className="font-semibold text-on-background">Nuestros envíos</li>
               </ol>
             </nav>
-            <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary">
+            <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary">
               <Icon name="truck" className="text-base" /> Envíos a todo el Perú
             </p>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
@@ -124,7 +124,7 @@ export default async function RealShipmentsPage() {
                 { label: "Garantía", value: `${siteConfig.warranty.months} meses`, hint: "ante fallas" },
                 ...(reviews.count ? [{ label: "Opiniones", value: reviews.average.toFixed(1), hint: `de ${reviews.count} clientes` }] : []),
               ].map((item) => (
-                <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                <div key={item.label} className="rounded-2xl bg-white/[0.05] px-4 py-3">
                   <dt className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{item.label}</dt>
                   <dd className="mt-1 font-display text-2xl font-extrabold leading-none text-primary">{item.value}</dd>
                   <dd className="mt-1 text-xs text-on-surface-variant">{item.hint}</dd>
@@ -139,7 +139,7 @@ export default async function RealShipmentsPage() {
               <WhatsappLink
                 href={generalWhatsappUrl("Hola REVOLT, estoy fuera de Arequipa y quiero una laptop. ¿Cómo sería el envío?")}
                 source="nuestros_envios_hero"
-                className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 text-sm font-bold text-white transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/10"
+                className="inline-flex min-h-14 items-center gap-2 rounded-full bg-white/[0.07] px-7 text-sm font-bold text-white transition-[background-color] duration-150 hover:bg-white/10"
               >
                 <WhatsappIcon className="text-lg" /> Cotizar envío a mi ciudad
               </WhatsappLink>
@@ -236,21 +236,21 @@ export default async function RealShipmentsPage() {
 
                       <ul className="mt-5 flex flex-wrap gap-2">
                         {s.transport ? (
-                          <li className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+                          <li className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
                             {TRANSPORT_LABEL[s.transport]}
                           </li>
                         ) : null}
                         {s.freeShipping ? (
-                          <li className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">Envío gratis</li>
+                          <li className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">Envío gratis</li>
                         ) : null}
                         {local ? null : (
-                          <li className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm font-semibold">Recojo en agencia Shalom</li>
+                          <li className="rounded-full bg-white/[0.07] px-3 py-1 text-sm font-semibold">Recojo en agencia Shalom</li>
                         )}
-                        <li className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm font-semibold">Datos personales ocultos</li>
+                        <li className="rounded-full bg-white/[0.07] px-3 py-1 text-sm font-semibold">Datos personales ocultos</li>
                       </ul>
 
                       {review ? (
-                        <figure className="mt-7 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                        <figure className="mt-7 rounded-2xl bg-white/[0.05] p-5">
                           <Stars value={review.rating} size="sm" />
                           {review.comment ? (
                             <blockquote className="mt-3 text-lg leading-relaxed">“{review.comment}”</blockquote>
