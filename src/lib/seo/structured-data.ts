@@ -1,4 +1,4 @@
-import { IN_TRANSIT_ETA_DAYS, isInTransit, type Product } from "@/lib/types/product";
+import { isInTransit, type Product } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { excerpt, htmlToPlainText } from "@/lib/rich-text/format";
 import { localizeLabel } from "@/lib/utils/localize";
@@ -124,8 +124,8 @@ export function productSummary(product: Product, max = 158): string {
 
 /**
  * Shipping (Shalom from Arequipa) for merchant listings. Google flags offers
- * without `shippingDetails`; in-transit laptops add the 10–15 working days
- * the laptop needs to arrive before it can be shipped.
+ * without `shippingDetails`; in-transit laptops leave out the delivery time,
+ * because the arrival date depends on each laptop.
  */
 function shippingDetailsJsonLd(inTransit: boolean) {
   const { shipping } = siteConfig;
@@ -133,11 +133,15 @@ function shippingDetailsJsonLd(inTransit: boolean) {
     "@type": "OfferShippingDetails",
     shippingDestination: { "@type": "DefinedRegion", addressCountry: siteConfig.business.country },
     ...(shipping.free ? { shippingRate: { "@type": "MonetaryAmount", value: 0, currency: siteConfig.currency } } : {}),
-    deliveryTime: {
-      "@type": "ShippingDeliveryTime",
-      handlingTime: { "@type": "QuantitativeValue", minValue: inTransit ? 10 : 0, maxValue: inTransit ? 15 : 1, unitCode: "DAY" },
-      transitTime: { "@type": "QuantitativeValue", minValue: shipping.transitDays.min, maxValue: shipping.transitDays.max, unitCode: "DAY" },
-    },
+    ...(inTransit
+      ? {}
+      : {
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+            transitTime: { "@type": "QuantitativeValue", minValue: shipping.transitDays.min, maxValue: shipping.transitDays.max, unitCode: "DAY" },
+          },
+        }),
   };
 }
 
@@ -171,16 +175,13 @@ export function productJsonLd(product: Product) {
       url,
       price: product.price.toFixed(2),
       priceCurrency: product.currency,
-      // En camino: se puede comprar, pero llega en 10-15 días hábiles.
+      // En camino: se puede reservar, pero todavía no está en stock.
       availability: isInTransit(product)
         ? "https://schema.org/BackOrder"
         : product.stock > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/RefurbishedCondition",
-      ...(isInTransit(product)
-        ? { availabilityStarts: new Date(Date.now() + IN_TRANSIT_ETA_DAYS * 86_400_000).toISOString().slice(0, 10) }
-        : {}),
       shippingDetails: shippingDetailsJsonLd(isInTransit(product)),
       warranty: {
         "@type": "WarrantyPromise",

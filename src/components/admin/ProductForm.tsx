@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useActionState, useState, useRef } from "react";
 import { useFormStatus } from "react-dom";
-import { DEFAULT_CONDITION, IN_TRANSIT_ETA, isInTransit, visibleBadges, type Product } from "@/lib/types/product";
+import { DEFAULT_CONDITION, isInTransit, visibleBadges, type Product } from "@/lib/types/product";
 import type { ActionState } from "@/app/admin/actions";
 import { Field, Input, Textarea, Checkbox } from "@/components/ui/form";
 import { Button } from "@/components/ui/Button";
@@ -279,7 +279,7 @@ export function ProductForm({
           <Checkbox name="isFeatured" checked={formValues.isFeatured ?? false} onChange={handleChange} /> Destacado
         </label>
         <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold">
-          <Checkbox name="inTransit" checked={formValues.inTransit ?? false} onChange={handleChange} /> Preventa ({IN_TRANSIT_ETA.toLowerCase()})
+          <Checkbox name="inTransit" checked={formValues.inTransit ?? false} onChange={handleChange} /> Preventa (ya viene en camino)
         </label>
       </div>
 

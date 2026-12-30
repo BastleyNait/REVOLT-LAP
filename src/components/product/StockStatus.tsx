@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils/cn";
-import { IN_TRANSIT_ETA } from "@/lib/types/product";
+import { IN_TRANSIT_LABEL } from "@/lib/types/product";
 
 /** Availability line: in transit / in stock / last units (urgency) / sold out. */
 export function StockStatus({
@@ -15,7 +15,7 @@ export function StockStatus({
 }) {
   // "En camino" wins over the stock count: the unit exists but is not in Peru yet.
   const state = inTransit
-    ? { label: `Preventa · ${IN_TRANSIT_ETA.charAt(0).toLowerCase()}${IN_TRANSIT_ETA.slice(1)}`, dot: "bg-deal", text: "text-deal" }
+    ? { label: IN_TRANSIT_LABEL, dot: "bg-deal", text: "text-deal" }
     : stock <= 0
       ? { label: "Agotada · consulta por pedido", dot: "bg-on-surface-variant", text: "text-on-surface-variant" }
       : stock <= 2

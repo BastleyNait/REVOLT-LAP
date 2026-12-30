@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types/product";
-import { isInTransit, productCover } from "@/lib/types/product";
+import { IN_TRANSIT_LABEL, isInTransit, productCover } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
 import { localizeLabel, withCapacityUnit } from "@/lib/utils/localize";
@@ -22,7 +22,7 @@ function view(product: Product, usdRate: number, couponPen: number) {
     product.storage && withCapacityUnit(product.storage),
   ].filter(Boolean) as string[];
   const status = inTransit
-    ? { label: "Preventa · llega en 10 a 15 días", dot: "bg-deal", text: "text-deal" }
+    ? { label: IN_TRANSIT_LABEL, dot: "bg-deal", text: "text-deal" }
     : product.stock <= 2
       ? { label: product.stock === 1 ? "Unidad única" : "Últimas unidades", dot: "bg-deal", text: "text-deal" }
       : { label: "En stock", dot: "bg-primary", text: "text-primary" };
