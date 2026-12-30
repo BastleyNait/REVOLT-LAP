@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AGENCY_PHOTO, BOX_PHOTO } from "@/lib/config/shipments";
 import { siteConfig } from "@/lib/config/site";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo/structured-data";
@@ -143,6 +144,8 @@ export default async function PurchasePage() {
           balanceHours={balanceHours}
           methods={methods}
           carrier={carrier}
+          boxPhoto={BOX_PHOTO}
+          agencyPhoto={AGENCY_PHOTO}
         />
 
         <section aria-labelledby="detalles" className="space-y-6">

@@ -93,12 +93,12 @@ export default async function RealShipmentsPage() {
 
       <div className="mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-20 px-4 pb-20 pt-8 md:space-y-24 md:px-8 md:pb-28 md:pt-12">
         {/* Header + map */}
-        <section className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+        <section className="sh-hero">
           <div
             aria-hidden
             className="pointer-events-none absolute -left-24 -top-24 -z-10 h-[28rem] w-[min(48rem,100vw)] bg-[radial-gradient(ellipse_at_30%_40%,rgb(0_106_78/0.32)_0%,rgb(0_60_44/0.12)_45%,transparent_72%)]"
           />
-          <div>
+          <div className="sh-hero__text">
             <nav aria-label="Ruta de navegación" className="text-sm text-on-surface-variant">
               <ol className="flex flex-wrap items-center gap-1.5">
                 <li><Link href="/" className="transition-colors hover:text-on-background">Inicio</Link></li>
@@ -109,30 +109,15 @@ export default async function RealShipmentsPage() {
             <p className="eyebrow mt-6">
               Envíos a todo el Perú
             </p>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
+            <h1 className="sh-hero__title">
               Tu laptop llega <span className="sj-grad">a cualquier ciudad del Perú</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-surface-variant md:text-xl wide:max-w-[44rem] wide:text-[1.4rem]">
               Salimos desde {SHIPPING_ORIGIN.city} con {carrier}, a Lima o a provincia. Antes de pagar el saldo ves tu laptop embalada
               y la guía a tu nombre. Abajo, envíos reales con fotos y la opinión de quien la recibió.
             </p>
 
-            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              {[
-                { label: "A Lima", value: `${transitDays.min}–${transitDays.max} días`, hint: "hábiles" },
-                { label: "Envío", value: siteConfig.shipping.free ? "Gratis" : carrier, hint: siteConfig.shipping.free ? "al completar la compra" : "a todo el Perú" },
-                { label: "Garantía", value: `${siteConfig.warranty.months} meses`, hint: "ante fallas" },
-                ...(reviews.count ? [{ label: "Opiniones", value: reviews.average.toFixed(1), hint: `de ${reviews.count} clientes` }] : []),
-              ].map((item) => (
-                <div key={item.label} className="min-w-0">
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{item.label}</dt>
-                  <dd className="mt-1 whitespace-nowrap font-display text-[1.7rem] font-black leading-none text-[#5ff2b8]">{item.value}</dd>
-                  <dd className="mt-1 text-xs text-on-surface-variant">{item.hint}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/#laptops" className={buttonClasses({ variant: "primary", size: "lg", className: "min-h-14" })}>
                 Ver laptops <Icon name="arrow" />
               </Link>
@@ -146,17 +131,31 @@ export default async function RealShipmentsPage() {
             </div>
           </div>
 
-          <figure className="mx-auto w-full max-w-[30rem]">
+          <figure className="sh-map">
             <ShipmentsMap shipments={realShipments} coverage={COVERAGE_CITIES} highlightNote={transit} className="w-full" />
-            <figcaption className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-on-surface-variant">
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-primary" /> Envíos con fotos (abajo)
+            <figcaption>
+              <span>
+                <i aria-hidden className="bg-primary" /> Envíos con fotos (abajo)
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-[#5ff2b8] bg-[#0b2a20]" /> Algunas ciudades con agencia {carrier}
+              <span>
+                <i aria-hidden className="border-2 border-[#5ff2b8] bg-[#0b2a20]" /> Algunas ciudades con agencia {carrier}
               </span>
             </figcaption>
           </figure>
+
+          <dl className="sh-facts">
+            {[
+              { value: transit, label: "hasta Lima" },
+              { value: siteConfig.shipping.free ? "Envío gratis" : carrier, label: siteConfig.shipping.free ? "al completar la compra" : "a todo el Perú" },
+              { value: `${siteConfig.warranty.months} meses`, label: "de garantía ante fallas" },
+              ...(reviews.count ? [{ value: `${reviews.average.toFixed(1)} ★`, label: `en ${reviews.count} opiniones` }] : []),
+            ].map((item) => (
+              <div key={item.label}>
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         {/* How it travels */}

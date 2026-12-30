@@ -3,7 +3,7 @@
 import "./purchase.css";
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
-import { BadgeCheck, CheckCheck, KeyRound, MapPin, Package, Play, Receipt, Wallet } from "lucide-react";
+import { BadgeCheck, CheckCheck, KeyRound, LockKeyhole, MapPin, Package, Play, Receipt, Wallet } from "lucide-react";
 import { useScrollProgress } from "@/components/fx/scroll-fx";
 import { Icon } from "@/components/ui/Icon";
 
@@ -12,7 +12,12 @@ import { Icon } from "@/components/ui/Icon";
  * the four purchase steps while a phone shows the WhatsApp-style chat of each
  * one and a bar shows how much the buyer has paid so far. Scroll position →
  * step (data-step on the section; is-on/is-past on [data-i] nodes); the rest is CSS.
+ * Every chat fills the phone: the bubble with .pj-grow takes whatever height is
+ * left, so there is no gap at any size. .pj-x bubbles only show on PC
+ * (.pj-x--fit, also on phones tall enough).
  */
+
+const SHOT_SIZES = "(min-width: 1600px) 30rem, (min-width: 1024px) 19rem, 50vw";
 
 export interface JourneyStep {
   icon: string;
@@ -36,6 +41,8 @@ export function PurchaseJourney({
   balanceHours,
   methods,
   carrier,
+  boxPhoto,
+  agencyPhoto,
 }: {
   steps: readonly JourneyStep[];
   product: JourneyProduct | null;
@@ -44,6 +51,9 @@ export function PurchaseJourney({
   balanceHours: number;
   methods: string;
   carrier: string;
+  /** Real shipment photos (personal data already hidden). */
+  boxPhoto: string;
+  agencyPhoto: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   const last = useRef(-1);
@@ -148,72 +158,86 @@ export function PurchaseJourney({
                 {/* 1 · Elige y escríbenos */}
                 <div data-i={0} className="pj-screen is-on">
                   {product ? (
-                    <div className="pj-b pj-b--me pj-card" style={{ "--k": 0 } as CSSProperties}>
+                    <div className="pj-b pj-b--me pj-card pj-grow" style={{ "--k": 0 } as CSSProperties}>
                       <span className="pj-card__img">
-                        <Image src={product.photo} alt="" fill sizes="220px" className="object-cover" />
+                        <Image src={product.photo} alt="" fill sizes={SHOT_SIZES} className="object-cover" />
                       </span>
-                      <span className="pj-card__name">{product.name}</span>
-                      <span className="pj-card__price">{product.price}</span>
-                      <span>¿Sigue disponible? 👀</span>
+                      <span className="pj-card__text">
+                        <span className="pj-card__name">{product.name}</span>
+                        <span className="pj-card__price">{product.price}</span>
+                        <span>¿Sigue disponible? 👀</span>
+                      </span>
                     </div>
                   ) : (
                     <p className="pj-b pj-b--me" style={{ "--k": 0 } as CSSProperties}>Hola, me interesa una laptop 👋</p>
                   )}
                   <p className="pj-b pj-b--them" style={{ "--k": 1 } as CSSProperties}>¡Hola! Sí 🙌 Te mando más fotos y un video del equipo.</p>
                   {product && product.thumbs.length ? (
-                    <div className="pj-b pj-b--them pj-thumbs" style={{ "--k": 2 } as CSSProperties}>
-                      {product.thumbs.slice(0, 3).map((src, i) => (
+                    <div className="pj-b pj-b--them pj-thumbs pj-x" style={{ "--k": 2 } as CSSProperties}>
+                      {product.thumbs.slice(0, 3).map((src, i, all) => (
                         <span key={src} className="pj-thumbs__img">
-                          <Image src={src} alt="" fill sizes="80px" className="object-cover" />
-                          {i === 2 ? (
+                          <Image src={src} alt="" fill sizes="160px" className="object-cover" />
+                          {i === all.length - 1 ? (
                             <span className="pj-thumbs__play">
-                              <Play className="h-4 w-4" />
+                              <Play />
                             </span>
                           ) : null}
                         </span>
                       ))}
                     </div>
                   ) : null}
+                  <p className="pj-b pj-b--me pj-x" style={{ "--k": 3 } as CSSProperties}>Me convence, la quiero 🙌</p>
                 </div>
 
                 {/* 2 · Separa tu laptop */}
                 <div data-i={1} className="pj-screen">
-                  <div className="pj-b pj-b--me pj-pay" style={{ "--k": 0 } as CSSProperties}>
+                  <p className="pj-b pj-b--them pj-x pj-x--fit" style={{ "--k": 0 } as CSSProperties}>
+                    La separas con {deposit} de adelanto: {methods}.
+                  </p>
+                  <div className="pj-b pj-b--me pj-pay" style={{ "--k": 1 } as CSSProperties}>
                     <span className="pj-pay__icon">
-                      <Wallet className="h-5 w-5" />
+                      <Wallet />
                     </span>
                     <span>
                       <small>Adelanto enviado</small>
                       <b>{deposit}</b>
                     </span>
-                    <CheckCheck className="pj-pay__ok h-5 w-5" />
+                    <CheckCheck className="pj-pay__ok" />
                   </div>
-                  <p className="pj-b pj-b--me pj-b--small" style={{ "--k": 1 } as CSSProperties}>{methods}</p>
-                  <p className="pj-b pj-b--them" style={{ "--k": 2 } as CSSProperties}>
+                  {product ? (
+                    <div className="pj-b pj-b--them pj-shot pj-grow pj-x" style={{ "--k": 2 } as CSSProperties}>
+                      <Image src={product.photo} alt="" fill sizes={SHOT_SIZES} className="object-cover" />
+                      <span className="pj-shot__label">
+                        <LockKeyhole /> Separada para ti
+                      </span>
+                    </div>
+                  ) : null}
+                  <p className="pj-b pj-b--them" style={{ "--k": 3 } as CSSProperties}>
                     ¡Listo! Tu laptop quedó separada ✅ El adelanto se descuenta del precio.
                   </p>
                 </div>
 
                 {/* 3 · Te mostramos el envío */}
-                <div data-i={2} className="pj-screen">
-                  <div className="pj-b pj-b--them pj-video" style={{ "--k": 0 } as CSSProperties}>
-                    {product ? <Image src={product.thumbs[1] ?? product.photo} alt="" fill sizes="240px" className="object-cover" /> : null}
-                    <span className="pj-video__play">
-                      <Play className="h-6 w-6" />
+                <div data-i={2} className="pj-screen pj-screen--ship">
+                  <p className="pj-b pj-b--them pj-x" style={{ "--k": 0 } as CSSProperties}>Ya embalamos tu laptop, mira 👇</p>
+                  <div className="pj-b pj-b--them pj-shot pj-grow" style={{ "--k": 1 } as CSSProperties}>
+                    <Image src={boxPhoto} alt="" fill sizes={SHOT_SIZES} className="object-cover" style={{ objectPosition: "50% 60%", transform: "scale(1.3)", transformOrigin: "50% 92%" }} />
+                    <span className="pj-shot__play">
+                      <Play />
                     </span>
-                    <span className="pj-video__label">
-                      <Package className="h-3.5 w-3.5" /> Tu laptop, embalada
+                    <span className="pj-shot__label">
+                      <Package /> Tu laptop, embalada
                     </span>
                   </div>
-                  <div className="pj-b pj-b--them pj-guide" style={{ "--k": 1 } as CSSProperties}>
+                  <div className="pj-b pj-b--them pj-guide" style={{ "--k": 2 } as CSSProperties}>
                     <span className="pj-guide__title">
-                      <Receipt className="h-4 w-4" /> Guía de envío · {carrier}
+                      <Receipt /> Guía de envío · {carrier}
                     </span>
                     <span><small>A nombre de</small> Tú</span>
                     <span><small>Destino</small> Tu ciudad</span>
                     <span className="pj-guide__code" />
                   </div>
-                  <p className="pj-b pj-b--them" style={{ "--k": 2 } as CSSProperties}>
+                  <p className="pj-b pj-b--them" style={{ "--k": 3 } as CSSProperties}>
                     Ya va en camino 📦 Tienes {balanceHours} h para pagar el saldo.
                   </p>
                 </div>
@@ -224,17 +248,23 @@ export function PurchaseJourney({
                     Saldo pagado ✅ {balance ? <b>{balance}</b> : null}
                   </p>
                   <div className="pj-b pj-b--them pj-key" style={{ "--k": 1 } as CSSProperties}>
-                    <KeyRound className="h-6 w-6" />
+                    <KeyRound />
                     <span>
                       <small>Tu clave de retiro</small>
                       <b>• • • •</b>
                     </span>
                   </div>
-                  <p className="pj-b pj-b--them" style={{ "--k": 2 } as CSSProperties}>
-                    <MapPin className="inline h-4 w-4" /> Recógela en tu agencia {carrier}. ¡Disfrútala!
+                  <div className="pj-b pj-b--them pj-shot pj-grow pj-x" style={{ "--k": 2 } as CSSProperties}>
+                    <Image src={agencyPhoto} alt="" fill sizes={SHOT_SIZES} className="object-cover" style={{ objectPosition: "50% 45%" }} />
+                    <span className="pj-shot__label">
+                      <Package /> Envío real en agencia {carrier}
+                    </span>
+                  </div>
+                  <p className="pj-b pj-b--them" style={{ "--k": 3 } as CSSProperties}>
+                    <MapPin /> Recógela en tu agencia {carrier}. ¡Disfrútala!
                   </p>
-                  <p className="pj-b pj-b--them pj-b--small" style={{ "--k": 3 } as CSSProperties}>
-                    <BadgeCheck className="inline h-4 w-4" /> Boleta electrónica enviada
+                  <p className="pj-b pj-b--them pj-b--small pj-x pj-x--fit" style={{ "--k": 4 } as CSSProperties}>
+                    <BadgeCheck /> Boleta electrónica enviada
                   </p>
                 </div>
               </div>

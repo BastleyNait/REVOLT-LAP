@@ -96,6 +96,10 @@ export const realShipments: RealShipment[] = [
   },
 ];
 
+/** Photos reused in the /como-comprar chat: the packed box and the box at the Shalom counter. */
+export const BOX_PHOTO = "/nuestros-envios/chiclayo-etiquetas.jpg";
+export const AGENCY_PHOTO = "/nuestros-envios/moquegua-agencia.jpg";
+
 export const TRANSPORT_LABEL: Record<Transport, string> = {
   aereo: "Envío aéreo",
   terrestre: "Envío terrestre",

@@ -182,7 +182,7 @@ export const siteConfig = {
   socials: [
     { label: "Facebook", href: "" },
     { label: "Instagram", href: "" },
-    { label: "TikTok", href: "" },
+    { label: "TikTok", href: "https://www.tiktok.com/@revolt.laptops" },
   ] satisfies SocialItem[],
   /** The core promise, repeated on the home, product and "Nosotros" pages. */
   promise: {
