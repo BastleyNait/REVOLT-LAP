@@ -17,13 +17,6 @@ export interface SocialItem {
   href: string;
 }
 
-export interface ProofItem {
-  /** Big number/word, e.g. "6". */
-  value: string;
-  /** Short caption next to it, e.g. "meses de garantía". */
-  label: string;
-}
-
 export interface DeliveryPhoto {
   /** Path under /public, e.g. "/entregas/arequipa-01.jpg". */
   src: string;
@@ -205,25 +198,14 @@ export const siteConfig = {
       title: "Laptops reacondicionadas en Perú",
       pitch:
         "Rendimiento real a precios insuperables. Cada equipo testeado y listo para trabajar, crear y jugar. Entrega en persona en Arequipa y envíos a todo el Perú.",
-      ctaLabel: "Ver inventario",
       /** Free-shipping card of the hero (mini map of Peru + the promise). */
       freeShipping: { title: "Envío gratis", sub: "a todo el Perú", note: "al completar la compra" },
-      /**
-       * Hechos comprobables debajo del texto del hero (garantía, comprobante…).
-       * Mejor datos concretos que "100% confiable": quien desconfía no cree en
-       * adjetivos, cree en garantías que puede exigir. Máximo 2–3 items.
-       */
-      proof: [
-        { value: String(WARRANTY_MONTHS), label: "meses de garantía" },
-        { value: "Pro", label: "corporativas, hechas para durar años" },
-      ] satisfies ProofItem[],
       /** Link under the CTAs to the purchase-procedure page. */
       safeLink: "¿Cómo pago sin riesgo?",
       /** Button to /nuestros-envios (real shipments outside Arequipa). */
       shipmentsLink: "Mira nuestros envíos reales",
       /** Tiny hint under the slide-to-go control. */
       shipmentsHint: "Desliza",
-      featuredLabel: "Destacadas",
       stats: [
         { icon: "package", label: "Stock disponible" },
         { icon: "truck", label: "Envío rápido" },
