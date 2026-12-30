@@ -235,7 +235,7 @@ export function EnviosApp({ sender, laptops }: { sender: Sender; laptops: string
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Image src="/logo-mark.png" alt="" width={44} height={46} className="h-11 w-auto drop-shadow-[0_0_18px_rgba(18,180,128,0.45)]" />
+          <Image src="/logo-mark.svg" unoptimized alt="" width={44} height={46} className="h-11 w-auto drop-shadow-[0_0_18px_rgba(18,180,128,0.45)]" />
           <div>
             <h1 className="text-2xl font-extrabold leading-none tracking-tight md:text-3xl">
               REVOLT <span className="text-primary">Envíos</span>

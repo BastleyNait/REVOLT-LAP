@@ -11,7 +11,7 @@ import { useRichFx } from "@/lib/utils/fx-client";
 const ElectricLogo = dynamic(() => import("@/components/ElectricLogo"), { ssr: false });
 
 /**
- * Where the R-bolt mark sits inside /logo-revolt.png (960×244): the first
+ * Where the R-bolt mark sits inside /logo-revolt.svg (960×244): the first
  * 24.271% of the width, full height. The lightning canvas is twice the mark's
  * size, centred on it, with `scale={0.5}` so the traced outline lands exactly
  * on the mark and the glow has room to spill out.
@@ -57,13 +57,13 @@ export function HeroLogo() {
   return (
     <div className="relative w-full">
       <Image
-        src="/logo-revolt.png"
+        src="/logo-revolt.svg"
+        unoptimized
         alt={siteConfig.name}
         width={960}
         height={244}
         loading="eager"
         fetchPriority="high"
-        sizes="(max-width: 640px) 90vw, (min-width: 1921px) 28vw, 520px"
         className="relative h-auto w-full drop-shadow-[0_0_40px_rgba(0,160,118,0.35)]"
       />
       {electric && rich ? (
@@ -78,7 +78,7 @@ export function HeroLogo() {
           }}
         >
           <ElectricLogo
-            src="/logo-mark.png"
+            src="/logo-mark.svg"
             resolution={240}
             scale={1 / SPREAD}
             color="#c8ffe9"

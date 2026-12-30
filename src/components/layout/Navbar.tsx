@@ -50,11 +50,11 @@ export function Navbar() {
       >
         <Link href="/" aria-label={`${siteConfig.name}, ir al inicio`} className="flex shrink-0 items-center rounded-full px-1 py-1">
           <Image
-            src="/logo-revolt.png"
+            src="/logo-revolt.svg"
+            unoptimized
             alt={siteConfig.name}
             width={960}
             height={244}
-            sizes="150px"
             loading="eager"
             className="h-7 w-auto md:h-8"
           />
