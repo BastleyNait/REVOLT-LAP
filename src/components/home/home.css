@@ -1,81 +1,9 @@
 /*
- * Portada. Mismo lenguaje que /nosotros, /como-comprar y /nuestros-envios:
- * sin cajas ni líneas, los bloques se separan con aire, tono y luz.
+ * Portada, del catálogo hacia abajo (el hero va aparte). Mismo lenguaje que
+ * /nosotros, /como-comprar y /nuestros-envios: sin cajas ni líneas, los
+ * bloques se separan con aire, tono y luz.
  * --p (0…1) la escribe <Scene>; solo mueve transform y opacity.
  */
-
-/* ───────────── Hero ───────────── */
-
-.hm-hero { --p: 0; position: relative; z-index: 1; margin-top: -4.75rem; }
-@media (min-width: 768px) { .hm-hero { margin-top: -5rem; } }
-
-/* El rayo de la marca, grande y suave, detrás de la laptop. Se funde solo. */
-.hm-bolt {
-  position: absolute; z-index: -1; pointer-events: none;
-  right: -30%; top: -4%; width: 130%; aspect-ratio: 1;
-  transform: translate3d(0, calc(var(--p) * 22%), 0) rotate(calc(var(--p) * -8deg));
-  will-change: transform;
-}
-@media (min-width: 1024px) { .hm-bolt { right: -6%; top: -8%; width: min(66vw, 120svh); } }
-.hm-bolt__glow { position: absolute; inset: -12%; background: radial-gradient(closest-side, rgb(18 180 128 / 0.34), rgb(18 180 128 / 0.1) 55%, transparent); }
-.hm-bolt svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.5; }
-@media (max-width: 1023px) { .hm-bolt svg { opacity: 0.28; } }
-
-.hm-hero__inner {
-  position: relative; width: 100%; max-width: 75rem; margin: 0 auto; padding: 6.35rem 1rem 1.5rem;
-  display: flex; flex-direction: column;
-}
-.hm-hero__show { min-width: 0; }
-/* En teléfonos la columna de texto se "disuelve" y cada bloque lleva su order:
-   título → laptop destacada → botones → lo demás. */
-.hm-hero__copy { display: contents; }
-.hm-hero__copy > * { order: 4; }
-.hm-hero__copy > .hm-hero__title { order: 1; }
-.hm-hero__copy > .hm-hero__cta, .hm-hero__copy > .hm-hero__gift { order: 3; }
-.hm-hero__show { order: 2; margin-top: 0.4rem; }
-@media (min-width: 640px) and (max-width: 1023px) { .hm-hero__show { max-width: 30rem; margin-inline: auto; width: 100%; } }
-@media (min-width: 768px) { .hm-hero__inner { padding: 8.5rem 2rem 3rem; } }
-@media (min-width: 1024px) {
-  .hm-hero__inner {
-    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 3.5rem; align-items: center;
-    min-height: min(100svh, 62rem); padding-block: 6.5rem 3rem;
-  }
-  .hm-hero__copy { display: block; transform: translate3d(0, calc(var(--p) * -3rem), 0); }
-  .hm-hero__show { margin-top: 0; transform: translate3d(0, calc(var(--p) * 4rem), 0); }
-}
-
-.hm-hero__title h1 {
-  font-size: clamp(1.7rem, 8.5vw, 3.4rem); font-weight: 900; line-height: 1; letter-spacing: -0.025em; text-wrap: wrap;
-}
-@media (min-width: 768px) { .hm-hero__title h1 { font-size: clamp(3.6rem, 6.2vw, 5.6rem); line-height: 0.95; } }
-
-.hm-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.4rem; }
-@media (max-width: 639px) { .hm-hero__cta > a { flex: 1; padding-inline: 0.75rem; white-space: nowrap; } }
-@media (min-width: 768px) { .hm-hero__cta { gap: 1rem; margin-top: 2rem; } }
-
-/* Foto + texto de la destacada: en PC se ajusta al alto de la pantalla; en
-   teléfonos la foto cede un poco para que el precio entre sin bajar. */
-@media (max-width: 639px) { .hm-feather.hm-fit { max-width: 18.5rem; margin-inline: auto; } }
-@media (min-width: 1024px) { .hm-fit { max-width: min(100%, calc(100svh - 21rem)); margin-inline: auto; } }
-
-/* Datos del hero: número grande y una línea; sin cajas. */
-.hm-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin-top: 1.9rem; }
-@media (min-width: 640px) { .hm-facts { justify-content: start; gap: 3rem; } }
-@media (min-width: 1024px) { .hm-facts { margin-top: 2.75rem; } }
-.hm-facts b {
-  display: flex; align-items: center; gap: 0.35rem; white-space: nowrap;
-  font-family: var(--font-display), system-ui, sans-serif; font-size: clamp(1.55rem, 6.4vw, 2.3rem); font-weight: 900; line-height: 1; letter-spacing: -0.01em; color: #5ff2b8;
-}
-.hm-facts svg { width: 0.72em; height: 0.72em; }
-.hm-facts span { display: block; margin-top: 0.45rem; max-width: 10.5rem; font-size: 0.82rem; line-height: 1.35; color: rgb(255 255 255 / 0.66); }
-
-/* La foto destacada pierde el filo: los bordes se difuminan en el fondo. */
-.hm-feather {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 4%, #000 96%, transparent);
-  mask-composite: intersect;
-}
 
 /* ───────────── Envíos ───────────── */
 
@@ -107,13 +35,9 @@
 
 /* Pantallas grandes y laptops bajas (misma regla que `wide`). */
 @media (min-width: 1600px), (min-width: 1280px) and (max-height: 860px) {
-  .hm-hero__inner { max-width: min(92vw, 120rem); gap: 6rem; }
-  .hm-hero__title h1 { font-size: clamp(5rem, 6.4vw, 7.4rem); }
-  .hm-facts b { font-size: 3rem; }
-  .hm-facts span { font-size: 1rem; max-width: 13rem; }
   .hm-ship__map { width: min(100%, 38rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm-bolt, .hm-hero__copy, .hm-hero__show, .hm-ship__map { transform: none !important; }
+  .hm-ship__map { transform: none !important; }
 }

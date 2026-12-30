@@ -36,18 +36,19 @@ function Spotlight({ product, eager, usdRate, couponPen }: { product: Product; e
       {/* Square, like the flyers: a 4:3 box cut off their logos (top) and
           warranty/contact strip (bottom). On short screens it narrows instead
           of growing taller, so the hero still fits. */}
-      <div className="hm-feather hm-fit relative aspect-square overflow-hidden rounded-[1.4rem]">
+      <div className="relative mx-auto aspect-square max-w-[min(100%,calc(100svh-22rem))] overflow-hidden rounded-[1.4rem] bg-black/40 max-lg:max-w-full">
         <SafeImage
           src={productCover(product)}
           alt={`${product.name} reacondicionada`}
           fill
           loading={eager ? "eager" : "lazy"}
           sizes="(min-width: 1600px) 30vw, (min-width: 1024px) 27rem, 90vw"
-          className="object-cover transition-transform duration-700 ease-out-strong group-hover:scale-[1.03]"
+          className="object-cover brightness-[0.95] contrast-[1.06] saturate-[1.08] transition-transform duration-700 ease-out-strong group-hover:scale-[1.03]"
         />
+        <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgb(2_12_8/0.7))]" />
       </div>
 
-      <div className="hm-fit px-1 pt-2 lg:px-3">
+      <div className="px-1 pt-4 short:pt-3">
         <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.3em] text-primary">{product.brand}</p>
         <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-white transition-colors duration-200 group-hover:text-primary short:text-base wide:text-xl">
           {product.name}

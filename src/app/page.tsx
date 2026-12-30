@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/components/home/home.css";
 import Link from "next/link";
 import { getProducts } from "@/lib/repositories/products";
 import { Hero } from "@/components/home/Hero";
@@ -40,6 +41,15 @@ export default async function HomePage() {
       <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
       <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} gift={gift} />
+
+      {/*
+       * Hero → catálogo: la sección arranca en el mismo negro del hero y se
+       * disuelve hacia la aurora, con el pulso verde original sobre la unión.
+       */}
+      <div aria-hidden className="pointer-events-none relative z-[2] h-0">
+        <div className="absolute inset-x-0 top-0 h-[26rem] bg-[linear-gradient(to_bottom,rgb(1_2_1)_0%,rgb(1_2_1/0.85)_30%,rgb(1_2_1/0.4)_65%,transparent_100%)]" />
+        <div className="absolute left-1/2 top-0 h-36 w-[70vw] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgb(0_106_78/0.28)_0%,rgb(0_60_44/0.12)_50%,transparent_75%)]" />
+      </div>
 
       {/* Teléfonos: la opinión más reciente justo bajo el hero (en desktop la sección completa ya queda cerca). */}
       {reviews.count ? (
