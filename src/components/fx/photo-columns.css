@@ -1,0 +1,26 @@
+/* <PhotoColumns>: three columns of photos drifting at different speeds with
+   the --p of the parent <Scene>. Top and bottom melt into the page. */
+.pc-cols {
+  position: relative; height: 26rem; overflow: hidden; border-radius: 2rem;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;
+  -webkit-mask-image: linear-gradient(180deg, transparent, black 14%, black 86%, transparent);
+  mask-image: linear-gradient(180deg, transparent, black 14%, black 86%, transparent);
+}
+@media (min-width: 1024px) { .pc-cols { height: min(70svh, 40rem); } }
+.pc-cols__col { display: grid; gap: 0.75rem; align-content: start; will-change: transform; }
+.pc-cols__col:nth-child(1) { transform: translate3d(0, calc(-8% + (var(--p) - 0.5) * -30%), 0); }
+.pc-cols__col:nth-child(2) { transform: translate3d(0, calc(-26% + (var(--p) - 0.5) * 34%), 0); }
+.pc-cols__col:nth-child(3) { transform: translate3d(0, calc(-14% + (var(--p) - 0.5) * -22%), 0); }
+.pc-cols__img {
+  position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 1.3rem;
+  background: #0b1612;
+  animation: pc-cols-in 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pc-cols__col:nth-child(2) .pc-cols__img { animation-delay: 0.12s; }
+.pc-cols__col:nth-child(3) .pc-cols__img { animation-delay: 0.24s; }
+@keyframes pc-cols-in { from { opacity: 0; transform: translateY(26px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-cols__img { animation: none !important; }
+  .pc-cols__col { transform: none !important; }
+}

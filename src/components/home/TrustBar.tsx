@@ -8,7 +8,7 @@ export function TrustBar({ className, style }: { className?: string; style?: CSS
   return (
     <ul
       className={cn(
-        "fx-panel flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border border-white/15 bg-black/20 px-6 py-4 shadow-[0_8px_32px_rgba(0,0,0,0.2)] backdrop-blur-xl",
+        "fx-panel flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-black/20 px-6 py-4 shadow-[0_8px_32px_rgba(0,0,0,0.2)] backdrop-blur-xl",
         className,
       )}
       style={style}

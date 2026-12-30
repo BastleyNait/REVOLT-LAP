@@ -90,7 +90,7 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="menu-movil"
             onClick={() => setOpen((value) => !value)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 transition-[transform,background-color] duration-150 ease-out-strong hover:bg-white/10 active:scale-[0.95] md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.07] transition-[transform,background-color] duration-150 ease-out-strong hover:bg-white/10 active:scale-[0.95] md:hidden"
           >
             <Icon name={open ? "close" : "menu"} className="text-2xl" />
           </button>
@@ -103,7 +103,7 @@ export function Navbar() {
         id="menu-movil"
         inert={!open}
         className={cn(
-          "fx-solid absolute inset-x-3 top-[calc(100%+0.5rem)] origin-top-right rounded-3xl border border-white/10 bg-surface/80 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-2xl transition-[opacity,transform,visibility] ease-out-strong motion-reduce:transform-none md:hidden",
+          "fx-solid absolute inset-x-3 top-[calc(100%+0.5rem)] origin-top-right rounded-3xl bg-surface/80 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-2xl transition-[opacity,transform,visibility] ease-out-strong motion-reduce:transform-none md:hidden",
           open ? "visible scale-100 opacity-100 duration-200" : "invisible scale-[0.97] opacity-0 duration-150",
         )}
       >

@@ -19,7 +19,6 @@
   position: relative; overflow: hidden; isolation: isolate;
   border-radius: 2rem; padding: 1.6rem;
   background: linear-gradient(160deg, rgb(18 180 128 / 0.14), rgb(6 20 15 / 0.85) 45%);
-  border: 1px solid rgb(95 242 184 / 0.28);
   box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.95), 0 0 80px -30px rgb(18 180 128 / 0.5);
   animation: pc-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
@@ -53,7 +52,6 @@
 .pc-bar__rest {
   flex: 1; color: rgb(255 255 255 / 0.7);
   background: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.06) 0 10px, rgb(255 255 255 / 0.02) 10px 20px);
-  border: 1px dashed rgb(255 255 255 / 0.2);
   animation: pc-fade 0.6s ease 1s both;
 }
 @keyframes pc-grow { from { transform: scaleX(0); } }
@@ -62,7 +60,7 @@
 
 .pc-facts { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .pc-facts li {
-  border-radius: 1.1rem; padding: 0.85rem 0.9rem; background: rgb(255 255 255 / 0.04); border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1.1rem; padding: 0.85rem 0.9rem; background: rgb(255 255 255 / 0.045);
   animation: pc-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .pc-facts li:nth-child(1) { animation-delay: 0.8s; }
@@ -74,10 +72,10 @@
 /* Details as bento cards. */
 .pc-detail {
   position: relative; overflow: hidden; border-radius: 1.6rem; padding: 1.5rem;
-  background: rgb(255 255 255 / 0.03); border: 1px solid rgb(255 255 255 / 0.09);
-  transition: border-color 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background: rgb(255 255 255 / 0.045);
+  transition: background-color 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.pc-detail:hover { border-color: rgb(95 242 184 / 0.45); transform: translateY(-4px); }
+.pc-detail:hover { background-color: rgb(95 242 184 / 0.07); transform: translateY(-4px); }
 .pc-detail__icon {
   display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem;
   font-size: 1.4rem; color: #5ff2b8; background: rgb(18 180 128 / 0.14); border: 1px solid rgb(95 242 184 / 0.25);
@@ -136,7 +134,7 @@
 .pj-step__body { margin-top: 0.35rem; max-width: 32rem; font-size: clamp(0.88rem, 1.4vw, 1.08rem); line-height: 1.5; color: rgb(255 255 255 / 0.68); }
 
 /* Money meter. */
-.pj-money { margin-top: 0.6rem; max-width: 30rem; border-radius: 1.25rem; padding: 0.85rem 1rem; background: rgb(255 255 255 / 0.04); border: 1px solid rgb(255 255 255 / 0.09); }
+.pj-money { margin-top: 0.6rem; max-width: 30rem; border-radius: 1.25rem; padding: 0.85rem 1rem; background: rgb(255 255 255 / 0.045); }
 @media (min-width: 1024px) { .pj-money { margin-top: 1.5rem; padding: 1.1rem 1.25rem; } }
 .pj-money__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(255 255 255 / 0.55); }
 .pj-money__amounts { position: relative; display: grid; justify-items: end; }
@@ -236,7 +234,7 @@
 .pj-guide small { display: inline-block; min-width: 4.4rem; font-size: 0.6rem; color: rgb(11 26 20 / 0.55); }
 .pj-guide__code { height: 1.4rem; margin-top: 0.2rem; background: repeating-linear-gradient(90deg, #0b1a14 0 2px, transparent 2px 4px, #0b1a14 4px 5px, transparent 5px 8px); opacity: 0.8; }
 
-.pj-key { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0.9rem; color: #5ff2b8; border: 1px solid rgb(95 242 184 / 0.35); }
+.pj-key { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0.9rem; color: #5ff2b8; }
 .pj-key small { display: block; font-size: 0.62rem; color: rgb(234 255 246 / 0.7); }
 .pj-key b { font-family: var(--font-display), system-ui, sans-serif; font-size: 1.25rem; letter-spacing: 0.2em; color: #fff; }
 

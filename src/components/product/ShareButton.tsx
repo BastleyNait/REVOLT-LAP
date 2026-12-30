@@ -97,7 +97,7 @@ export function ShareButton({ href, label, className }: { href: string; label: s
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute bottom-full right-0 mb-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold shadow-lg backdrop-blur-md transition-[opacity,transform] duration-200 ease-out-strong",
+          "pointer-events-none absolute bottom-full right-0 mb-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold shadow-lg backdrop-blur-md transition-[opacity,transform] duration-200 ease-out-strong",
           state === "error" ? "border-deal/40 bg-black/80 text-deal" : "border-primary/40 bg-black/80 text-primary",
           message ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
         )}

@@ -13,8 +13,8 @@ export function Footer() {
   const socials = siteConfig.socials.filter((social) => social.href);
 
   return (
-    <footer className="mt-auto w-full px-4 pb-6 md:px-8">
-      <div className="glass mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] rounded-[2rem] px-6 py-10 md:px-10">
+    <footer className="mt-auto w-full bg-[linear-gradient(180deg,transparent,rgb(0_0_0/0.55)_45%)] px-4 pb-6 pt-10 md:px-8">
+      <div className="mx-auto max-w-[75rem] py-8 wide:max-w-[min(92vw,120rem)]">
         <div className="grid gap-8 md:gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <Link href="/" aria-label={`${siteConfig.name}, ir al inicio`} className="inline-block">
@@ -99,7 +99,7 @@ export function Footer() {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center rounded-full border border-white/10 px-4 text-sm font-semibold text-on-surface-variant transition-colors duration-150 hover:border-white/25 hover:text-on-surface"
+                      className="inline-flex min-h-10 items-center rounded-full bg-white/[0.07] px-4 text-sm font-semibold text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
                     >
                       {social.label}
                     </a>
@@ -110,7 +110,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-on-surface-variant md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-3 text-sm text-on-surface-variant md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {siteConfig.legalName} · Tienda 100 % online · {business.city}, {business.countryName}
             {business.ruc ? ` · RUC ${business.ruc}` : ""} · Garantía de {siteConfig.warranty.months} meses · Boleta electrónica

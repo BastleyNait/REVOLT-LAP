@@ -1,0 +1,38 @@
+/* <Timeline>: a line that draws itself with the scroll (--p from <Scene>) and
+   lights each node as it gets there. Vertical on phones, horizontal on PC. */
+.tl { --p: 0; position: relative; }
+.tl__line { position: absolute; left: 1.4rem; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.08); }
+.tl__line span {
+  position: absolute; inset: 0; border-radius: inherit; transform-origin: top;
+  transform: scaleY(clamp(0, calc((var(--p) - 0.2) * 2.2), 1));
+  background: linear-gradient(180deg, #12b480, #5ff2b8); box-shadow: 0 0 14px rgb(95 242 184 / 0.7);
+}
+@media (min-width: 1024px) {
+  .tl__line { left: 0; right: 0; top: 1.4rem; bottom: auto; width: auto; height: 3px; }
+  .tl__line span { transform-origin: left; transform: scaleX(clamp(0, calc((var(--p) - 0.2) * 2.2), 1)); }
+}
+.tl ol { position: relative; display: grid; gap: 1.5rem; }
+@media (min-width: 1024px) { .tl ol { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; } }
+.tl__stage { position: relative; padding-left: 4rem; }
+@media (min-width: 1024px) { .tl__stage { padding-left: 0; padding-top: 4.25rem; } }
+.tl__node {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%;
+  font-family: var(--font-display), system-ui, sans-serif; font-weight: 900; font-size: 1.05rem;
+  color: rgb(255 255 255 / 0.5); background: #07110d; border: 2px solid rgb(255 255 255 / 0.15);
+  /* Lights up when the line reaches it. */
+  --lit: clamp(0, calc(((var(--p) - 0.2) * 2.2 - var(--k) * 0.25) * 8), 1);
+  border-color: rgb(95 242 184 / calc(0.15 + var(--lit) * 0.85));
+  box-shadow: 0 0 calc(var(--lit) * 24px) rgb(95 242 184 / 0.55);
+}
+.tl__node::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; background: #5ff2b8; opacity: var(--lit);
+}
+.tl__node span { position: relative; z-index: 1; color: rgb(calc(255 - var(--lit) * 253) calc(255 - var(--lit) * 238) calc(255 - var(--lit) * 238) / calc(0.55 + var(--lit) * 0.45)); }
+.tl__node svg { width: 1.25rem; height: 1.25rem; }
+.tl__num { display: block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #5ff2b8; }
+@media (min-width: 1024px) { .tl__text { padding-right: 1.25rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tl__line span { transform: none; }
+  .tl__node { --lit: 1; }
+}

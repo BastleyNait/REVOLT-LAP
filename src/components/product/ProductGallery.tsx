@@ -149,7 +149,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
               type="button"
               onClick={() => goTo(active - 1)}
               aria-label="Foto anterior"
-              className="absolute left-5 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out-strong hover:bg-black/70 active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:flex"
+              className="absolute left-5 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out-strong hover:bg-black/70 active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:flex"
             >
               <Icon name="chevron-right" className="rotate-180 text-2xl" />
             </button>
@@ -157,7 +157,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
               type="button"
               onClick={() => goTo(active + 1)}
               aria-label="Foto siguiente"
-              className="absolute right-5 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out-strong hover:bg-black/70 active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:flex"
+              className="absolute right-5 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out-strong hover:bg-black/70 active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:flex"
             >
               <Icon name="chevron-right" className="text-2xl" />
             </button>

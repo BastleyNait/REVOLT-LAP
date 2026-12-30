@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Product } from "@/lib/types/product";
 import { availability } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
+import { GradTitle } from "@/components/ui/GradTitle";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "./ProductGrid";
 import { CustomOrderCta } from "./CustomOrderCta";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils/cn";
 export function Catalog({
   products,
   id = "laptops",
-  title = siteConfig.home.inventory.title,
+  title = <GradTitle text={siteConfig.home.inventory.title} />,
   subtitle = siteConfig.home.inventory.subtitle,
   className,
   children,

@@ -94,7 +94,7 @@ export function SecondLifeSections({ landing, products, minPrice }: { landing: L
           <WhatsappLink
             href={generalWhatsappUrl(`Hola REVOLT, estoy buscando ${landing.h1.toLowerCase()}.`)}
             source={`landing_${landing.slug}_hero`}
-            className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-8 text-sm font-bold text-white transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/10"
+            className="inline-flex min-h-14 items-center gap-2 rounded-full bg-white/[0.07] px-8 text-sm font-bold text-white transition-[background-color] duration-150 hover:bg-white/10"
           >
             <WhatsappIcon className="text-lg" /> WhatsApp
           </WhatsappLink>

@@ -9,7 +9,7 @@ export function GiftTab() {
     <SideTab
       id="regalo-xiaomi"
       label="Regalo: Xiaomi Tag"
-      tabClassName="border-primary/40 bg-[linear-gradient(160deg,rgb(18_180_128/0.35),rgb(8_30_22))] text-white"
+      tabClassName="bg-[linear-gradient(160deg,rgb(18_180_128/0.35),rgb(8_30_22))] text-white"
       tab={
         <>
           <span className="relative h-7 w-5">

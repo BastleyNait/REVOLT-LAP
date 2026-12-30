@@ -24,7 +24,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   accent: "bg-accent text-on-accent shadow-neo hover:shadow-neo-md hover:brightness-105",
   dark: "bg-on-background text-background shadow-neo hover:shadow-neo-md hover:opacity-90",
   danger: "bg-error text-on-error shadow-neo hover:shadow-neo-md hover:brightness-110",
-  outline: "border border-white/15 bg-white/5 text-on-background backdrop-blur-md hover:border-white/30 hover:bg-white/10",
+  outline: "bg-white/[0.07] text-on-background backdrop-blur-md hover:bg-white/10",
   glass: "glass text-on-background hover:brightness-105",
 };
 

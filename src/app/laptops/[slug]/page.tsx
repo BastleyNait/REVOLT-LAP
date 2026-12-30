@@ -249,7 +249,7 @@ export default async function ProductPage({ params }: PageParams) {
 
               {/* Teléfonos: la promo va aquí (en PC está la pestañita lateral). */}
               {gift ? (
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary md:hidden">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary md:hidden">
                   <span className="relative h-7 w-5 shrink-0">
                     <Image src="/promo/xiaomi-tag.webp" alt="" fill sizes="20px" className="object-contain" />
                   </span>
@@ -267,7 +267,7 @@ export default async function ProductPage({ params }: PageParams) {
                 <WhatsappOrderButton product={product} productUrl={productUrl} usdRate={usdRate} couponPen={couponPen} />
               </div>
 
-              <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-6">
+              <ul className="mt-8 grid gap-2.5">
                 {siteConfig.product.trustBadges.map((badge) => (
                   <li key={badge.label} className="flex items-center gap-3 text-[0.9375rem] font-medium text-on-surface">
                     <Icon name={badge.icon} className="text-xl text-primary" /> {badge.label}
@@ -276,7 +276,7 @@ export default async function ProductPage({ params }: PageParams) {
               </ul>
               <p className="mt-3 text-xs leading-relaxed text-on-surface-variant/80">* {siteConfig.warranty.priceNote}</p>
 
-              <p className="mt-6 flex gap-3 border-t border-white/10 pt-6 text-[0.9375rem] leading-relaxed text-on-surface-variant">
+              <p className="mt-7 flex gap-3 text-[0.9375rem] leading-relaxed text-on-surface-variant">
                 <Icon name="verified" className="mt-0.5 text-xl text-primary" />
                 <span>
                   <strong className="font-semibold text-on-surface">{siteConfig.promise.title}.</strong> {siteConfig.promise.body}
@@ -293,11 +293,11 @@ export default async function ProductPage({ params }: PageParams) {
               ) : (
                 <p className="leading-relaxed text-on-surface-variant">{productSummary(product, 400)}</p>
               )}
-              <p className="mt-5 flex gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-on-surface-variant">
+              <p className="mt-5 flex gap-2.5 rounded-2xl bg-white/[0.05] p-4 text-sm leading-relaxed text-on-surface-variant">
                 <Icon name="shield" className="mt-0.5 shrink-0 text-lg text-primary" />
                 {siteConfig.product.softwareNote}
               </p>
-              <p className="mt-3 flex gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-on-surface-variant">
+              <p className="mt-3 flex gap-2.5 rounded-2xl bg-white/[0.05] p-4 text-sm leading-relaxed text-on-surface-variant">
                 <Icon name="shield" className="mt-0.5 shrink-0 text-lg text-primary" />
                 {siteConfig.product.discountNote}
               </p>
@@ -305,9 +305,9 @@ export default async function ProductPage({ params }: PageParams) {
 
             <section aria-labelledby="especificaciones">
               <h2 id="especificaciones" className="mb-2 text-2xl font-extrabold">Especificaciones</h2>
-              <dl className="divide-y divide-white/[0.07]">
+              <dl className="-mx-4">
                 {specs.map((spec) => (
-                  <div key={`${spec.label}-${spec.value}`} className="flex items-start justify-between gap-4 py-3.5">
+                  <div key={`${spec.label}-${spec.value}`} className="flex items-start justify-between gap-4 rounded-xl px-4 py-3.5 odd:bg-white/[0.04]">
                     <dt className="flex items-center gap-2.5 text-on-surface-variant">
                       <Icon name={spec.icon} className="text-lg text-primary" />
                       {spec.label}
@@ -321,7 +321,7 @@ export default async function ProductPage({ params }: PageParams) {
             {product.verdict ? (
               <section aria-labelledby="opinion">
                 <h2 id="opinion" className="mb-4 text-2xl font-extrabold">Nuestra opinión</h2>
-                <RichText html={product.verdict} className="border-l-2 border-primary/60 pl-5 text-lg text-on-surface" />
+                <RichText html={product.verdict} className="rounded-2xl bg-primary/[0.07] p-5 text-lg text-on-surface" />
               </section>
             ) : null}
           </div>
@@ -367,7 +367,7 @@ export default async function ProductPage({ params }: PageParams) {
       {/* Mobile buy bar — the main CTA always within thumb reach */}
       <div
         data-sticky-cta
-        className="fx-solid fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-surface/80 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur-2xl md:hidden"
+        className="fx-solid fixed inset-x-0 bottom-0 z-40 bg-surface/80 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 backdrop-blur-2xl md:hidden"
       >
         <div className="flex items-center justify-between gap-3">
           {inTransit ? (

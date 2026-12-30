@@ -124,7 +124,7 @@ export default async function LandingPage({ params }: PageParams) {
               <WhatsappLink
                 href={generalWhatsappUrl(`Hola REVOLT, estoy buscando ${landing.h1.toLowerCase()}.`)}
                 source={`landing_${landing.slug}_hero`}
-                className="fx-panel inline-flex min-h-14 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-8 text-sm font-bold text-white backdrop-blur-md transition-[transform,background-color,border-color] duration-150 ease-out-strong hover:border-white/30 hover:bg-white/10 active:scale-[0.97]"
+                className="fx-panel inline-flex min-h-14 items-center gap-2 rounded-full bg-white/[0.07] px-8 text-sm font-bold text-white backdrop-blur-md transition-[transform,background-color] duration-150 ease-out-strong hover:bg-white/10 active:scale-[0.97]"
               >
                 <WhatsappIcon className="text-lg" /> WhatsApp
               </WhatsappLink>
@@ -158,7 +158,7 @@ export default async function LandingPage({ params }: PageParams) {
               ))}
             </div>
           </div>
-          <ul className="glass divide-y divide-white/10 rounded-[2rem] px-6 md:px-8">
+          <ul className="glass rounded-[2rem] px-6 md:px-8">
             {landing.tips.map((tip, index) => (
               <li key={tip.title} className="flex gap-5 py-6">
                 <span className="font-display text-sm font-bold tabular-nums text-primary">0{index + 1}</span>
@@ -182,7 +182,7 @@ export default async function LandingPage({ params }: PageParams) {
               <li key={item.slug}>
                 <Link
                   href={landingPath(item.slug)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/[0.07] px-5 font-semibold transition-colors duration-150 hover:text-primary"
                 >
                   {item.label} <Icon name="arrow" />
                 </Link>

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import "@/components/home/home.css";
 import Link from "next/link";
 import { getProducts } from "@/lib/repositories/products";
 import { Hero } from "@/components/home/Hero";
 import { HowToBuy } from "@/components/home/HowToBuy";
+import { ShippingBand } from "@/components/home/ShippingBand";
+import { inventoryPhotos } from "@/components/fx/PhotoColumns";
 import { AboutTeaser } from "@/components/home/AboutTeaser";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
@@ -34,7 +37,7 @@ export default async function HomePage() {
   const featured = products.filter((product) => product.isFeatured && availability(product) !== "sold-out").slice(0, 6);
 
   return (
-    <main className="relative flex-1">
+    <main className="relative flex-1 overflow-x-clip">
       <GiftModalSlot />
       <JsonLd data={[itemListJsonLd(products), faqJsonLd(siteConfig.home.faq)]} />
       <Hero minPrice={minPrice} featured={featured} rating={reviews.count ? { average: reviews.average, count: reviews.count } : null} gift={gift} />
@@ -55,7 +58,7 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      <div className="relative z-[3] mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-16 px-4 pb-16 pt-6 md:space-y-32 md:px-8 md:pb-28">
+      <div className="relative z-[3] mx-auto max-w-[75rem] wide:max-w-[min(92vw,120rem)] space-y-20 px-4 pb-12 pt-8 md:space-y-40 md:px-8 md:pb-28">
         <Catalog products={products}>
           <nav aria-labelledby="busca-por-tipo" className="space-y-3 pt-2">
             <h3 id="busca-por-tipo" className="text-sm font-semibold text-on-surface-variant">Busca por tipo</h3>
@@ -64,7 +67,7 @@ export default async function HomePage() {
                 <li key={landing.slug} className="shrink-0">
                   <Link
                     href={landingPath(landing.slug)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-[0.9375rem] font-semibold transition-colors duration-150 hover:text-primary"
                   >
                     {landing.label} <Icon name="chevron-right" />
                   </Link>
@@ -76,7 +79,8 @@ export default async function HomePage() {
 
         <ReviewsSection summary={reviews} />
         <HowToBuy />
-        <AboutTeaser />
+        <ShippingBand />
+        <AboutTeaser photos={inventoryPhotos(products)} />
         <Faq />
         <FinalCta />
       </div>

@@ -1,6 +1,6 @@
 import type { Product } from "@/lib/types/product";
 import { availability } from "@/lib/types/product";
-import { ProductCard } from "./ProductCard";
+import { ProductCard, SoldCard } from "./ProductCard";
 import { CatalogFilter } from "./CatalogFilter";
 import { siteConfig } from "@/lib/config/site";
 
@@ -24,13 +24,14 @@ export function ProductGrid({ products, filterable = false }: { products: Produc
           id: product.id,
           availability: availability(product),
           card: <ProductCard product={product} />,
+          mini: availability(product) === "sold-out" ? <SoldCard product={product} /> : undefined,
         }))}
       />
     );
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 wide:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 wide:grid-cols-4">
       {products.map((product) => (
         <li key={product.id} className="h-full">
           <ProductCard product={product} />

@@ -73,7 +73,7 @@ export default async function ComplaintReceiptPage({ params }: { params: Promise
             ))}
           </dl>
           {c.status === "respondido" && c.response ? (
-            <div className="mt-5 rounded-2xl border border-primary/30 p-4 text-sm">
+            <div className="mt-5 rounded-2xl bg-primary/10 p-4 text-sm">
               <p className="font-semibold text-primary">Respuesta del proveedor{c.responded_at ? ` · ${long(c.responded_at)}` : ""}</p>
               <p className="mt-2 whitespace-pre-wrap">{c.response}</p>
             </div>

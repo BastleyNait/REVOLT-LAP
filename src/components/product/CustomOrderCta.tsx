@@ -15,8 +15,8 @@ export function CustomOrderCta({ source, className }: { source: string; classNam
     <aside
       aria-labelledby={`${source}-a-pedido`}
       className={cn(
-        "relative isolate flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border border-primary/25 p-6 sm:flex-row sm:items-center sm:justify-between md:p-8",
-        "[background:linear-gradient(120deg,rgb(18_180_128/0.16),rgb(18_180_128/0.03)_55%,transparent),rgb(255_255_255/0.03)]",
+        "relative isolate flex flex-col gap-5 overflow-hidden rounded-[1.75rem] p-6 sm:flex-row sm:items-center sm:justify-between md:p-8",
+        "[background:linear-gradient(100deg,rgb(18_180_128/0.2),rgb(18_180_128/0.06)_55%,transparent)]",
         className,
       )}
     >

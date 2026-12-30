@@ -82,7 +82,7 @@ function DesktopCard({
   return (
     <SpotlightCard
       spotlightColor="rgba(18, 180, 128, 0.18)"
-      className="group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60"
+      className="group h-full rounded-[2rem] bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform] duration-200 ease-out-strong hover:-translate-y-1"
     >
       {/* Ambient glow: the same photo, enlarged, darkened and blurred, behind the laptop.
           A 16px copy stretched over the card is already soft, so a light blur
@@ -111,7 +111,7 @@ function DesktopCard({
           />
         </div>
         <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-black/50 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
+          <span className="inline-flex items-center gap-2 rounded-full bg-black/50 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
             <span aria-hidden className="h-2 w-2 rounded-full bg-primary" />
             {conditionLabel(product.conditionGrade)}
           </span>
@@ -149,7 +149,7 @@ function DesktopCard({
             </ul>
           ) : null}
 
-          <div className="mt-auto space-y-3 border-t border-white/[0.08] pt-5">
+          <div className="mt-auto space-y-3 pt-5">
             <div className={cn(couponChip && "flex items-end justify-between gap-3")}>
               <div className="min-w-0">
                 <p className="font-display text-[2rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
@@ -178,12 +178,13 @@ function DesktopCard({
 }
 
 const CARD_SHELL =
-  "group h-full rounded-[2rem] border border-primary/15 bg-[#050807] shadow-[0_20px_50px_-20px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-200 ease-out-strong hover:-translate-y-1 hover:border-primary/40 focus-within:border-primary/60";
+  "group h-full rounded-[1.75rem] transition-[transform,background-color] duration-200 ease-out-strong hover:-translate-y-1 hover:bg-white/[0.045]";
 
 /**
  * Compact version (chosen in /admin/configuracion): the promo image already
  * shows the specs, so it is shown whole (square, no fade over its edges) and
  * the card keeps only name, price, coupon and availability, as in the hero.
+ * No box: photo and text sit on the page; a soft tint shows up on hover.
  */
 function CompactCard({
   product,
@@ -203,7 +204,7 @@ function CompactCard({
   return (
     <SpotlightCard spotlightColor="rgba(18, 180, 128, 0.18)" className={CARD_SHELL}>
       <article className="relative flex h-full flex-col">
-        <div className="relative aspect-square overflow-hidden rounded-t-[2rem] bg-black/40">
+        <div className="relative aspect-square overflow-hidden rounded-[1.75rem]">
           <CardCarousel
             href={href}
             label={product.name}
@@ -221,10 +222,9 @@ function CompactCard({
               />
             ))}
           />
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-[linear-gradient(to_bottom,transparent,#050807)]" />
         </div>
 
-        <div className="-mt-2 flex flex-1 flex-col gap-4 px-5 pb-5">
+        <div className="flex flex-1 flex-col gap-3 px-3 pb-4 pt-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
@@ -236,14 +236,14 @@ function CompactCard({
             <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug transition-colors duration-200 group-hover:text-primary">
               <Link
                 href={href}
-                className="outline-none after:absolute after:inset-0 after:rounded-[2rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+                className="outline-none after:absolute after:inset-0 after:rounded-[1.75rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
               >
                 {product.name}
               </Link>
             </h3>
           </div>
 
-          <div className="mt-auto space-y-3">
+          <div className="mt-auto space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-display text-[1.9rem] font-extrabold leading-none tracking-tight text-[#c8ffe9]">
@@ -290,11 +290,11 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#070b09] transition-colors duration-150 active:border-primary/50 sm:hidden",
+        "relative flex h-full flex-col rounded-[1.25rem] transition-colors duration-150 active:bg-white/[0.05] sm:hidden",
         soldOut && "opacity-70",
       )}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-white/5">
+      <div className="relative aspect-square overflow-hidden rounded-[1.25rem]">
         <CardCarousel
           href={href}
           label={product.name}
@@ -307,19 +307,13 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
               fill
               loading="lazy"
               sizes="50vw"
-              // Flyers are square with text up to the edges: show them whole.
-              className={cn(isFlyer(src) ? "object-contain" : "object-cover", soldOut && "grayscale-[0.6]")}
+              className={cn("object-cover", soldOut && "grayscale-[0.6]")}
             />
           ))}
         />
-        {coupon ? (
-          <span className="pointer-events-none absolute z-10 left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-deal-strong px-2 py-0.5 text-[0.6875rem] font-extrabold text-white shadow-md">
-            <Icon name="deal" className="text-xs" />-{coupon.replace(/\s/g, "")}
-          </span>
-        ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-3">
+      <div className="flex flex-1 flex-col px-1.5 pb-2 pt-3">
         <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-primary">
           {product.brand}
           <span className="font-normal normal-case tracking-normal text-on-surface-variant"> · {conditionLabel(product.conditionGrade)}</span>
@@ -340,7 +334,14 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
         ) : null}
 
         <div className="mt-auto pt-2.5">
-          <p className="font-display text-xl font-extrabold leading-none tracking-tight text-[#c8ffe9]">{formatPrice(product.price, product.currency)}</p>
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <p className="font-display text-xl font-extrabold leading-none tracking-tight text-[#c8ffe9]">{formatPrice(product.price, product.currency)}</p>
+            {coupon ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-deal-strong px-2 py-0.5 text-[0.6875rem] font-extrabold text-white">
+                <Icon name="deal" className="text-xs" />-{coupon.replace(/\s/g, "")}
+              </span>
+            ) : null}
+          </div>
           {usd ? <p className="mt-1 text-[0.6875rem] text-on-surface-variant">o {usd}</p> : null}
           <p className={cn("mt-1.5 flex items-center gap-1.5 text-[0.6875rem] font-semibold", status.text)}>
             <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
@@ -352,11 +353,30 @@ function MobileCard({ product, usdRate, couponPen }: { product: Product; usdRate
   );
 }
 
+/**
+ * Vendida en miniatura: foto, nombre y precio, sin carrusel. En "Todas" las
+ * vendidas van en una fila que se desliza, para no alargar la página.
+ */
+export function SoldCard({ product }: { product: Product }) {
+  return (
+    <article className="group relative">
+      <div className="relative aspect-square overflow-hidden rounded-[1.25rem] opacity-60 grayscale-[0.5] transition-[opacity,filter] duration-200 group-hover:opacity-100 group-hover:grayscale-0">
+        <SafeImage src={productCover(product)} alt="" fill loading="lazy" sizes="(max-width: 640px) 42vw, 15rem" className="object-cover" />
+      </div>
+      <h4 className="mt-3 line-clamp-2 px-1 text-sm font-semibold leading-snug">
+        <Link
+          href={productPath(product.slug)}
+          className="outline-none after:absolute after:inset-0 after:rounded-[1.25rem] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-primary"
+        >
+          {product.name}
+        </Link>
+      </h4>
+      <p className="mt-1 px-1 text-sm text-on-surface-variant">{formatPrice(product.price, product.currency)} · Vendida</p>
+    </article>
+  );
+}
+
 /** Hasta 5 fotos para el carrusel de la tarjeta, empezando por `first`. */
 function carouselImages(product: Product, first: string): string[] {
   return [first, ...product.images.filter((url) => url !== first)].slice(0, 5);
-}
-
-function isFlyer(url: string): boolean {
-  return /flyer/i.test(url);
 }

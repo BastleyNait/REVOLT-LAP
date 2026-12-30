@@ -15,6 +15,8 @@ export interface CatalogItem {
   availability: Availability;
   /** Server-rendered <ProductCard />, passed through as-is. */
   card: ReactNode;
+  /** Small version for the sold row (only for sold-out laptops). */
+  mini?: ReactNode;
 }
 
 const ORDER: Filter[] = ["all", "in-stock", "incoming", "sold-out"];
@@ -36,10 +38,9 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
 
   const visible = filter === "all" ? items : items.filter((item) => item.availability === filter);
   // "Todas": primero lo que se puede comprar o reservar; las vendidas van
-  // aparte, al final (en teléfonos, cerradas hasta que se pidan).
+  // aparte, al final, en una fila que se desliza.
   const main = filter === "all" ? visible.filter((item) => item.availability !== "sold-out") : visible;
   const sold = filter === "all" ? visible.filter((item) => item.availability === "sold-out") : [];
-  const [soldOpen, setSoldOpen] = useState(false);
 
   return (
     <div className="space-y-6">
@@ -62,10 +63,10 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
                 setShown(PAGE);
               }}
               className={cn(
-                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none disabled:opacity-40",
+                "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold transition-[transform,background-color,color] duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none disabled:opacity-40",
                 active
-                  ? "border-primary bg-primary text-on-primary shadow-[0_0_18px_rgb(var(--c-primary)/0.3)]"
-                  : "border-white/15 bg-white/5 text-on-background hover:border-primary/50 hover:text-primary",
+                  ? "bg-primary text-on-primary shadow-[0_0_18px_rgb(var(--c-primary)/0.3)]"
+                  : "bg-white/[0.07] text-on-background hover:text-primary",
               )}
             >
               {copy[key]}
@@ -83,7 +84,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       </div>
 
       {main.length ? (
-        <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 wide:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 wide:grid-cols-4">
           {main.map((item, index) => (
             <li key={item.id} className={index < shown ? "h-full" : "hidden h-full sm:block"}>
               {item.card}
@@ -100,7 +101,7 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
         <button
           type="button"
           onClick={() => setShown((count) => count + PAGE)}
-          className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 font-bold text-primary transition-[transform,background-color] duration-150 ease-out-strong hover:bg-primary/15 active:scale-[0.98] sm:hidden"
+          className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary/10 px-6 font-bold text-primary transition-[transform,background-color] duration-150 ease-out-strong hover:bg-primary/15 active:scale-[0.98] sm:hidden"
         >
           Ver más laptops
           <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs tabular-nums">+{main.length - shown}</span>
@@ -108,31 +109,21 @@ export function CatalogFilter({ items }: { items: CatalogItem[] }) {
       ) : null}
 
       {sold.length ? (
-        <section aria-labelledby="laptops-vendidas" className="space-y-4 border-t border-white/10 pt-6 sm:pt-8">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 id="laptops-vendidas" className="text-lg font-extrabold sm:text-2xl">
-                {copy.soldTitle} <span className="text-sm font-semibold text-on-surface-variant sm:text-base">({sold.length})</span>
-              </h3>
-              <p className="mt-0.5 text-sm text-on-surface-variant">{copy.soldSubtitle}</p>
-            </div>
-            <button
-              type="button"
-              aria-expanded={soldOpen}
-              aria-controls="laptops-vendidas-lista"
-              onClick={() => setSoldOpen((open) => !open)}
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-white/15 bg-white/5 px-4 text-sm font-semibold transition-colors duration-150 hover:border-primary/50 hover:text-primary sm:hidden"
-            >
-              {soldOpen ? "Ocultar" : "Ver"}
-            </button>
+        <section aria-labelledby="laptops-vendidas" className="space-y-5 pt-8 sm:pt-12">
+          <div>
+            <h3 id="laptops-vendidas" className="text-xl font-extrabold sm:text-2xl">
+              {copy.soldTitle} <span className="text-sm font-semibold text-on-surface-variant sm:text-base">({sold.length})</span>
+            </h3>
+            <p className="mt-0.5 text-sm text-on-surface-variant sm:text-base">{copy.soldSubtitle}</p>
           </div>
           <ul
-            id="laptops-vendidas-lista"
-            className={cn("grid-cols-2 gap-3 sm:grid sm:gap-5 lg:grid-cols-3 wide:grid-cols-4", soldOpen ? "grid" : "hidden")}
+            tabIndex={0}
+            aria-labelledby="laptops-vendidas"
+            className="scrollbar-none -mx-4 flex snap-x gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [mask-image:linear-gradient(90deg,transparent,#000_1.25rem,#000_calc(100%-4rem),transparent)] md:-mx-6 md:gap-5 md:scroll-px-6 md:px-6"
           >
             {sold.map((item) => (
-              <li key={item.id} className="h-full">
-                {item.card}
+              <li key={item.id} className="w-[42vw] shrink-0 snap-start sm:w-[13.5rem] wide:w-[15rem]">
+                {item.mini ?? item.card}
               </li>
             ))}
           </ul>
