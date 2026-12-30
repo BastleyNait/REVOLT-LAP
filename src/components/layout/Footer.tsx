@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DEVELOPER, siteConfig } from "@/lib/config/site";
 import { BookIcon } from "@/components/complaints/BookIcon";
 import { generalWhatsappUrl } from "@/lib/services/whatsapp";
-import { WhatsappIcon } from "@/components/ui/Icon";
+import { TiktokIcon, WhatsappIcon } from "@/components/ui/Icon";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
 import { landingPath, landings } from "@/lib/seo/landings";
 
@@ -23,6 +23,25 @@ export function Footer() {
             <p className="max-w-xs leading-relaxed text-on-surface-variant">
               Tienda online de laptops reacondicionadas en {business.city}. Envíos a todo el {business.countryName}.
             </p>
+            {socials.length ? (
+              <ul aria-label="Redes sociales" className="flex flex-wrap gap-2">
+                {socials.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${siteConfig.name} en ${social.label}`}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/[0.07] px-5 font-semibold text-on-surface transition-colors duration-150 hover:bg-white/[0.13]"
+                    >
+                      {social.label === "TikTok" ? <TiktokIcon className="text-lg" /> : null}
+                      {/* The @handle when the link has one: people recognise it and can search it. */}
+                      {social.href.match(/@[\w.]+/)?.[0] ?? social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           <nav aria-label="Pie de página" className="space-y-3">
@@ -91,22 +110,6 @@ export function Footer() {
                 <span className="block text-xs text-on-surface-variant">Registra tu reclamo o queja</span>
               </span>
             </Link>
-            {socials.length ? (
-              <ul className="flex flex-wrap gap-2 pt-1">
-                {socials.map((social) => (
-                  <li key={social.label}>
-                    <a
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center rounded-full bg-white/[0.07] px-4 text-sm font-semibold text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
-                    >
-                      {social.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
         </div>
 
