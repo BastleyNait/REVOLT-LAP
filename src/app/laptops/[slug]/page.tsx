@@ -245,6 +245,7 @@ export default async function ProductPage({ params }: PageParams) {
 
               <div className="mt-5">
                 <StockStatus stock={product.stock} inTransit={inTransit} />
+                {inTransit ? <p className="mt-1.5 text-sm leading-snug text-on-surface-variant">La fecha de llegada varía según la laptop: te la confirmamos por WhatsApp.</p> : null}
               </div>
 
               {/* Teléfonos: la promo va aquí (en PC está la pestañita lateral). */}

@@ -47,8 +47,10 @@ export const DEFAULT_CONDITION = "Reacondicionada";
  * and the admin API (and the deal-hunter publisher) already send it.
  */
 export const IN_TRANSIT_BADGE = "EN CAMINO";
-export const IN_TRANSIT_ETA = "Llega en 10 a 15 días hábiles";
-/** ~15 business days, for feeds that need a concrete arrival date. */
+/** Sin plazo en la tienda: cambia según la laptop y casi siempre llega antes. */
+export const IN_TRANSIT_LABEL = "Preventa · ya viene en camino";
+export const IN_TRANSIT_NOTE = "Ya viene en camino. La fecha de llegada varía según la laptop: te la confirmamos por WhatsApp.";
+/** Solo para el feed de Google Merchant, que exige una fecha estimada en "backorder". */
 export const IN_TRANSIT_ETA_DAYS = 21;
 
 /**

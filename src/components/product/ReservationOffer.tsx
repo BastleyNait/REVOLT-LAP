@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { discountPercent, formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
+import { IN_TRANSIT_NOTE } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { Icon } from "@/components/ui/Icon";
 import { WhatsappLink } from "@/components/analytics/WhatsappLink";
@@ -234,7 +235,7 @@ export function ReservationToast() {
         <>
           <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-deal">Cupón de preventa</p>
           <p className="mt-1 text-base font-extrabold leading-snug">Resérvala y ahorra {coupon}</p>
-          <p className="mt-1 text-sm leading-snug text-on-surface-variant">Llega en 10 a 15 días hábiles.</p>
+          <p className="mt-1 text-sm leading-snug text-on-surface-variant">{IN_TRANSIT_NOTE}</p>
           <button
             type="button"
             onClick={() => {
