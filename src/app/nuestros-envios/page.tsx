@@ -146,7 +146,7 @@ export default async function RealShipmentsPage() {
           <dl className="sh-facts">
             {[
               { value: transit, label: "hasta Lima" },
-              { value: siteConfig.shipping.free ? "Envío gratis" : carrier, label: siteConfig.shipping.free ? "al completar la compra" : "a todo el Perú" },
+              siteConfig.shipping.free ? { value: "Envío gratis", label: "al completar la compra" } : { value: "Envíos", label: "a todo el Perú" },
               { value: `${siteConfig.warranty.months} meses`, label: "de garantía ante fallas" },
               ...(reviews.count ? [{ value: `${reviews.average.toFixed(1)} ★`, label: `en ${reviews.count} opiniones` }] : []),
             ].map((item) => (
@@ -239,7 +239,7 @@ export default async function RealShipmentsPage() {
                             {TRANSPORT_LABEL[s.transport]}
                           </li>
                         ) : null}
-                        {s.freeShipping ? (
+                        {s.freeShipping && siteConfig.shipping.free ? (
                           <li className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">Envío gratis</li>
                         ) : null}
                         {local ? null : (

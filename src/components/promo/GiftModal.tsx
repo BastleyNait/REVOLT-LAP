@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { siteConfig } from "@/lib/config/site";
 
 /** Once per visit: closing it on one laptop keeps it closed on the others. */
 const STORAGE_KEY = "promo-xiaomi-tag:2026";
@@ -170,7 +171,7 @@ export function GiftModal() {
                 </p>
 
                 <ul className="gift__in mt-6 flex max-w-[27rem] flex-wrap gap-2" style={{ "--d": "320ms" } as React.CSSProperties}>
-                  {["En stock y preventa", "Sin costo extra", "Envío gratis", "6 meses de garantía"].map((item) => (
+                  {["En stock y preventa", "Sin costo extra", siteConfig.shipping.free ? "Envío gratis" : "Envíos a todo el Perú", "6 meses de garantía"].map((item) => (
                     <li key={item} className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-white/80">
                       <span aria-hidden className="mr-1.5 text-primary">✓</span>
                       {item}

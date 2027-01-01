@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const brands = [...new Set(forSale.map((product) => product.brand))].slice(0, 3).join(", ");
   return {
     alternates: { canonical: "/" },
-    description: `Laptops reacondicionadas y de segunda en Perú${from}${brands ? `: ${brands}` : ""}. ${siteConfig.warranty.months} meses de garantía, boleta y envío gratis. Pagas el resto cuando ya fue enviada.`,
+    description: `Laptops reacondicionadas y de segunda en Perú${from}${brands ? `: ${brands}` : ""}. ${siteConfig.warranty.months} meses de garantía${siteConfig.shipping.free ? ", boleta y envío gratis" : " y envíos a todo el Perú"}. Pagas el resto cuando ya fue enviada.`,
   };
 }
 

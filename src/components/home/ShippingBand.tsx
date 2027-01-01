@@ -21,7 +21,7 @@ export function ShippingBand() {
         </h2>
         <p className="mt-4 max-w-lg text-lg leading-relaxed text-on-surface-variant">
           Sale de {SHIPPING_ORIGIN.city} embalada y con guía a tu nombre. A Lima llega en {transit}; a la mayoría de ciudades, en un plazo
-          similar.{free ? ` ${hero.freeShipping.title} ${hero.freeShipping.note}.` : ""}
+          similar.{free ? " Envío gratis al completar la compra." : ""}
         </p>
         <Link href="/nuestros-envios" className={buttonClasses({ variant: "outline", size: "md", className: "mt-7 min-h-12" })}>
           {hero.shipmentsLink} <Icon name="arrow" />

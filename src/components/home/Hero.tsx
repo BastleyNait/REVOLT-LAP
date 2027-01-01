@@ -193,10 +193,8 @@ export async function Hero({
           <li className="hb-facts__ship">
             <PeruReach className="hb-peru" />
             <div>
-              <b>{hero.freeShipping.title}</b>
-              <span>
-                {hero.freeShipping.sub}, {hero.freeShipping.note}
-              </span>
+              <b>{hero.shippingCard.title}</b>
+              <span>{hero.shippingCard.sub}</span>
             </div>
           </li>
           <li className="hb-facts__slider">
