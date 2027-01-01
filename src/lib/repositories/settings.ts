@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { siteConfig } from "@/lib/config/site";
+import { GIFT_LEFT_MAX } from "@/lib/promo-gift";
 
 /**
  * Store settings editable from /admin/configuracion (table public.settings).
@@ -117,5 +118,31 @@ export async function saveGiftPromo(value: boolean): Promise<void> {
   const { error } = await getAdminClient()
     .from("settings")
     .upsert({ key: GIFT_PROMO_KEY, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  if (error) throw error;
+}
+
+/* Cuántos Xiaomi Tag quedan (opcional): otra fila en settings; null = sin número. */
+const GIFT_LEFT_KEY = "gift_promo_xiaomi_tag_left";
+
+async function readGiftLeft(): Promise<number | null> {
+  if (!isSupabaseAdminConfigured) return null;
+  try {
+    const { data, error } = await getAdminClient().from("settings").select("value").eq("key", GIFT_LEFT_KEY).maybeSingle();
+    const n = data?.value;
+    return !error && typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= GIFT_LEFT_MAX ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+export const getGiftLeft = unstable_cache(readGiftLeft, ["gift-promo-xiaomi-tag-left"], { tags: [SETTINGS_TAG], revalidate: 86400 });
+
+export const getGiftLeftSetting = readGiftLeft;
+
+/** 0 = sin número (la columna value no admite null). */
+export async function saveGiftLeft(value: number | null): Promise<void> {
+  const { error } = await getAdminClient()
+    .from("settings")
+    .upsert({ key: GIFT_LEFT_KEY, value: value ?? 0, updated_at: new Date().toISOString() }, { onConflict: "key" });
   if (error) throw error;
 }

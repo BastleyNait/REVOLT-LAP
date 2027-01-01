@@ -2,7 +2,8 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isAuthed } from "@/lib/auth/admin";
-import { COUPON_MAX, COUPON_MIN, SETTINGS_TAG, saveCardStyle, saveCouponPen, saveGiftPromo, type CardStyle } from "@/lib/repositories/settings";
+import { COUPON_MAX, COUPON_MIN, SETTINGS_TAG, saveCardStyle, saveCouponPen, saveGiftLeft, saveGiftPromo, type CardStyle } from "@/lib/repositories/settings";
+import { GIFT_LEFT_MAX, giftLeftLabel } from "@/lib/promo-gift";
 
 const isCardStyle = (v: string): v is CardStyle => v === "full" || v === "compact";
 
@@ -47,7 +48,13 @@ export async function saveCardStyleAction(_prev: CouponFormState, formData: Form
 export async function saveGiftPromoAction(_prev: CouponFormState, formData: FormData): Promise<CouponFormState> {
   if (!(await isAuthed())) return { status: "error", message: "No autorizado" };
   const enabled = formData.get("giftPromo") === "on";
+  const raw = String(formData.get("giftLeft") ?? "").trim();
+  const left = raw === "" ? null : Number(raw);
+  if (left !== null && (!Number.isInteger(left) || left < 1 || left > GIFT_LEFT_MAX)) {
+    return { status: "error", message: `Escribe cuántos quedan (de 1 a ${GIFT_LEFT_MAX}) o déjalo vacío. Si ya no hay, desactiva la promoción.` };
+  }
   try {
+    await saveGiftLeft(left);
     await saveGiftPromo(enabled);
   } catch (error) {
     console.error("save gift promo", error);
@@ -55,5 +62,5 @@ export async function saveGiftPromoAction(_prev: CouponFormState, formData: Form
   }
   revalidateTag(SETTINGS_TAG, "max");
   revalidatePath("/", "layout");
-  return { status: "ok", message: enabled ? "Promoción activada: ya se muestra en la tienda." : "Promoción desactivada." };
+  return { status: "ok", message: enabled ? `Promoción activada. La tienda dice: «${giftLeftLabel(left)}».` : "Promoción desactivada." };
 }

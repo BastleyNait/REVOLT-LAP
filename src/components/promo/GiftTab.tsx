@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { giftLeftLabel } from "@/lib/promo-gift";
 import { SideTab } from "./SideTab";
 
 /** Pestaña lateral del Xiaomi Tag de regalo (ficha de laptop). */
-export function GiftTab() {
+export function GiftTab({ left }: { left: number | null }) {
   return (
     <SideTab
       id="regalo-xiaomi"
@@ -24,6 +25,7 @@ export function GiftTab() {
           <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-primary">Regalo por Navidad</p>
           <p className="mt-1 text-base font-extrabold leading-snug">Tu laptop viene con un Xiaomi Tag</p>
           <p className="mt-1 text-sm leading-snug text-on-surface-variant">Ubica tu laptop, mochila o llaves desde el celular.</p>
+          <p className="mt-2 text-sm font-bold text-[#f6d48a]">{giftLeftLabel(left, "")}</p>
         </>
       )}
     </SideTab>

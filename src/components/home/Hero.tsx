@@ -102,12 +102,15 @@ export async function Hero({
   available,
   rating,
   gift = false,
+  giftLeft = null,
 }: {
   featured: Product[];
   /** Laptops that can be ordered today (in stock + presale). */
   available: number;
   rating?: { average: number; count: number } | null;
   gift?: boolean;
+  /** Xiaomi Tags left (null = no number saved). */
+  giftLeft?: number | null;
 }) {
   const { hero, purchasePage } = siteConfig.home;
   const { warranty } = siteConfig;
@@ -171,7 +174,7 @@ export async function Hero({
           />
         ) : null}
 
-        {gift ? <GiftStrip className="hb-gift border-0 md:hidden" /> : null}
+        {gift ? <GiftStrip left={giftLeft} className="hb-gift border-0 md:hidden" /> : null}
 
         <ul className="hb-facts">
           <li>

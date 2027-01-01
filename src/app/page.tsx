@@ -20,7 +20,7 @@ import { Icon } from "@/components/ui/Icon";
 import { formatPrice } from "@/lib/utils/format";
 import { availability } from "@/lib/types/product";
 import { GiftModalSlot } from "@/components/promo/GiftModalSlot";
-import { getGiftPromo } from "@/lib/repositories/settings";
+import { getGiftLeft, getGiftPromo } from "@/lib/repositories/settings";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [products, reviews, gift] = await Promise.all([getProducts(), getPublicReviews(6), getGiftPromo()]);
+  const [products, reviews, gift, giftLeft] = await Promise.all([getProducts(), getPublicReviews(6), getGiftPromo(), getGiftLeft()]);
   const forSale = products.filter((product) => availability(product) !== "sold-out");
   // Featured laptops for the hero carousel; sold-out ones are skipped.
   const featured = products.filter((product) => product.isFeatured && availability(product) !== "sold-out").slice(0, 6);
@@ -53,6 +53,7 @@ export default async function HomePage() {
         available={forSale.length}
         rating={reviews.count ? { average: reviews.average, count: reviews.count } : null}
         gift={gift}
+        giftLeft={giftLeft}
       />
 
       {/*

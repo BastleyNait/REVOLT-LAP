@@ -3,10 +3,12 @@
 import { useActionState, useState } from "react";
 import { saveGiftPromoAction, type CouponFormState } from "./actions";
 import { buttonClasses } from "@/components/ui/Button";
+import { GIFT_LEFT_MAX, giftLeftLabel } from "@/lib/promo-gift";
 
-export function GiftPromoForm({ current }: { current: boolean }) {
+export function GiftPromoForm({ current, left }: { current: boolean; left: number | null }) {
   const [state, action, pending] = useActionState<CouponFormState, FormData>(saveGiftPromoAction, { status: "idle" });
   const [enabled, setEnabled] = useState(current);
+  const [count, setCount] = useState(left === null ? "" : String(left));
 
   return (
     <form action={action} className="space-y-5">
@@ -23,6 +25,24 @@ export function GiftPromoForm({ current }: { current: boolean }) {
           <span className="mt-1 block text-sm leading-relaxed text-on-surface-variant">
             Ventana en la página de inicio (una vez por visita) y aviso en la ficha de cada laptop. Desactívalo cuando termine la campaña.
           </span>
+        </span>
+      </label>
+
+      <label className="block">
+        <span className="mb-2 block text-sm font-semibold tracking-wide">¿Cuántos Xiaomi Tag quedan? (opcional)</span>
+        <input
+          name="giftLeft"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={GIFT_LEFT_MAX}
+          step={1}
+          value={count}
+          onChange={(event) => setCount(event.target.value)}
+          className="min-h-12 w-32 rounded-xl border border-outline-variant bg-surface-container-lowest/70 px-4 text-lg font-bold focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+        <span className="mt-1.5 block text-xs text-on-surface-variant">
+          La tienda dirá: «{giftLeftLabel(Number(count) >= 1 ? Math.round(Number(count)) : null)}». Cámbialo cuando entregues uno.
         </span>
       </label>
 

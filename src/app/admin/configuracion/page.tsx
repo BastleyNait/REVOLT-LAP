@@ -1,4 +1,4 @@
-import { COUPON_MAX, COUPON_MIN, DEFAULT_COUPON_PEN, getCardStyleSetting, getCouponSetting, getGiftPromoSetting } from "@/lib/repositories/settings";
+import { COUPON_MAX, COUPON_MIN, DEFAULT_COUPON_PEN, getCardStyleSetting, getCouponSetting, getGiftLeftSetting, getGiftPromoSetting } from "@/lib/repositories/settings";
 import { CouponForm } from "./CouponForm";
 import { CardStyleForm } from "./CardStyleForm";
 import { GiftPromoForm } from "./GiftPromoForm";
@@ -10,7 +10,7 @@ const date = (iso: string) =>
 
 /** Store settings: the reservation coupon for laptops "en camino". */
 export default async function AdminSettingsPage() {
-  const [coupon, cardStyle, giftPromo] = await Promise.all([getCouponSetting(), getCardStyleSetting(), getGiftPromoSetting()]);
+  const [coupon, cardStyle, giftPromo, giftLeft] = await Promise.all([getCouponSetting(), getCardStyleSetting(), getGiftPromoSetting(), getGiftLeftSetting()]);
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -60,7 +60,7 @@ export default async function AdminSettingsPage() {
             Cada laptop se entrega con un rastreador Xiaomi Tag de regalo.
           </p>
         </div>
-        <GiftPromoForm current={giftPromo.value} />
+        <GiftPromoForm current={giftPromo.value} left={giftLeft} />
       </section>
     </div>
   );

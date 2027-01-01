@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { giftLeftLabel } from "@/lib/promo-gift";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -6,7 +7,7 @@ import { cn } from "@/lib/utils/cn";
  * En PC sigue la ventana con la imagen navideña. Se enciende y apaga con el
  * interruptor de /admin/configuracion (quien la usa decide si mostrarla).
  */
-export function GiftStrip({ className }: { className?: string }) {
+export function GiftStrip({ className, left }: { className?: string; left: number | null }) {
   return (
     <aside
       aria-label="Promoción por Navidad"
@@ -20,7 +21,9 @@ export function GiftStrip({ className }: { className?: string }) {
       </span>
       <p className="min-w-0 flex-1 text-sm leading-snug">
         <strong className="font-extrabold text-white">Xiaomi Tag de regalo</strong>
-        <span className="block text-xs text-white/70">Con cada laptop, por Navidad</span>
+        <span className="block text-xs text-white/70">
+          Con cada laptop · <b className="font-bold text-[#f6d48a]">{giftLeftLabel(left, "").toLowerCase()}</b>
+        </span>
       </p>
       <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-[0.6875rem] font-extrabold uppercase tracking-wider text-on-primary">Gratis</span>
     </aside>
