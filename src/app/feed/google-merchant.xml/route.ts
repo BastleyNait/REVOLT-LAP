@@ -39,7 +39,7 @@ export async function GET() {
         `<g:google_product_category>328</g:google_product_category>`,
         `<g:product_type>Computadoras &gt; Laptops &gt; Laptops reacondicionadas</g:product_type>`,
         `<g:identifier_exists>no</g:identifier_exists>`,
-        // Envío por Shalom desde Arequipa (gratis según el hero, ver siteConfig.shipping).
+        // Solo se declara tarifa cuando el envío es gratis (ver siteConfig.shipping.free).
         siteConfig.shipping.free
           ? `<g:shipping><g:country>${siteConfig.business.country}</g:country><g:price>0.00 ${siteConfig.currency}</g:price></g:shipping>`
           : "",

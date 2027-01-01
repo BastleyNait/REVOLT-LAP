@@ -13,7 +13,7 @@ const REACH: ReadonlyArray<readonly [number, number]> = [
 
 /**
  * Small outline of Peru with routes fanning out of Arequipa, for the hero's
- * free-shipping fact. Static SVG; the destination dots pulse unless the
+ * shipping fact. Static SVG; the destination dots pulse unless the
  * visitor prefers reduced motion.
  */
 export function PeruReach({ className }: { className?: string }) {

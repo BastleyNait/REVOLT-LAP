@@ -51,6 +51,11 @@ const whatsappPhone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || "51987505764").
 const DEPOSIT_PEN = 50;
 /** Meses de garantía. Cámbialo acá y se actualiza en toda la página. */
 const WARRANTY_MONTHS = 6;
+/**
+ * Envío gratis. En false la web solo dice "Envíos a todo el Perú" (textos,
+ * descripción de Google, datos estructurados y feed). Cámbialo acá para volver.
+ */
+const FREE_SHIPPING: boolean = false;
 /** Días de garantía cuando el cliente pide una rebaja aparte del precio publicado. */
 const DISCOUNT_WARRANTY_DAYS = 30;
 /** RUC del negocio (persona natural con negocio). Se puede cambiar con NEXT_PUBLIC_RUC. */
@@ -151,8 +156,8 @@ export const siteConfig = {
     carrier: "Shalom",
     /** Días hábiles estimados de Arequipa a Lima (y la mayoría de ciudades). */
     transitDays: { min: 2, max: 3 },
-    /** true = el envío no le cuesta al cliente (lo dice el hero: "Envío gratis"). */
-    free: true,
+    /** true = el envío no le cuesta al cliente (ver FREE_SHIPPING). */
+    free: FREE_SHIPPING,
   },
   /**
    * Compra segura: el flujo de pago que ya explican por WhatsApp, ahora en la
@@ -198,8 +203,10 @@ export const siteConfig = {
       title: "Laptops reacondicionadas en Perú",
       pitch:
         "Rendimiento real a precios insuperables. Cada equipo testeado y listo para trabajar, crear y jugar. Entrega en persona en Arequipa y envíos a todo el Perú.",
-      /** Free-shipping card of the hero (mini map of Peru + the promise). */
-      freeShipping: { title: "Envío gratis", sub: "a todo el Perú", note: "al completar la compra" },
+      /** Shipping card of the hero (mini map of Peru + the promise). */
+      shippingCard: FREE_SHIPPING
+        ? { title: "Envío gratis", sub: "a todo el Perú, al completar la compra" }
+        : { title: "Envíos", sub: "a todo el Perú" },
       /** Link under the CTAs to the purchase-procedure page. */
       safeLink: "¿Cómo pago sin riesgo?",
       /** Button to /nuestros-envios (real shipments outside Arequipa). */

@@ -36,7 +36,8 @@ import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isAllowedImageHost } from "@/lib/config/image-hosts";
 import { getUsdRate } from "@/lib/services/exchange-rate";
-import { getCouponPen, getGiftPromo } from "@/lib/repositories/settings";
+import { getCouponPen, getGiftLeft, getGiftPromo } from "@/lib/repositories/settings";
+import { giftLeftLabel } from "@/lib/promo-gift";
 import { GiftNotice } from "@/components/promo/GiftNotice";
 import { SideTabStack } from "@/components/promo/SideTabStack";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
@@ -112,12 +113,13 @@ export default async function ProductPage({ params }: PageParams) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, usdRate, couponPen, reviews, gift] = await Promise.all([
+  const [related, usdRate, couponPen, reviews, gift, giftLeft] = await Promise.all([
     getRelatedProducts(product),
     getUsdRate(),
     getCouponPen(),
     getPublicReviews(3),
     getGiftPromo(),
+    getGiftLeft(),
   ]);
   const productUrl = absoluteUrl(productPath(product.slug));
   const discount = discountPercent(product.price, product.originalPrice);
@@ -250,11 +252,13 @@ export default async function ProductPage({ params }: PageParams) {
 
               {/* Teléfonos: la promo va aquí (en PC está la pestañita lateral). */}
               {gift ? (
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary md:hidden">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary [@media(max-width:359px)]:text-xs md:hidden">
                   <span className="relative h-7 w-5 shrink-0">
                     <Image src="/promo/xiaomi-tag.webp" alt="" fill sizes="20px" className="object-contain" />
                   </span>
-                  Xiaomi Tag de regalo
+                  <span>
+                    Xiaomi Tag de regalo · <b className="text-[#f6d48a]">{giftLeftLabel(giftLeft, "").toLowerCase()}</b>
+                  </span>
                 </p>
               ) : null}
 
