@@ -252,7 +252,7 @@ export default async function ProductPage({ params }: PageParams) {
 
               {/* Teléfonos: la promo va aquí (en PC está la pestañita lateral). */}
               {gift ? (
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary max-[359px]:text-xs md:hidden">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-1.5 pr-3.5 text-sm font-semibold text-primary [@media(max-width:359px)]:text-xs md:hidden">
                   <span className="relative h-7 w-5 shrink-0">
                     <Image src="/promo/xiaomi-tag.webp" alt="" fill sizes="20px" className="object-contain" />
                   </span>
