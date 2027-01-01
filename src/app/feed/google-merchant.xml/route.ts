@@ -1,7 +1,8 @@
 import { getProducts } from "@/lib/repositories/products";
 import { absoluteUrl, productPath, productSummary } from "@/lib/seo/structured-data";
+import { seoTagline } from "@/lib/seo/product-titles";
 import { siteConfig } from "@/lib/config/site";
-import { IN_TRANSIT_ETA_DAYS, isInTransit } from "@/lib/types/product";
+import { IN_TRANSIT_ETA_DAYS, isInTransit, type Product } from "@/lib/types/product";
 
 /**
  * Google Merchant Center product feed (RSS 2.0 + g: namespace) for free
@@ -13,6 +14,13 @@ export const revalidate = 3600;
 const escape = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** Google acepta hasta 150 caracteres: si no entra, se quita "reacondicionada" (ya va en g:condition). */
+function feedTitle(product: Product): string {
+  const title = [seoTagline(product), product.name].filter(Boolean).join(" · ");
+  const full = `${title} reacondicionada`;
+  return full.length <= 150 ? full : title.slice(0, 150);
+}
+
 export async function GET() {
   const products = await getProducts().catch(() => []);
 
@@ -21,7 +29,8 @@ export async function GET() {
       const [image, ...extra] = product.images.map((url) => absoluteUrl(url));
       const tags = [
         `<g:id>${escape(product.slug)}</g:id>`,
-        `<title>${escape(`${product.name} reacondicionada`.slice(0, 150))}</title>`,
+        // Primero para qué sirve (como la buscan) y luego el modelo: los dos están en la ficha.
+        `<title>${escape(feedTitle(product))}</title>`,
         `<description>${escape(productSummary(product, 4900))}</description>`,
         `<link>${escape(absoluteUrl(productPath(product.slug)))}</link>`,
         image ? `<g:image_link>${escape(image)}</g:image_link>` : "",

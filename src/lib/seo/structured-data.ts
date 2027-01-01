@@ -2,6 +2,7 @@ import { isInTransit, type Product } from "@/lib/types/product";
 import { siteConfig } from "@/lib/config/site";
 import { excerpt, htmlToPlainText } from "@/lib/rich-text/format";
 import { localizeLabel } from "@/lib/utils/localize";
+import { findModel, seoTitleOf } from "@/lib/seo/product-titles";
 
 /**
  * schema.org builders. REVOLT is an online-only store based in Arequipa, so
@@ -114,7 +115,12 @@ export function itemListJsonLd(products: Product[]) {
 /** Plain-text summary of a product for meta descriptions and JSON-LD. */
 export function productSummary(product: Product, max = 158): string {
   const text = htmlToPlainText(product.description);
-  if (text) return excerpt(text, max);
+  // Varias descripciones no dicen el modelo: va primero, que es lo que identifica la laptop.
+  if (text) {
+    const model = findModel(product.name);
+    const short = excerpt(text, max);
+    return !model || short.toLowerCase().includes(model.toLowerCase()) ? short : excerpt(`${product.name}. ${text}`, max);
+  }
   const specs = [product.processor, product.ram, product.storage].filter(Boolean).join(", ");
   return excerpt(
     `${product.name} reacondicionada${specs ? ` (${localizeLabel(specs)})` : ""}. Revisada por técnicos y con todo funcional. Envíos a todo el Perú.`,
@@ -162,6 +168,7 @@ export function productJsonLd(product: Product) {
     "@type": "Product",
     "@id": `${url}#producto`,
     name: product.name,
+    alternateName: seoTitleOf(product),
     description: productSummary(product, 500),
     sku: product.slug,
     url,

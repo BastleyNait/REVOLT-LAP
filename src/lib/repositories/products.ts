@@ -7,6 +7,7 @@ import { getPublicClient } from "@/lib/supabase/client";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured, isSupabaseConfigured } from "@/lib/env";
 import { cleanStoredRichText, sanitizeRichText } from "@/lib/rich-text/sanitize";
+import { SEO_TITLE_SPEC, resolveTitles } from "@/lib/seo/product-titles";
 import {
   fallbackProducts,
   findFallbackById,
@@ -22,10 +23,12 @@ import {
 const TABLE = "products" as const;
 
 function rowToProduct(row: ProductRow): Product {
-  return {
+  const storedTitle = row.specs?.find((spec) => spec.label === SEO_TITLE_SPEC)?.value ?? null;
+  const product: Product = {
     id: row.id,
     slug: row.slug,
     name: row.name,
+    seoTitle: null,
     brand: row.brand,
     price: Number(row.price),
     originalPrice: row.original_price != null ? Number(row.original_price) : null,
@@ -38,7 +41,7 @@ function rowToProduct(row: ProductRow): Product {
     batteryHealth: row.battery_health,
     description: cleanStoredRichText(row.description),
     verdict: cleanStoredRichText(row.verdict),
-    specs: row.specs ?? [],
+    specs: (row.specs ?? []).filter((spec) => spec.label !== SEO_TITLE_SPEC),
     images: row.images ?? [],
     badges: row.badges ?? [],
     stock: row.stock,
@@ -47,6 +50,7 @@ function rowToProduct(row: ProductRow): Product {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+  return { ...product, ...resolveTitles(product, storedTitle) };
 }
 
 function inputToInsert(input: ProductInput): ProductInsert {
@@ -66,7 +70,11 @@ function inputToInsert(input: ProductInput): ProductInsert {
     // Rich text from the admin editor / API — sanitized before it is stored.
     description: cleanStoredRichText(sanitizeRichText(input.description)),
     verdict: cleanStoredRichText(sanitizeRichText(input.verdict)),
-    specs: input.specs,
+    // El título para Google viaja como una spec reservada (sin columna nueva).
+    specs: [
+      ...input.specs.filter((spec) => spec.label !== SEO_TITLE_SPEC),
+      ...(input.seoTitle ? [{ label: SEO_TITLE_SPEC, value: input.seoTitle }] : []),
+    ],
     images: input.images,
     badges: input.badges,
     stock: input.stock,
@@ -115,6 +123,17 @@ export async function getRelatedProducts(product: Pick<Product, "id" | "brand">,
   const sameBrand = others.filter((p) => p.brand === product.brand);
   const rest = others.filter((p) => p.brand !== product.brand);
   return [...sameBrand, ...rest].slice(0, limit);
+}
+
+/**
+ * Una laptop que cambió de dirección: los slugs terminan en un código de 8
+ * cifras que no cambia, así que un enlace antiguo (Google, WhatsApp) se puede
+ * llevar a la dirección actual en vez de dar 404.
+ */
+export async function findMovedSlug(slug: string): Promise<string | null> {
+  const code = slug.match(/-\d{8}$/)?.[0];
+  if (!code) return null;
+  return (await getProducts()).find((p) => p.slug !== slug && p.slug.endsWith(code))?.slug ?? null;
 }
 
 /** Slugs for static params / sitemap generation. */
@@ -167,9 +186,11 @@ export async function createProduct(input: ProductInput): Promise<Product> {
 
 export async function updateProduct(id: string, input: ProductInput): Promise<Product> {
   const supabase = getAdminClient();
+  // Quien actualiza por la API sin mandar seoTitle no borra el que ya había.
+  const seoTitle = input.seoTitle === undefined ? (await getProductById(id))?.seoTitle : input.seoTitle;
   const { data, error } = await supabase
     .from(TABLE)
-    .update({ ...inputToInsert(input), updated_at: new Date().toISOString() })
+    .update({ ...inputToInsert({ ...input, seoTitle }), updated_at: new Date().toISOString() })
     .eq("id", id)
     .select("*")
     .single();

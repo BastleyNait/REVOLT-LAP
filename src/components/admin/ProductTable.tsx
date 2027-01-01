@@ -78,7 +78,7 @@ function normalize(text: string): string {
 
 function searchText(product: Product): string {
   return normalize(
-    [product.name, product.brand, product.slug, product.processor, product.ram, product.storage, product.display, product.conditionGrade]
+    [product.name, product.seoTitle, product.brand, product.slug, product.processor, product.ram, product.storage, product.display, product.conditionGrade]
       .filter(Boolean)
       .join(" "),
   );
