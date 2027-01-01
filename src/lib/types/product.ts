@@ -13,7 +13,10 @@ export interface ProductSpec {
 export interface Product {
   id: string;
   slug: string;
+  /** Título del catálogo: modelo, procesador, RAM y almacenamiento. */
   name: string;
+  /** Título para Google escrito a mano; null = automático (lib/seo/product-titles). */
+  seoTitle: string | null;
   brand: string;
   price: number;
   originalPrice: number | null;

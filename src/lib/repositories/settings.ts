@@ -92,9 +92,10 @@ export async function saveCardStyle(value: CardStyle): Promise<void> {
 // Promo navideña: cada laptop incluye un rastreador Xiaomi Tag. Se activa o
 // desactiva desde /admin/configuracion (sin SQL: es una fila más en settings).
 
-const GIFT_PROMO_KEY = "gift_promo_xiaomi_tag";
-/** Encendida por defecto mientras no se guarde nada (campaña de Navidad 2026). */
-export const DEFAULT_GIFT_PROMO = true;
+// La campaña de Navidad 2026 (clave "gift_promo_xiaomi_tag") terminó: con una
+// clave nueva se ignora lo que quedó guardado y la promo arranca apagada.
+const GIFT_PROMO_KEY = "gift_promo_enabled";
+export const DEFAULT_GIFT_PROMO = false;
 
 async function readGiftPromo(): Promise<{ value: boolean; source: "db" | "default" }> {
   if (!isSupabaseAdminConfigured) return { value: DEFAULT_GIFT_PROMO, source: "default" };
@@ -107,7 +108,7 @@ async function readGiftPromo(): Promise<{ value: boolean; source: "db" | "defaul
   }
 }
 
-export const getGiftPromo = unstable_cache(async () => (await readGiftPromo()).value, ["gift-promo-xiaomi-tag"], {
+export const getGiftPromo = unstable_cache(async () => (await readGiftPromo()).value, ["gift-promo-enabled"], {
   tags: [SETTINGS_TAG],
   revalidate: 86400,
 });

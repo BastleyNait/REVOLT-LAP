@@ -5,8 +5,8 @@ import { ReviewCards, ReviewsSummary } from "@/components/reviews/ReviewsSection
 import { Stars } from "@/components/reviews/Stars";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getAllSlugs, getProductBySlug, getRelatedProducts } from "@/lib/repositories/products";
+import { notFound, permanentRedirect } from "next/navigation";
+import { findMovedSlug, getAllSlugs, getProductBySlug, getRelatedProducts } from "@/lib/repositories/products";
 import { siteConfig } from "@/lib/config/site";
 import { discountPercent, formatPrice, formatUsdEquivalent } from "@/lib/utils/format";
 import { conditionLabel, localizeLabel, withCapacityUnit } from "@/lib/utils/localize";
@@ -41,6 +41,7 @@ import { giftLeftLabel } from "@/lib/promo-gift";
 import { GiftNotice } from "@/components/promo/GiftNotice";
 import { SideTabStack } from "@/components/promo/SideTabStack";
 import { landingBySlug, landingPath } from "@/lib/seo/landings";
+import { seoTagline, seoTitleOf } from "@/lib/seo/product-titles";
 
 // Regenerated on demand when something changes (admin saves, new reviews: see
 // revalidatePath calls); this is only a daily safety net. A 60 s window made
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   if (!product) return { title: "Laptop no encontrada", robots: { index: false, follow: true } };
 
   const path = productPath(product.slug);
-  const title = `${product.name} · ${formatPrice(product.price, product.currency)}`;
+  const title = `${seoTitleOf(product)} · ${formatPrice(product.price, product.currency)}`;
   const description = productSummary(product);
   // Link previews (WhatsApp, Messenger, Facebook…) use ONE image: the cover
   // (first photo), resized by the site's image optimizer. Original phone
@@ -111,7 +112,11 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
 export default async function ProductPage({ params }: PageParams) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  if (!product) {
+    const moved = await findMovedSlug(slug);
+    if (moved) permanentRedirect(productPath(moved));
+    notFound();
+  }
 
   const [related, usdRate, couponPen, reviews, gift, giftLeft] = await Promise.all([
     getRelatedProducts(product),
@@ -122,6 +127,7 @@ export default async function ProductPage({ params }: PageParams) {
     getGiftLeft(),
   ]);
   const productUrl = absoluteUrl(productPath(product.slug));
+  const tagline = seoTagline(product);
   const discount = discountPercent(product.price, product.originalPrice);
   const usd = formatUsdEquivalent(product.price, product.currency, usdRate);
   const savings = discount && product.originalPrice ? product.originalPrice - product.price : null;
@@ -202,7 +208,16 @@ export default async function ProductPage({ params }: PageParams) {
                 <span className="text-on-surface-variant">{condition}</span>
               </p>
 
-              <h1 className="mt-3 text-[1.75rem] font-extrabold leading-tight md:text-[2.1rem]">{product.name}</h1>
+              {/* Un solo H1 con los dos títulos: el modelo y para qué sirve (lo que la gente busca). */}
+              <h1 className="mt-3 text-[1.75rem] font-extrabold leading-tight md:text-[2.1rem]">
+                {product.name}
+                {tagline ? (
+                  <span className="mt-2 block text-base font-medium leading-snug text-on-surface-variant md:text-lg">
+                    <span className="sr-only">: </span>
+                    {tagline}
+                  </span>
+                ) : null}
+              </h1>
               {reviews.count ? (
                 <a
                   href="#opiniones-clientes"

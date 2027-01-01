@@ -32,6 +32,7 @@ function zodToFieldErrors(error: ZodError): Record<string, string> {
 function extractFormValues(formData: FormData): Record<string, any> {
   return {
     name: formData.get("name") as string,
+    seoTitle: formData.get("seoTitle") as string,
     slug: formData.get("slug") as string,
     brand: formData.get("brand") as string,
     price: formData.get("price") as string,

@@ -13,6 +13,8 @@ export const productSpecSchema = z.object({
  */
 export const productInputSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  /** Título para Google; vacío = automático. */
+  seoTitle: z.string().trim().max(150, "Máximo 150 caracteres").nullable().optional(),
   slug: z
     .string()
     .min(2, "La URL (slug) es obligatoria")
@@ -62,6 +64,7 @@ export function productInputFromFormData(formData: FormData): Record<string, unk
 
   return {
     name,
+    seoTitle: str("seoTitle") || null,
     slug: str("slug") || slugify(name),
     brand: str("brand"),
     price: str("price") || "0",

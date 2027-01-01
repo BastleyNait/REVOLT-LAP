@@ -5,6 +5,8 @@ import { useEffect, useActionState, useState, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { DEFAULT_CONDITION, isInTransit, visibleBadges, type Product } from "@/lib/types/product";
 import type { ActionState } from "@/app/admin/actions";
+import { autoSeoTitle } from "@/lib/seo/product-titles";
+import { linesToArray } from "@/lib/utils/format";
 import { Field, Input, Textarea, Checkbox } from "@/components/ui/form";
 import { Button } from "@/components/ui/Button";
 import dynamic from "next/dynamic";
@@ -27,6 +29,7 @@ function getInitialValues(product?: Product): FormValues {
   const specsText = (product?.specs ?? []).map((spec) => `${spec.label}: ${spec.value}`).join("\n");
   return {
     name: product?.name ?? "",
+    seoTitle: product?.seoTitle ?? "",
     slug: product?.slug ?? "",
     brand: product?.brand ?? "",
     price: String(product?.price ?? ""),
@@ -95,6 +98,17 @@ function SaveStatus({ dirty, savedAt, hasError }: { dirty: boolean; savedAt?: nu
   );
 }
 
+/** Cómo se vería en Google: lo que pasa de unas 60 letras casi siempre sale cortado. */
+function GooglePreview({ title }: { title: string }) {
+  const MAX = 60;
+  return (
+    <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[0.95rem] leading-snug text-[#1a0dab]">
+      <span className="block text-xs text-[#4d5156]">Así se vería en Google</span>
+      {title.length > MAX ? `${title.slice(0, title.lastIndexOf(" ", MAX)).replace(/[\s—,·-]+$/, "")} …` : title}
+    </p>
+  );
+}
+
 export function ProductForm({
   action,
   product,
@@ -157,6 +171,22 @@ export function ProductForm({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
+  const autoTitle = autoSeoTitle({
+    name: String(formValues.name ?? ""),
+    brand: String(formValues.brand ?? ""),
+    processor: formValues.processor || null,
+    ram: formValues.ram || null,
+    storage: formValues.storage || null,
+    display: formValues.display || null,
+    description: formValues.description || null,
+    conditionGrade: String(formValues.conditionGrade ?? ""),
+    badges: linesToArray(String(formValues.badges ?? "")),
+    specs: linesToArray(String(formValues.specs ?? "")).map((line) => {
+      const [label = "", ...value] = line.split(":");
+      return { label: label.trim(), value: value.join(":").trim() };
+    }),
+  });
+
   const setField = (name: string) => (value: string) => setFormValues((prev) => ({ ...prev, [name]: value }));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -177,10 +207,24 @@ export function ProductForm({
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Field label="Nombre" htmlFor="name" required error={errors["name"]}>
+        <Field label="Título del catálogo" htmlFor="name" hint="Modelo, procesador, RAM y almacenamiento. Ej.: HP EliteBook 840 G8 i5 11va 16GB 512GB SSD" required error={errors["name"]}>
           <Input id="name" name="name" value={formValues.name ?? ""} onChange={handleChange} required />
         </Field>
-        <Field label="URL del producto (slug)" htmlFor="slug" hint="Se genera sola a partir del nombre si la dejas vacía. Ej.: /laptops/thinkpad-t480" error={errors["slug"]}>
+        <Field
+          label="Título para Google"
+          htmlFor="seoTitle"
+          hint="Para qué sirve, sin tecnicismos. Ej.: Laptop HP para AutoCAD y diseño. Si lo dejas vacío, se usa el automático."
+          error={errors["seoTitle"]}
+        >
+          <Input id="seoTitle" name="seoTitle" maxLength={150} value={formValues.seoTitle ?? ""} onChange={handleChange} placeholder={autoTitle} />
+          <GooglePreview title={String(formValues.seoTitle ?? "").trim() || autoTitle} />
+        </Field>
+        <Field
+          label="URL del producto (slug)"
+          htmlFor="slug"
+          hint={product?.id ? "No la cambies: es el enlace que ya conocen Google y tus clientes." : "Se genera sola a partir del nombre si la dejas vacía. Ej.: /laptops/thinkpad-t480"}
+          error={errors["slug"]}
+        >
           <Input id="slug" name="slug" value={formValues.slug ?? ""} onChange={handleChange} placeholder="thinkpad-t480" />
         </Field>
         <Field label="Marca" htmlFor="brand" required error={errors["brand"]}>
